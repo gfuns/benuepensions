@@ -12,13 +12,21 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
+            $table->increments('id');
+            $table->string('surname');
+            $table->string('first_name');
+            $table->string('other_names')->nullable();
             $table->string('email')->unique();
+            $table->string('phone')->nullable()->unique();
+            $table->string('photo')->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->integer('role_id')->unsigned();
+            $table->string('token')->nullable();
+            $table->enum('status', ["active", "suspended"])->default("active");
             $table->rememberToken();
             $table->timestamps();
+            $table->foreign('role_id')->references('id')->on('user_roles')->onDelete('cascade');
         });
     }
 

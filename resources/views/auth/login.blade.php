@@ -28,8 +28,8 @@
             color: #333;
         }
 
-         /* Ribbon effect */
-         .ribbon-container {
+        /* Ribbon effect */
+        .ribbon-container {
             position: absolute;
             top: 0;
             left: 0;
@@ -134,7 +134,7 @@
             animation-duration: 4.5s;
             animation-delay: 4.5s;
         }
-        </style>
+    </style>
 </head>
 
 <body class="bg-soft-primary">
@@ -163,7 +163,8 @@
 
                         <div class="text-center">
                             <a href="/">
-                                <img src="{{ asset('logo.png') }}" alt="Peace MFB Logo" class="mb-1 img-fluid auth__logo">
+                                <img src="{{ asset('logo.png') }}" alt="Peace MFB Logo"
+                                    class="mb-1 img-fluid auth__logo">
                             </a>
                         </div>
                         <div class="card-body">
@@ -172,6 +173,14 @@
                                 @csrf
                                 <div class="row">
                                     <div class="col-md-12">
+
+                                        @if ($errors->has('email'))
+                                            <div class="alert alert-dismissible fade show alert-danger"><a
+                                                    href="javascript:void(0)" class="close" data-dismiss="alert"
+                                                    aria-label="close" style="color:white">&nbsp;</a> These credentials
+                                                do
+                                                not match our records.</div>
+                                        @endif
                                     </div>
                                     <div class="col-lg-12">
                                         <div class="form-group">

@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('platform_features', function (Blueprint $table) {
-            $table->id();
+            $table->increments("id");
+            $table->string("feature");
+            $table->text("description");
             $table->timestamps();
         });
     }

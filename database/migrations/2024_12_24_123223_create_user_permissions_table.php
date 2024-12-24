@@ -12,8 +12,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('user_permissions', function (Blueprint $table) {
-            $table->id();
+            $table->increments("id");
+            $table->integer('role_id')->unsigned();
+            $table->integer('feature_id')->unsigned();
+            $table->integer('can_create')->default(0);
+            $table->integer('can_edit')->default(0);
+            $table->integer('can_delete')->default(0);
             $table->timestamps();
+            $table->foreign('role_id')->references('id')->on('user_roles')->onDelete('cascade');
+            $table->foreign('feature_id')->references('id')->on('platform_features')->onDelete('cascade');
         });
     }
 
