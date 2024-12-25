@@ -24,7 +24,7 @@ class HomeController extends Controller
     public function index()
     {
         if (Auth::user()->userRole->role == "Super Admin") {
-            return redirect()->route("admin.changePassword");
+            return redirect()->route("admin.dashboard");
         }
         return view('home');
     }
