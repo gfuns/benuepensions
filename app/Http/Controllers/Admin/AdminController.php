@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\IncomingPensioners;
 use App\Models\PlatformFeatures;
 use App\Models\User;
 use App\Models\UserRoles;
@@ -574,6 +575,29 @@ class AdminController extends Controller
             toast('Something went wrong. Please try again', 'error');
             return back();
         }
+    }
+
+    /**
+     * uncapturedPensioners
+     *
+     * @return void
+     */
+    public function uncapturedPensioners()
+    {
+        $uncapturedPensioners = IncomingPensioners::all();
+        return view("admin.uncaptured_pensioners", compact("uncapturedPensioners"));
+    }
+
+    /**
+     * importPensioners
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function importPensioners(Request $request)
+    {
+
     }
 
     /**

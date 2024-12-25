@@ -94,13 +94,13 @@
                             </a>
                             <div class="collapse" id="penMgt" style="">
                                 <ul class="nav nav-collapse">
-                                    <li id="uppload">
-                                        <a href="">
+                                    <li id="upload">
+                                        <a href="{{ route("admin.uncapturedPensioners") }}">
                                             <span class="sub-item">Upload For Capture</span>
                                         </a>
                                     </li>
                                     <li id="find">
-                                        <a href="">
+                                        <a href="{{ route("admin.findPensioner") }}">
                                             <span class="sub-item">Find Pensioner</span>
                                         </a>
                                     </li>

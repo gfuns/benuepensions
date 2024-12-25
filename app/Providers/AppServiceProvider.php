@@ -23,5 +23,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton('Menu', function ($app) {
             return new PermissionController();
         });
+
+        $this->app->singleton('WorkGroup', function ($app) {
+            return new HomeController();
+        });
     }
 }

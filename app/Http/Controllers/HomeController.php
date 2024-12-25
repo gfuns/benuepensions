@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Auth;
+use Session;
 
 class HomeController extends Controller
 {
@@ -27,5 +28,15 @@ class HomeController extends Controller
             return redirect()->route("admin.dashboard");
         }
         return view('home');
+    }
+
+    /**
+     * getWorkGroup
+     *
+     * @return void
+     */
+    public function getWorkGroup()
+    {
+        return Session::get('workGroup');
     }
 }

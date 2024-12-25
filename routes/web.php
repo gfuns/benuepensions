@@ -76,7 +76,13 @@ Route::group([
 
     Route::get('/payroll', [AdminController::class, 'payroll'])->name('admin.payroll');
 
-    Route::get('/pensionsers/incoming', [AdminController::class, 'incomingPensioners'])->name('admin.incomingPensioners');
+    Route::get('/pensioners/incoming', [AdminController::class, 'incomingPensioners'])->name('admin.incomingPensioners');
+
+    Route::get('/pensioners/uncaptured', [AdminController::class, 'uncapturedPensioners'])->name('admin.uncapturedPensioners');
+
+    Route::post('/pensioners/import', [AdminController::class, 'importPensioners'])->name('admin.importPensioners');
+
+    Route::get('/pensioners/search', [AdminController::class, 'findPensioner'])->name('admin.findPensioner');
 
 });
 
