@@ -7,6 +7,7 @@ use App\Models\IncomingPensioners;
 use App\Models\User;
 use App\Models\UserRoles;
 use App\Models\WorkGroup;
+use Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -33,6 +34,64 @@ class AdminController extends Controller
     }
 
     /**
+     * changePassword
+     *
+     * @return void
+     */
+    public function changePassword()
+    {
+        return view("workgroup.change_password");
+    }
+
+    /**
+     * updatePassword
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function updatePassword(Request $request)
+    {
+
+        $validator = Validator::make($request->all(), [
+            'current_password' => 'required',
+            'new_password' => 'required',
+            'password_confirmation' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $user = Auth::user();
+
+        if (!Hash::check($request->current_password, $user->password)) {
+            toast('Invalid Current Password Provided.', 'error');
+            return back();
+        } else {
+            if ($request->new_password != $request->password_confirmation) {
+                toast('Your Newly Seleted Passwords Do Not Match.', 'error');
+                return back();
+            } else {
+                $user->password = Hash::make($request->new_password);
+                $user->save();
+            }
+        }
+
+        if ($user->save()) {
+            toast('Password Successfully Updated.', 'success');
+            return back();
+        } else {
+            toast('Something went wrong. Please try again', 'error');
+            return back();
+        }
+
+    }
+
+    /**
      * administrators
      *
      * @return void
@@ -41,8 +100,7 @@ class AdminController extends Controller
     {
         $administrators = User::all();
         $userRoles = UserRoles::all();
-        $workgroups = WorkGroup::all();
-        return view("workgroup.administrators", compact("administrators", "userRoles", "workgroups"));
+        return view("workgroup.administrators", compact("administrators", "userRoles"));
     }
 
     public function storeAdmin(Request $request)

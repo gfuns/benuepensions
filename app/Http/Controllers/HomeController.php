@@ -28,9 +28,9 @@ class HomeController extends Controller
         if (Auth::user()->userRole->role == "Super Admin") {
             return redirect()->route("admin.dashboard");
         } else {
-            $workGroup = WorkGroup::find(Auth::user()->work_group_id);
+            $workGroup = WorkGroup::find(Auth::user()->workgroup_id);
             Session::put("workGroup", $workGroup);
-            return redirect()->route("wg.dashboard");
+            return redirect()->route("wg.dashboard", [$workGroup->id]);
         }
     }
 

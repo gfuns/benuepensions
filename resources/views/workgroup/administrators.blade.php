@@ -1,4 +1,4 @@
-@extends('admin.layouts.app')
+@extends('workgroup.layouts.app')
 @section('content')
     <div class="container">
         <div class="page-inner">
@@ -96,12 +96,12 @@
 
                                                                 @if ($admin->status == 'active')
                                                                     <a class="dropdown-item mb-2"
-                                                                        href="{{ route('admin.suspendAdmin', [$admin->id]) }}"
+                                                                        href="{{ route('wg.suspendAdmin', [$admin->id]) }}"
                                                                         onclick="return confirm('Are you sure you want to suspend this account?')">Suspend
                                                                         Account</a>
                                                                 @else
                                                                     <a class="dropdown-item mb-2"
-                                                                        href="{{ route('admin.activateAdmin', [$admin->id]) }}"
+                                                                        href="{{ route('wg.activateAdmin', [$admin->id]) }}"
                                                                         onclick="return confirm('Are you sure you want to activate this account?')">Activate
                                                                         Account</a>
                                                                 @endif
@@ -138,7 +138,7 @@
             <!-- card body -->
             <div class="container">
                 <!-- form -->
-                <form method="post" action="{{ route('admin.storeAdmin') }}">
+                <form method="post" action="{{ route('wg.storeAdmin') }}">
                     @csrf
                     <div class="row">
                         <!-- form group -->
@@ -168,17 +168,6 @@
                             <label class="form-label"><strong>Phone Number</strong></label>
                             <input id="numberInput" type="text" name="phone_number" class="form-control"
                                 placeholder="Phone Number">
-                        </div>
-
-                        <div class="mb-4 col-12">
-                            <label class="form-label"><strong>Work Group</strong> <span
-                                    class="text-danger">*</span></label>
-                            <select id="wgId" name="workgroup" class="form-select" data-width="100%" required>
-                                <option value="">Select Work Group</option>
-                                @foreach ($workgroups as $wg)
-                                    <option value="{{ $wg->id }}">{{ $wg->workgroup }}</option>
-                                @endforeach
-                            </select>
                         </div>
 
                         <div class="mb-4 col-12">
@@ -253,11 +242,6 @@
                             </tr>
 
                             <tr>
-                                <td class="">Assigned Work Group</td>
-                                <td class=""><span id="vWorkgroup"></span></td>
-                            </tr>
-
-                            <tr>
                                 <td class="">Assigned Role</td>
                                 <td class=""><span id="vrole"></span></td>
                             </tr>
@@ -287,7 +271,7 @@
             <!-- card body -->
             <div class="container">
                 <!-- form -->
-                <form method="post" action="{{ route('admin.updateAdmin') }}">
+                <form method="post" action="{{ route('wg.updateAdmin') }}">
                     @csrf
                     <div class="row">
                         <!-- form group -->
@@ -323,17 +307,6 @@
                                 placeholder="Phone Number">
                         </div>
 
-                        <div class="mb-4 col-12">
-                            <label class="form-label"><strong>Work Group</strong> <span
-                                    class="text-danger">*</span></label>
-                            <select id="assignedworkgroup" name="workgroup_id" class="form-select" data-width="100%"
-                                required>
-                                <option value="">Select Work Group</option>
-                                @foreach ($workgroups as $wg)
-                                    <option value="{{ $wg->id }}">{{ $wg->workgroup }}</option>
-                                @endforeach
-                            </select>
-                        </div>
 
                         <div class="mb-4 col-12">
                             <label class="form-label"><strong>Assigned Role</strong> <span

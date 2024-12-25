@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\RolePermisions;
+use App\Models\UserPermissions;
 
 class PermissionController extends Controller
 {
@@ -14,7 +14,7 @@ class PermissionController extends Controller
         }
 
         $result = false;
-        $permission = RolePermisions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         if (isset($permission)) {
             $result = true;
         } else {
@@ -30,7 +30,7 @@ class PermissionController extends Controller
         }
 
         $result = false;
-        $permission = RolePermisions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         if ($permission->can_create == 1) {
             $result = true;
         } else {
@@ -46,7 +46,7 @@ class PermissionController extends Controller
         }
 
         $result = false;
-        $permission = RolePermisions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         if ($permission->can_edit == 1) {
             $result = true;
         } else {
@@ -62,7 +62,7 @@ class PermissionController extends Controller
         }
 
         $result = false;
-        $permission = RolePermisions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         if ($permission->can_delete == 1) {
             $result = true;
         } else {

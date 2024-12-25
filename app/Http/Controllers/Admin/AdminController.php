@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PlatformFeatures;
 use App\Models\User;
+use App\Models\UserPermissions;
 use App\Models\UserRoles;
 use App\Models\WorkGroup;
 use Auth;

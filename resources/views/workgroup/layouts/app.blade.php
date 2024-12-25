@@ -1,26 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
-@include('admin.layouts.header')
+@include('workgroup.layouts.header')
 
 <body>
     <div class="wrapper">
         <!-- Sidebar -->
-        @include('admin.layouts.sidebar')
+        @include('workgroup.layouts.sidebar')
         <!-- End Sidebar -->
 
         <div class="main-panel">
-            @include('admin.layouts.topmenu')
+            @include('workgroup.layouts.topmenu')
 
             <div class="container">
                 @yield('content')
             </div>
 
-            @include('admin.layouts.footer')
+            @include('workgroup.layouts.footer')
         </div>
 
         <!-- End Custom template -->
     </div>
-    @include('admin.layouts.js')
+    @include('workgroup.layouts.js')
 
     @yield('customjs')
 </body>

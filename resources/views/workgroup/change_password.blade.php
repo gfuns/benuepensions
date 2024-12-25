@@ -1,4 +1,4 @@
-@extends('admin.layouts.app')
+@extends('workgroup.layouts.app')
 @section('content')
     <div class="container">
         <div class="page-inner">
@@ -10,7 +10,7 @@
                         </div>
 
                         <div class="card-body">
-                            <form method="POST" action="{{ route("admin.updatePassword") }}">
+                            <form method="POST" action="{{ route("wg.updatePassword") }}">
                                 @csrf
 
                                 <div class="row">
