@@ -7,11 +7,11 @@
                     <div class="card">
                         <div class="card-header">
                             <div class="d-flex align-items-center">
-                                <h4 class="card-title">Administrators</h4>
+                                <h4 class="card-title">Platform Users</h4>
                                 <button class="btn btn-primary btn-round ms-auto btn-sm" data-bs-toggle="offcanvas"
                                     data-bs-target="#offcanvasRight">
                                     <i class="fa fa-plus"></i>
-                                    New Administrator
+                                    New User
                                 </button>
                             </div>
                         </div>
@@ -24,6 +24,9 @@
                                             <th>Surname</th>
                                             <th>First Name</th>
                                             <th>Email</th>
+                                            @if (Auth::user()->role_id == 1)
+                                                <th>Work Group</th>
+                                            @endif
                                             <th>Assigned Role</th>
                                             <th>Status</th>
                                             <th>Action</th>
@@ -37,6 +40,9 @@
                                                 <td>{{ $admin->surname }}</td>
                                                 <td>{{ $admin->first_name }}</td>
                                                 <td>{{ $admin->email }}</td>
+                                                @if (Auth::user()->role_id == 1)
+                                                    <td>{{ isset($admin->workGroup) ? $admin->workGroup->code : '' }}</td>
+                                                @endif
                                                 <td>{{ $admin->userRole->role }}</td>
                                                 <td>
                                                     @if ($admin->status == 'active')
@@ -66,8 +72,8 @@
                                                                         data-othernames="{{ $admin->othernames }}"
                                                                         data-email="{{ $admin->email }}"
                                                                         data-phone="{{ $admin->phone }}"
+                                                                        data-workgroup="{{ $admin->workGroup->workgroup }}"
                                                                         data-role="{{ $admin->userRole->role }}"
-                                                                        data-reportemplate="{{ $admin->report_types }}"
                                                                         data-datecreated="{{ date_format($admin->created_at, 'jS F, Y g:ia') }}"
                                                                         data-photo="{{ $admin->photo == null ? asset('backend/assets/img/profile.jpg') : $admin->photo }}"
                                                                         class="fe fe-eye dropdown-item-icon"></i>View
@@ -82,6 +88,7 @@
                                                                         data-othernames="{{ $admin->othernames }}"
                                                                         data-email="{{ $admin->email }}"
                                                                         data-phone="{{ $admin->phone }}"
+                                                                        data-workgroup="{{ $admin->workgroup_id }}"
                                                                         data-role="{{ $admin->role_id }}"><i
                                                                             class="fe fe-eye dropdown-item-icon"></i>Edit
                                                                         Details</a>
@@ -125,7 +132,7 @@
     <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRight" style="width: 600px;">
         <div class="offcanvas-body" data-simplebar>
             <div class="offcanvas-header px-2 pt-0">
-                <h3 class="offcanvas-title" id="offcanvasExampleLabel">Add New Administrator</h3>
+                <h3 class="offcanvas-title" id="offcanvasExampleLabel">Add New User</h3>
                 <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
             </div>
             <!-- card body -->
@@ -164,6 +171,17 @@
                         </div>
 
                         <div class="mb-4 col-12">
+                            <label class="form-label"><strong>Work Group</strong> <span
+                                    class="text-danger">*</span></label>
+                            <select id="wgId" name="workgroup" class="form-select" data-width="100%" required>
+                                <option value="">Select Work Group</option>
+                                @foreach ($workgroups as $wg)
+                                    <option value="{{ $wg->id }}">{{ $wg->workgroup }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="mb-4 col-12">
                             <label class="form-label"><strong>Assigned Role</strong> <span
                                     class="text-danger">*</span></label>
                             <select id="examId" name="assigned_role" class="form-select" data-width="100%" required>
@@ -178,7 +196,7 @@
                         <div class="col-md-12 border-bottom"></div>
                         <!-- button -->
                         <div class="col-12 mt-4">
-                            <button class="btn btn-primary" type="submit">Add Administrator</button>
+                            <button class="btn btn-primary" type="submit">Add User</button>
                             <button type="button" class="btn btn-outline-primary ms-2" data-bs-dismiss="offcanvas"
                                 aria-label="Close">Close</button>
                         </div>
@@ -197,7 +215,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title mb-0" id="newCatgoryLabel">
-                        View Admin Account Details
+                        View User Account Details
                     </h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
 
@@ -235,13 +253,13 @@
                             </tr>
 
                             <tr>
-                                <td class="">Assigned Role</td>
-                                <td class=""><span id="vrole"></span></td>
+                                <td class="">Assigned Work Group</td>
+                                <td class=""><span id="vWorkgroup"></span></td>
                             </tr>
 
                             <tr>
-                                <td class="">Report Template</td>
-                                <td class=""><span id="vreportemplate"></span></td>
+                                <td class="">Assigned Role</td>
+                                <td class=""><span id="vrole"></span></td>
                             </tr>
 
                             <tr>
@@ -262,7 +280,7 @@
     <div class="offcanvas offcanvas-end" tabindex="-1" id="editAdmin" style="width: 600px;">
         <div class="offcanvas-body" data-simplebar>
             <div class="offcanvas-header px-2 pt-0">
-                <h3 class="offcanvas-title" id="offcanvasExampleLabel">Update Administrator Details</h3>
+                <h3 class="offcanvas-title" id="offcanvasExampleLabel">Update User Details</h3>
                 <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"
                     aria-label="Close"></button>
             </div>
@@ -306,6 +324,18 @@
                         </div>
 
                         <div class="mb-4 col-12">
+                            <label class="form-label"><strong>Work Group</strong> <span
+                                    class="text-danger">*</span></label>
+                            <select id="assignedworkgroup" name="workgroup_id" class="form-select" data-width="100%"
+                                required>
+                                <option value="">Select Work Group</option>
+                                @foreach ($workgroups as $wg)
+                                    <option value="{{ $wg->id }}">{{ $wg->workgroup }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="mb-4 col-12">
                             <label class="form-label"><strong>Assigned Role</strong> <span
                                     class="text-danger">*</span></label>
                             <select id="assignedrole" name="assigned_role" class="form-select" data-width="100%"
@@ -314,36 +344,6 @@
                                     <option value="{{ $ur->id }}">{{ $ur->role }}</option>
                                 @endforeach
                             </select>
-                        </div>
-
-                        <div class="mb-3 col-12">
-                            <label class="form-label"><strong>Select Report Template</strong> <span
-                                    class="text-danger">*</span></label>
-                            <div class="form-group">
-                                <div class="row gutters-xs">
-                                    <div class="col-6 mb-1">
-                                        <label class="colorinput">
-                                            <input name="report_template[]" type="checkbox" value="Registration"
-                                                class="large-checkbox">Registration Reports
-                                        </label>
-                                    </div>
-                                    <div class="col-6 mb-1">
-                                        <label class="colorinput">
-                                            <input name="report_template[]" type="checkbox" value="Payment"
-                                                class="large-checkbox">Payment Reports
-                                        </label>
-                                    </div>
-
-                                    <div class="col-6 mb-1">
-                                        <label class="colorinput">
-                                            <input name="report_template[]" type="checkbox" value="Exams"
-                                                class="large-checkbox">Report on Results
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-
-
                         </div>
 
                         <input id="myid" type="hidden" name="admin_id" class="form-control" required>

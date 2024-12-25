@@ -64,7 +64,19 @@ Route::group([
 
     Route::get('/activate-admin/{id}', [AdminController::class, 'activateAdmin'])->name('admin.activateAdmin');
 
+    Route::get('/workgroups', [AdminController::class, 'workGroups'])->name('admin.workGroups');
+
+    Route::post('/updateWorkGroup', [AdminController::class, 'updateWorkGroup'])->name('admin.updateWorkGroup');
+
+    Route::post('/storeWorkGroup', [AdminController::class, 'storeWorkGroup'])->name('admin.storeWorkGroup');
+
+    Route::get('/reports', [AdminController::class, 'reports'])->name('admin.reports');
+
     Route::get('/database-backup', [AdminController::class, 'databaseBackup'])->name('admin.databaseBackup');
+
+    Route::get('/payroll', [AdminController::class, 'payroll'])->name('admin.payroll');
+
+    Route::get('/pensionsers/incoming', [AdminController::class, 'incomingPensioners'])->name('admin.incomingPensioners');
 
 });
 

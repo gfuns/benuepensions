@@ -21,6 +21,10 @@ function allowOnlyNumbersAndDecimal(event) {
     }
 }
 
+$('#wgId').select2({
+    dropdownParent: $('#offcanvasRight')
+});
+
 $('#examId').select2({
     dropdownParent: $('#offcanvasRight')
 });
@@ -249,8 +253,8 @@ $('#viewAdmin').on('show.bs.modal', function(event) {
     var othernames = button.data('othernames') // Extract info from data-* attributes
     var email = button.data('email') // Extract info from data-* attributes
     var phone = button.data('phone') // Extract info from data-* attributes
+    var workgroup = button.data('workgroup') // Extract info from data-* attributes
     var role = button.data('role') // Extract info from data-* attributes
-    var reportemplate = button.data('reportemplate') // Extract info from data-* attributes
     var datecreated = button.data('datecreated') // Extract info from data-* attributes
     var photo = button.data('photo') // Extract info from data-* attributes
     // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
@@ -262,8 +266,8 @@ $('#viewAdmin').on('show.bs.modal', function(event) {
     document.getElementById("vothernames").innerHTML = othernames;
     document.getElementById("vemail").innerHTML = email;
     document.getElementById("vphone").innerHTML = phone;
+    document.getElementById("vWorkgroup").innerHTML = workgroup;
     document.getElementById("vrole").innerHTML = role;
-    document.getElementById("vreportemplate").innerHTML = reportemplate;
     document.getElementById("vdatecreated").innerHTML = datecreated;
     document.getElementById("vphoto").src = photo;
 })
@@ -276,6 +280,7 @@ $('#editAdmin').on('show.bs.offcanvas', function(event) {
     var othernames = button.data('othernames') // Extract info from data-* attributes
     var email = button.data('email') // Extract info from data-* attributes
     var phone = button.data('phone') // Extract info from data-* attributes
+    var workgroup = button.data('workgroup') // Extract info from data-* attributes
     var role = button.data('role') // Extract info from data-* attributes
     var datecreated = button.data('datecreated') // Extract info from data-* attributes
 
@@ -293,6 +298,9 @@ $('#editAdmin').on('show.bs.offcanvas', function(event) {
     $('#assignedrole').select2({
         dropdownParent: $('#editAdmin'),
     }).val(role).trigger('change');
+    $('#assignedworkgroup').select2({
+        dropdownParent: $('#editAdmin'),
+    }).val(workgroup).trigger('change');
 })
 
 $('#viewAdhocStaff').on('show.bs.modal', function(event) {
@@ -304,6 +312,7 @@ $('#viewAdhocStaff').on('show.bs.modal', function(event) {
     var phone = button.data('phone') // Extract info from data-* attributes
     var contactaddress = button.data('contactaddress') // Extract info from data-* attributes
     var station = button.data('station') // Extract info from data-* attributes
+    var workgroup = button.data('workgroup') // Extract info from data-* attributes
     var role = button.data('role') // Extract info from data-* attributes
     var datecreated = button.data('datecreated') // Extract info from data-* attributes
     var photo = button.data('photo') // Extract info from data-* attributes
@@ -319,20 +328,16 @@ $('#viewAdhocStaff').on('show.bs.modal', function(event) {
     document.getElementById("vdatecreated").innerHTML = datecreated;
     document.getElementById("vcontactaddress").innerHTML = contactaddress;
     document.getElementById("vstation").innerHTML = station;
+    document.getElementById("vWorkgroup").innerHTML = workgroup;
     document.getElementById("vrole").innerHTML = role;
     document.getElementById("vphoto").src = photo;
 })
 
-$('#editAdhocStaff').on('show.bs.offcanvas', function(event) {
+$('#editWorkGroup').on('show.bs.offcanvas', function(event) {
     var button = $(event.relatedTarget) // Button that triggered the modal
     var myid = button.data('myid') // Extract info from data-* attributes
-    var surname = button.data('surname') // Extract info from data-* attributes
-    var firstname = button.data('firstname') // Extract info from data-* attributes
-    var othernames = button.data('othernames') // Extract info from data-* attributes
-    var email = button.data('email') // Extract info from data-* attributes
-    var phone = button.data('phone') // Extract info from data-* attributes
-    var contactaddress = button.data('contactaddress') // Extract info from data-* attributes
-    var datecreated = button.data('datecreated') // Extract info from data-* attributes
+    var workgroup = button.data('workgroup') // Extract info from data-* attributes
+    var code = button.data('code') // Extract info from data-* attributes
 
     // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
     // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
@@ -340,12 +345,8 @@ $('#editAdhocStaff').on('show.bs.offcanvas', function(event) {
     var offcanvas = $(this)
     // modal.find('.modal-body #myid').val(myid)
     offcanvas.find('.offcanvas-body #myid').val(myid)
-    offcanvas.find('.offcanvas-body #surname').val(surname)
-    offcanvas.find('.offcanvas-body #firstname').val(firstname)
-    offcanvas.find('.offcanvas-body #othernames').val(othernames)
-    offcanvas.find('.offcanvas-body #email').val(email)
-    offcanvas.find('.offcanvas-body #phone').val(phone)
-    offcanvas.find('.offcanvas-body #contactaddress').val(contactaddress)
+    offcanvas.find('.offcanvas-body #workgroup').val(workgroup)
+    offcanvas.find('.offcanvas-body #code').val(code)
 })
 
 $('#viewSchool').on('show.bs.modal', function(event) {

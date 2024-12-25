@@ -23,7 +23,6 @@
                                         <tr>
                                             <th scope="col">S/No.</th>
                                             <th scope="col">Role</th>
-                                            <th scope="col">Type</th>
                                             <th scope="col">Permissions</th>
                                             <th scope="col">Date Created</th>
                                             <th scope="col">Action</th>
@@ -34,7 +33,6 @@
                                             <tr>
                                                 <td class="align-middle"> {{ $loop->index + 1 }} </td>
                                                 <td class="align-middle"> {{ $role->role }} </td>
-                                                <td class="align-middle"> {{ ucwords($role->role_type) }} </td>
                                                 <td class="align-middle">
                                                     {{ $role->id == 1 ? $role->totalPermissions() : $role->permissions->count() }}
                                                     Permissions Found</td>

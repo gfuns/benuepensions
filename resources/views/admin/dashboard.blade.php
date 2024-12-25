@@ -3,8 +3,8 @@
     <div class="page-inner">
         <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
             <div>
-                <h3 class="fw-bold mb-3">Admin Dashboard</h3>
-                <h6 class="op-7 mb-2">Benue State Examination Board</h6>
+                <h3 class="fw-bold mb-3">{{ Auth::user()->userRole->role }} Dashboard</h3>
+                <h6 class="op-7 mb-2">Benue State ePensions Portal</h6>
             </div>
         </div>
         <div class="row">

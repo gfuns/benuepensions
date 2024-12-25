@@ -24,9 +24,11 @@ return new class extends Migration
             $table->integer('role_id')->unsigned();
             $table->string('token')->nullable();
             $table->enum('status', ["active", "suspended"])->default("active");
+            $table->integer('workgroup_id')->unsigned()->nullable();
             $table->rememberToken();
             $table->timestamps();
             $table->foreign('role_id')->references('id')->on('user_roles')->onDelete('cascade');
+            $table->foreign('workgroup_id')->references('id')->on('work_groups')->onDelete('cascade');
         });
     }
 

@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PlatformFeatures;
 use App\Models\User;
-use App\Models\UserPermissions;
 use App\Models\UserRoles;
+use App\Models\WorkGroup;
 use Auth;
+use Coderatio\SimpleBackup\SimpleBackup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
@@ -371,7 +373,8 @@ class AdminController extends Controller
     {
         $administrators = User::all();
         $userRoles = UserRoles::all();
-        return view("admin.administrators", compact("administrators", "userRoles"));
+        $workgroups = WorkGroup::all();
+        return view("admin.administrators", compact("administrators", "userRoles", "workgroups"));
     }
 
     public function storeAdmin(Request $request)
@@ -380,6 +383,7 @@ class AdminController extends Controller
             'surname' => 'required',
             'first_name' => 'required',
             'email' => 'required|unique:users',
+            'workgroup' => 'required',
             'assigned_role' => 'required',
         ]);
 
@@ -395,9 +399,10 @@ class AdminController extends Controller
         $admin = new User;
         $admin->surname = $request->surname;
         $admin->first_name = $request->first_name;
-        $admin->middle_name = $request->other_names;
+        $admin->other_names = $request->other_names;
         $admin->email = $request->email;
         $admin->phone = $request->phone_number;
+        $admin->workgroup_id = $request->workgroup;
         $admin->role_id = $request->assigned_role;
         $admin->password = Hash::make($password);
         $admin->token = Str::random(16);
@@ -424,8 +429,6 @@ class AdminController extends Controller
             'first_name' => 'required',
             'email' => 'required',
             'assigned_role' => 'required',
-            'report_template' => 'required|array|min:1',
-            'report_template.*' => 'in:Registration,Payment,Exams',
         ]);
 
         if ($validator->fails()) {
@@ -435,17 +438,13 @@ class AdminController extends Controller
             return back();
         }
 
-        $selectedOptions = $request->input('report_template', []);
-        $reportTemplate = implode(', ', $selectedOptions);
-
         $admin = User::find($request->admin_id);
         $admin->surname = $request->surname;
         $admin->first_name = $request->first_name;
-        $admin->middle_name = $request->other_names;
+        $admin->other_names = $request->other_names;
         $admin->email = $request->email;
         $admin->phone = $request->phone_number;
         $admin->role_id = $request->assigned_role;
-        $admin->report_types = $reportTemplate ?? null;
         if ($admin->save()) {
             toast('Administrator Updated Successfully', 'success');
             return back();
@@ -497,4 +496,131 @@ class AdminController extends Controller
 
         }
     }
+
+    /**
+     * workGroups
+     *
+     * @return void
+     */
+
+    public function workGroups()
+    {
+        $workgroups = WorkGroup::all();
+        return view("admin.workgroups", compact("workgroups"));
+    }
+
+    /**
+     * storeWorkGroup
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function storeWorkGroup(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'workgroup' => 'required',
+            'code' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $wg = new WorkGroup;
+        $wg->workgroup = $request->workgroup;
+        $wg->code = $request->code;
+        if ($wg->save()) {
+            toast('Work Group Created Successfully', 'success');
+            return back();
+        } else {
+            toast('Something went wrong. Please try again', 'error');
+            return back();
+        }
+    }
+
+    /**
+     * updateWorkGroup
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function updateWorkGroup(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'workgroup_id' => 'required',
+            'workgroup' => 'required',
+            'code' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $wg = WorkGroup::find($request->workgroup_id);
+        $wg->workgroup = $request->workgroup;
+        $wg->code = $request->code;
+        if ($wg->save()) {
+            toast('Work Group Updated Successfully', 'success');
+            return back();
+        } else {
+            toast('Something went wrong. Please try again', 'error');
+            return back();
+        }
+    }
+
+    /**
+     * payroll
+     *
+     * @return void
+     */
+    public function payroll()
+    {
+        alert()->info("This Feature will be live soon.");
+        return back();
+    }
+
+    /**
+     * incomingPensioners
+     *
+     * @return void
+     */
+    public function incomingPensioners()
+    {
+        alert()->info("This Feature will be live soon.");
+        return back();
+    }
+
+    /**
+     * reports
+     *
+     * @return void
+     */
+    public function reports()
+    {
+        return view("admin.reports.index");
+    }
+
+    /**
+     * databaseBackup
+     *
+     * @return void
+     */
+    public function databaseBackup()
+    {
+        $simpleBackup = SimpleBackup::start()
+            ->setDbHost(env('DB_HOST'))
+            ->setDbName(env('DB_DATABASE'))
+            ->setDbUser(env('DB_USERNAME'))
+            ->setDbPassword(env('DB_PASSWORD'))
+            ->then()->downloadAfterExport();
+    }
+
 }

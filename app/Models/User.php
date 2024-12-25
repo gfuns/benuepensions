@@ -47,4 +47,9 @@ class User extends Authenticatable
     {
         return $this->belongsTo('App\Models\UserRoles', 'role_id');
     }
+
+    public function workGroup()
+    {
+        return $this->belongsTo('App\Models\WorkGroup', 'workgroup_id');
+    }
 }
