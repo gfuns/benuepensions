@@ -72,7 +72,6 @@
                                                                         data-othernames="{{ $admin->othernames }}"
                                                                         data-email="{{ $admin->email }}"
                                                                         data-phone="{{ $admin->phone }}"
-                                                                        data-workgroup="{{ $admin->workGroup->workgroup }}"
                                                                         data-role="{{ $admin->userRole->role }}"
                                                                         data-datecreated="{{ date_format($admin->created_at, 'jS F, Y g:ia') }}"
                                                                         data-photo="{{ $admin->photo == null ? asset('backend/assets/img/profile.jpg') : $admin->photo }}"
@@ -88,7 +87,6 @@
                                                                         data-othernames="{{ $admin->othernames }}"
                                                                         data-email="{{ $admin->email }}"
                                                                         data-phone="{{ $admin->phone }}"
-                                                                        data-workgroup="{{ $admin->workgroup_id }}"
                                                                         data-role="{{ $admin->role_id }}"><i
                                                                             class="fe fe-eye dropdown-item-icon"></i>Edit
                                                                         Details</a>
@@ -180,6 +178,8 @@
                                 @endforeach
                             </select>
                         </div>
+
+                        <input type="hidden" name="workgroup" class="form-control" value="{{ $wg->id }}" required>
 
 
                         <div class="col-md-12 border-bottom"></div>

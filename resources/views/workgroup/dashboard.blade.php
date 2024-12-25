@@ -8,18 +8,18 @@
             </div>
         </div>
         <div class="row">
-            <div class="col-sm-6 col-md-3">
+            <div class="col-sm-6 col-md-4">
                 <div class="card card-stats card-round">
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-icon">
                                 <div class="icon-big text-center icon-primary bubble-shadow-small">
-                                    <i class="fas fa-calendar"></i>
+                                    <i class="fas fa-file-alt"></i>
                                 </div>
                             </div>
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
-                                    <p class="card-category text-dark"><strong>Exam Year</strong></p>
+                                    <p class="card-category text-dark"><strong>Captured Pensionsers</strong></p>
                                     <h4 class="card-title" style="font-size:18px">{{ $params["currentYear"] }}</h4>
                                 </div>
                             </div>
@@ -27,37 +27,56 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 col-md-3">
+            <div class="col-sm-6 col-md-4">
                 <div class="card card-stats card-round">
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-icon">
                                 <div class="icon-big text-center icon-info bubble-shadow-small">
-                                    <i class="fas fa-wallet"></i>
+                                    <i class="fas fa-file-alt"></i>
                                 </div>
                             </div>
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
-                                    <p class="card-category text-dark"><strong>Revenue Generated</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["revenue"], 2) }}</h4>
+                                    <p class="card-category text-dark"><strong>Uncaptured Pensioners</strong></p>
+                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["revenue"], 0) }}</h4>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 col-md-3">
+            <div class="col-sm-6 col-md-4">
+                <div class="card card-stats card-round">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-icon">
+                                <div class="icon-big text-center icon-info bubble-shadow-small">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                            </div>
+                            <div class="col col-stats ms-3 ms-sm-0">
+                                <div class="numbers">
+                                    <p class="card-category text-dark"><strong>Pensioners On Payroll</strong></p>
+                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["revenue"], 0) }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
                 <div class="card card-stats card-round">
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-icon">
                                 <div class="icon-big text-center icon-success bubble-shadow-small">
-                                    <i class="fas fa-graduation-cap"></i>
+                                    <i class="fas fa-file-alt"></i>
                                 </div>
                             </div>
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
-                                    <p class="card-category text-dark"><strong>Schools Registered</strong></p>
+                                    <p class="card-category text-dark"><strong>Verified Pensioners</strong></p>
                                     <h4 class="card-title" style="font-size:18px">{{ number_format($params["schools"], 0) }}</h4>
                                 </div>
                             </div>
@@ -65,18 +84,18 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 col-md-3">
+            <div class="col-sm-6 col-md-4">
                 <div class="card card-stats card-round">
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-icon">
                                 <div class="icon-big text-center icon-secondary bubble-shadow-small">
-                                    <i class="fas fa-users"></i>
+                                    <i class="fas fa-file-alt"></i>
                                 </div>
                             </div>
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
-                                    <p class="card-category text-dark"><strong>Registered Students</strong></p>
+                                    <p class="card-category text-dark"><strong>Unverified Pensioners</strong></p>
                                     <h4 class="card-title" style="font-size:18px">{{ number_format($params["students"], 0) }}</h4>
                                 </div>
                             </div>
@@ -84,6 +103,140 @@
                     </div>
                 </div>
             </div>
+            <div class="col-sm-6 col-md-4">
+                <div class="card card-stats card-round">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-icon">
+                                <div class="icon-big text-center icon-secondary bubble-shadow-small">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                            </div>
+                            <div class="col col-stats ms-3 ms-sm-0">
+                                <div class="numbers">
+                                    <p class="card-category text-dark"><strong>Total Gratuity Paid</strong></p>
+                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["students"], 2) }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+                <div class="card card-stats card-round">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-icon">
+                                <div class="icon-big text-center icon-secondary bubble-shadow-small">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                            </div>
+                            <div class="col col-stats ms-3 ms-sm-0">
+                                <div class="numbers">
+                                    <p class="card-category text-dark"><strong>Total Pension Paid</strong></p>
+                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["students"], 2) }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+                <div class="card card-stats card-round">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-icon">
+                                <div class="icon-big text-center icon-secondary bubble-shadow-small">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                            </div>
+                            <div class="col col-stats ms-3 ms-sm-0">
+                                <div class="numbers">
+                                    <p class="card-category text-dark"><strong>Gratuity Owed</strong></p>
+                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["students"], 2) }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+                <div class="card card-stats card-round">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-icon">
+                                <div class="icon-big text-center icon-secondary bubble-shadow-small">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                            </div>
+                            <div class="col col-stats ms-3 ms-sm-0">
+                                <div class="numbers">
+                                    <p class="card-category text-dark"><strong>Pension Arrears Owed</strong></p>
+                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["students"], 2) }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+                <div class="card card-stats card-round">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-icon">
+                                <div class="icon-big text-center icon-secondary bubble-shadow-small">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                            </div>
+                            <div class="col col-stats ms-3 ms-sm-0">
+                                <div class="numbers">
+                                    <p class="card-category text-dark"><strong>Monthly Pension Sum</strong></p>
+                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["students"], 2) }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+                <div class="card card-stats card-round">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-icon">
+                                <div class="icon-big text-center icon-secondary bubble-shadow-small">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                            </div>
+                            <div class="col col-stats ms-3 ms-sm-0">
+                                <div class="numbers">
+                                    <p class="card-category text-dark"><strong>Overpaid Pensioners Sum</strong></p>
+                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["students"], 2) }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+                <div class="card card-stats card-round">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-icon">
+                                <div class="icon-big text-center icon-secondary bubble-shadow-small">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                            </div>
+                            <div class="col col-stats ms-3 ms-sm-0">
+                                <div class="numbers">
+                                    <p class="card-category text-dark"><strong>Closed Pensioner Files</strong></p>
+                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["students"], 0) }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
     </div>

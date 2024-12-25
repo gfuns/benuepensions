@@ -1,4 +1,4 @@
-@extends('admin.layouts.app')
+@extends('workgroup.layouts.app')
 @section('content')
     <div class="container">
         <div class="page-inner">
@@ -95,7 +95,6 @@
 
 
     <script type="text/javascript">
-        document.getElementById("penMgt").classList.add('show');
         document.getElementById("upload").classList.add('active');
     </script>
 @endsection

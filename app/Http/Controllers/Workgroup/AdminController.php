@@ -98,9 +98,10 @@ class AdminController extends Controller
      */
     public function administrators()
     {
-        $administrators = User::all();
+        $wg = app('WorkGroup')->getWorkGroup();
+        $administrators = User::where("workgroup_id", $wg->id)->get();
         $userRoles = UserRoles::all();
-        return view("workgroup.administrators", compact("administrators", "userRoles"));
+        return view("workgroup.administrators", compact("administrators", "userRoles", "wg"));
     }
 
     public function storeAdmin(Request $request)

@@ -59,7 +59,7 @@
                 @endif
 
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 3) == true)
-                    <li id="admins" class="nav-item mb-3">
+                    <li id="upload" class="nav-item mb-3">
                         <a href="{{ route('wg.uncapturedPensioners', [$navWG->id]) }}">
                             <i class="fas fa-cloud-upload-alt"></i>
                             <p>Upload For Capture</p>
@@ -67,7 +67,7 @@
                     </li>
                 @endif
 
-                <li id="admins" class="nav-item mb-3">
+                <li id="search" class="nav-item mb-3">
                     <a href="{{ route('wg.findPensioner', [$navWG->id]) }}">
                         <i class="fab fa-searchengin"></i>
                         <p>Find Pensioner</p>

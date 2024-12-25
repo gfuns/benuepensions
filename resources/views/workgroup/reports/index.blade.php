@@ -1,4 +1,4 @@
-@extends('admin.layouts.app')
+@extends('workgroup.layouts.app')
 @section('content')
     <div class="container">
         <div class="page-inner">
