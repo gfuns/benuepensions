@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\PlatformFeatures;
-use App\Models\RolePermisions;
 use App\Models\User;
+use App\Models\UserPermissions;
 use App\Models\UserRoles;
 use Auth;
 use Illuminate\Http\Request;
@@ -204,7 +204,7 @@ class AdminController extends Controller
      */
     public function grantFeaturePermission($role, $feature)
     {
-        $permission = new RolePermisions;
+        $permission = new UserPermissions;
         $permission->role_id = $role;
         $permission->feature_id = $feature;
         if ($permission->save()) {
@@ -226,7 +226,7 @@ class AdminController extends Controller
      */
     public function revokeFeaturePermission($role, $feature)
     {
-        $permission = RolePermisions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         if ($permission->delete()) {
             toast('Feature Permission Revoked', 'success');
             return back();
@@ -246,7 +246,7 @@ class AdminController extends Controller
      */
     public function grantCreatePermission($role, $feature)
     {
-        $permission = RolePermisions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         $permission->can_create = 1;
         if ($permission->save()) {
             toast('Can Create Permission Granted', 'success');
@@ -267,7 +267,7 @@ class AdminController extends Controller
      */
     public function revokeCreatePermission($role, $feature)
     {
-        $permission = RolePermisions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         $permission->can_create = 0;
         if ($permission->save()) {
             toast('Can Create Permission Revoked', 'success');
@@ -288,7 +288,7 @@ class AdminController extends Controller
      */
     public function grantEditPermission($role, $feature)
     {
-        $permission = RolePermisions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         $permission->can_edit = 1;
         if ($permission->save()) {
             toast('Can Edit Permission Granted', 'success');
@@ -309,7 +309,7 @@ class AdminController extends Controller
      */
     public function revokeEditPermission($role, $feature)
     {
-        $permission = RolePermisions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         $permission->can_edit = 0;
         if ($permission->save()) {
             toast('Can Edit Permission Revoked', 'success');
@@ -330,7 +330,7 @@ class AdminController extends Controller
      */
     public function grantDeletePermission($role, $feature)
     {
-        $permission = RolePermisions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         $permission->can_delete = 1;
         if ($permission->save()) {
             toast('Can Delete Permission Granted', 'success');
@@ -351,7 +351,7 @@ class AdminController extends Controller
      */
     public function revokeDeletePermission($role, $feature)
     {
-        $permission = RolePermisions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         $permission->can_delete = 0;
         if ($permission->save()) {
             toast('Can Delete Permission Revoked', 'success');
@@ -359,6 +359,142 @@ class AdminController extends Controller
         } else {
             toast('Something went wrong. Please try again', 'error');
             return back();
+        }
+    }
+
+    /**
+     * administrators
+     *
+     * @return void
+     */
+    public function administrators()
+    {
+        $administrators = User::all();
+        $userRoles = UserRoles::all();
+        return view("admin.administrators", compact("administrators", "userRoles"));
+    }
+
+    public function storeAdmin(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'surname' => 'required',
+            'first_name' => 'required',
+            'email' => 'required|unique:users',
+            'assigned_role' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $password = $request->first_name . "1#";
+
+        $admin = new User;
+        $admin->surname = $request->surname;
+        $admin->first_name = $request->first_name;
+        $admin->middle_name = $request->other_names;
+        $admin->email = $request->email;
+        $admin->phone = $request->phone_number;
+        $admin->role_id = $request->assigned_role;
+        $admin->password = Hash::make($password);
+        $admin->token = Str::random(16);
+        if ($admin->save()) {
+            toast('Administrator Added Successfully', 'success');
+            return back();
+        } else {
+            toast('Something went wrong. Please try again', 'error');
+            return back();
+
+        }
+    }
+
+    /**
+     * updateAdmin
+     *
+     * @return void
+     */
+    public function updateAdmin(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'admin_id' => 'required|numeric',
+            'surname' => 'required',
+            'first_name' => 'required',
+            'email' => 'required',
+            'assigned_role' => 'required',
+            'report_template' => 'required|array|min:1',
+            'report_template.*' => 'in:Registration,Payment,Exams',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $selectedOptions = $request->input('report_template', []);
+        $reportTemplate = implode(', ', $selectedOptions);
+
+        $admin = User::find($request->admin_id);
+        $admin->surname = $request->surname;
+        $admin->first_name = $request->first_name;
+        $admin->middle_name = $request->other_names;
+        $admin->email = $request->email;
+        $admin->phone = $request->phone_number;
+        $admin->role_id = $request->assigned_role;
+        $admin->report_types = $reportTemplate ?? null;
+        if ($admin->save()) {
+            toast('Administrator Updated Successfully', 'success');
+            return back();
+        } else {
+            toast('Something went wrong. Please try again', 'error');
+            return back();
+
+        }
+    }
+
+    /**
+     * suspendAdmin
+     *
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function suspendAdmin($id)
+    {
+        $admin = User::find($id);
+        $admin->status = "suspended";
+        if ($admin->save()) {
+            toast('Administrator Account Suspended', 'success');
+            return back();
+        } else {
+            toast('Something went wrong. Please try again', 'error');
+            return back();
+
+        }
+    }
+
+    /**
+     * activateAdmin
+     *
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function activateAdmin($id)
+    {
+        $admin = User::find($id);
+        $admin->status = "active";
+        if ($admin->save()) {
+            toast('Administrator Account Activated', 'success');
+            return back();
+        } else {
+            toast('Something went wrong. Please try again', 'error');
+            return back();
+
         }
     }
 }

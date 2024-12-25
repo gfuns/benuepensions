@@ -174,35 +174,6 @@
                             </select>
                         </div>
 
-                        <div class="mb-3 col-12">
-                            <label class="form-label"><strong>Select Report Template</strong> <span
-                                    class="text-danger">*</span></label>
-                            <div class="form-group">
-                                <div class="row gutters-xs">
-                                    <div class="col-6 mb-1">
-                                        <label class="colorinput">
-                                            <input name="report_template[]" type="checkbox" value="Registration"
-                                                class="large-checkbox">Registration Reports
-                                        </label>
-                                    </div>
-                                    <div class="col-6 mb-1">
-                                        <label class="colorinput">
-                                            <input name="report_template[]" type="checkbox" value="Payment"
-                                                class="large-checkbox">Payment Reports
-                                        </label>
-                                    </div>
-
-                                    <div class="col-6 mb-1">
-                                        <label class="colorinput">
-                                            <input name="report_template[]" type="checkbox" value="Exams"
-                                                class="large-checkbox">Report on Results
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-
-
-                        </div>
 
                         <div class="col-md-12 border-bottom"></div>
                         <!-- button -->

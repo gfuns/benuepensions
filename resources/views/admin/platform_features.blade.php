@@ -25,7 +25,7 @@
                                         @foreach ($features as $ft)
                                             <tr>
                                                 <td>{{ $loop->index + 1 }}</td>
-                                                <td>{{ $ft->feature }}</td>
+                                                <td style="white-space: nowrap">{{ $ft->feature }}</td>
                                                 <td>{{ $ft->description }}</td>
                                             </tr>
                                         @endforeach
