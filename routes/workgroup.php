@@ -7,13 +7,13 @@ Route::group([
     'prefix' => 'portal',
 ], function ($router) {
 
-    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('wg.dashboard');
+    Route::get('/dashboard/{wg}', [AdminController::class, 'dashboard'])->name('wg.dashboard');
 
     Route::get('/change-password', [AdminController::class, 'changePassword'])->name('wg.changePassword');
 
     Route::post('/update-password', [AdminController::class, 'updatePassword'])->name('wg.updatePassword');
 
-    Route::get('/administrators', [AdminController::class, 'administrators'])->name('wg.administrators');
+    Route::get('/administrators/{wg}', [AdminController::class, 'administrators'])->name('wg.administrators');
 
     Route::post('/store-admin', [AdminController::class, 'storeAdmin'])->name('wg.storeAdmin');
 
@@ -23,15 +23,15 @@ Route::group([
 
     Route::get('/activate-admin/{id}', [AdminController::class, 'activateAdmin'])->name('wg.activateAdmin');
 
-    Route::get('/reports', [AdminController::class, 'reports'])->name('wg.reports');
+    Route::get('/reports/{wg}', [AdminController::class, 'reports'])->name('wg.reports');
 
-    Route::get('/payroll', [AdminController::class, 'payroll'])->name('wg.payroll');
+    Route::get('/payroll/[wg}', [AdminController::class, 'payroll'])->name('wg.payroll');
 
-    Route::get('/pensioners/incoming', [AdminController::class, 'incomingPensioners'])->name('wg.incomingPensioners');
+    Route::get('/pensioners/incoming/{wg}', [AdminController::class, 'incomingPensioners'])->name('wg.incomingPensioners');
 
-    Route::get('/pensioners/uncaptured', [AdminController::class, 'uncapturedPensioners'])->name('wg.uncapturedPensioners');
+    Route::get('/pensioners/uncaptured/{wg}', [AdminController::class, 'uncapturedPensioners'])->name('wg.uncapturedPensioners');
 
     Route::post('/pensioners/import', [AdminController::class, 'importPensioners'])->name('wg.importPensioners');
 
-    Route::get('/pensioners/search', [AdminController::class, 'findPensioner'])->name('wg.findPensioner');
+    Route::get('/pensioners/search/{wg}', [AdminController::class, 'findPensioner'])->name('wg.findPensioner');
 });

@@ -28,7 +28,8 @@ class AdminController extends Controller
             "revenue" => 0,
             "students" => 0,
         ];
-        return view("workgroup.dashboard", compact("params"));
+        $workGroup = app('WorkGroup')->getWorkGroup();
+        return view("workgroup.dashboard", compact("params", "workGroup"));
     }
 
     /**

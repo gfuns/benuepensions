@@ -24,13 +24,8 @@ class AdminController extends Controller
      */
     public function dashboard()
     {
-        $params = [
-            "schools" => 0,
-            "currentYear" => 0,
-            "revenue" => 0,
-            "students" => 0,
-        ];
-        return view("admin.dashboard", compact("params"));
+        $workgroups = WorkGroup::all();
+        return view("admin.dashboard", compact("workgroups"));
     }
 
     /**
