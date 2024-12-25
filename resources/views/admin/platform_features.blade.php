@@ -40,7 +40,6 @@
     </div>
 
 <script type="text/javascript">
-    document.getElementById("config").classList.add('show');
-    document.getElementById("features").classList.add('active');
+ document.getElementById("features").classList.add('active');
 </script>
 @endsection

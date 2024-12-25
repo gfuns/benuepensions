@@ -150,7 +150,6 @@
     </div>
 
     <script type="text/javascript">
-        document.getElementById("config").classList.add('show');
         document.getElementById("roles").classList.add('active');
     </script>
 @endsection

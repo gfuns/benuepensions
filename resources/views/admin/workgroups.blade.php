@@ -147,7 +147,6 @@
     </div>
 
     <script type="text/javascript">
-        document.getElementById("config").classList.add('show');
-        document.getElementById("workgroup").classList.add('active');
+        document.getElementById("groups").classList.add('active');
     </script>
 @endsection

@@ -70,26 +70,11 @@ Route::group([
 
     Route::post('/storeWorkGroup', [AdminController::class, 'storeWorkGroup'])->name('admin.storeWorkGroup');
 
-    Route::get('/reports', [AdminController::class, 'reports'])->name('admin.reports');
-
     Route::get('/database-backup', [AdminController::class, 'databaseBackup'])->name('admin.databaseBackup');
-
-    Route::get('/payroll', [AdminController::class, 'payroll'])->name('admin.payroll');
-
-    Route::get('/pensioners/incoming', [AdminController::class, 'incomingPensioners'])->name('admin.incomingPensioners');
-
-    Route::get('/pensioners/uncaptured', [AdminController::class, 'uncapturedPensioners'])->name('admin.uncapturedPensioners');
-
-    Route::post('/pensioners/import', [AdminController::class, 'importPensioners'])->name('admin.importPensioners');
-
-    Route::get('/pensioners/search', [AdminController::class, 'findPensioner'])->name('admin.findPensioner');
-
 });
 
 Auth::routes();
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
-Auth::routes();
-
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+require __DIR__ . '/workgroup.php';

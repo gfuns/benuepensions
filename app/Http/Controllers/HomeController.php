@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\WorkGroup;
 use Auth;
 use Session;
 
@@ -26,8 +27,11 @@ class HomeController extends Controller
     {
         if (Auth::user()->userRole->role == "Super Admin") {
             return redirect()->route("admin.dashboard");
+        } else {
+            $workGroup = WorkGroup::find(Auth::user()->work_group_id);
+            Session::put("workGroup", $workGroup);
+            return redirect()->route("wg.dashboard");
         }
-        return view('home');
     }
 
     /**

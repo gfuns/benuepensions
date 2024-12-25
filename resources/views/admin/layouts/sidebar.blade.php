@@ -37,127 +37,32 @@
                     </a>
                 </li>
 
-                @if (app('Menu')->allowAccess(Auth::user()->role_id, 1) == true)
-                    <li class="nav-item mb-3">
-                        <a data-bs-toggle="collapse" href="#config" class="collapsed" aria-expanded="false">
-                            <i class="fas fa-cog"></i>
-                            <p>Platform Configuration</p>
-                            <span class="caret"></span>
-                        </a>
-                        <div class="collapse" id="config" style="">
-                            <ul class="nav nav-collapse">
+                <li id="features" class="nav-item mb-3">
+                    <a href="{{ route('admin.platformFeatures') }}">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>Platform Features</p>
+                    </a>
+                </li>
 
-                                <li id="features">
-                                    <a href="{{ route('admin.platformFeatures') }}">
-                                        <span class="sub-item">Platform Features</span>
-                                    </a>
-                                </li>
-                                @if(Auth::user()->role_id == 1)
-                                <li id="workgroup">
-                                    <a href="{{ route('admin.workGroups') }}">
-                                        <span class="sub-item">Work Groups</span>
-                                    </a>
-                                </li>
-                                @endif
-                                <li id="roles">
-                                    <a href="{{ route('admin.manageRoles') }}">
-                                        <span class="sub-item">Roles and Permissions</span>
-                                    </a>
-                                </li>
+                <li id="groups" class="nav-item mb-3">
+                    <a href="{{ route('admin.workGroups') }}">
+                        <i class="fas fa-cubes"></i>
+                        <p>Work Groups</p>
+                    </a>
+                </li>
 
-                                <li id="screening">
-                                    <a href="">
-                                        <span class="sub-item">Screening Configuration</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
-                @endif
+                <li id="roles" class="nav-item mb-3">
+                    <a href="{{ route('admin.manageRoles') }}">
+                        <i class="fas fa-key"></i>
+                        <p>Roles and Permissions</p>
+                    </a>
+                </li>
 
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 2) == true)
                     <li id="admins" class="nav-item mb-3">
                         <a href="{{ route('admin.administrators') }}">
                             <i class="fas fa-user-shield"></i>
                             <p>User Management</p>
-                        </a>
-                    </li>
-                @endif
-
-                @if (app('Menu')->allowAccess(Auth::user()->role_id, 3) == true)
-                    @if (Auth::user()->role_id == 1)
-                        <li class="nav-item mb-3">
-                            <a data-bs-toggle="collapse" href="#penMgt" class="collapsed" aria-expanded="false">
-                                <i class="far fa-address-card"></i>
-                                <p>Pensioner Management</p>
-                                <span class="caret"></span>
-                            </a>
-                            <div class="collapse" id="penMgt" style="">
-                                <ul class="nav nav-collapse">
-                                    <li id="upload">
-                                        <a href="{{ route("admin.uncapturedPensioners") }}">
-                                            <span class="sub-item">Upload For Capture</span>
-                                        </a>
-                                    </li>
-                                    <li id="find">
-                                        <a href="{{ route("admin.findPensioner") }}">
-                                            <span class="sub-item">Find Pensioner</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                    @else
-                        <li id="findPens" class="nav-item mb-3">
-                            <a href="">
-                                <i class="fas fa-graduation-cap"></i>
-                                <p>Find Pensioner</p>
-                            </a>
-                        </li>
-                    @endif
-                @endif
-
-                @if (app('Menu')->allowAccess(Auth::user()->role_id, 4) == true)
-                    <li id="incoming" class="nav-item mb-3">
-                        <a href="{{ route('admin.incomingPensioners') }}">
-                            <i class="fas fa-angle-double-down"></i>
-                            <p>Incoming Pensioners</p>
-                        </a>
-                    </li>
-                @endif
-
-                @if (app('Menu')->allowAccess(Auth::user()->role_id, 5) == true)
-                    <li id="captured" class="nav-item mb-3">
-                        <a href="">
-                            <i class="fas fa-chalkboard-teacher"></i>
-                            <p>Captured Pensioners</p>
-                        </a>
-                    </li>
-                @endif
-
-                @if (app('Menu')->allowAccess(Auth::user()->role_id, 6) == true)
-                    <li id="payments" class="nav-item mb-3">
-                        <a href="">
-                            <i class="fas fa-file-invoice-dollar"></i>
-                            <p>Pensioner Payments</p>
-                        </a>
-                    </li>
-                @endif
-
-                @if (app('Menu')->allowAccess(Auth::user()->role_id, 7) == true)
-                    <li id="payroll" class="nav-item mb-3">
-                        <a href="{{ route('admin.payroll') }}">
-                            <i class="fas fa-fax"></i>
-                            <p>Payroll</p>
-                        </a>
-                    </li>
-                @endif
-
-                @if (app('Menu')->allowAccess(Auth::user()->role_id, 8) == true)
-                    <li id="reports" class="nav-item mb-3">
-                        <a href="{{ route('admin.reports') }}">
-                            <i class="fas fa-file"></i>
-                            <p>Administrative Reports</p>
                         </a>
                     </li>
                 @endif
