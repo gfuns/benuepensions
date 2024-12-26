@@ -49,7 +49,7 @@
                         </a>
                     </li>
 
-                    <li id="upload" class="nav-item mb-3">
+                    <li id="resume" class="nav-item mb-3">
                         <a href="{{ route('de.resumePensionerCapture', [$navWG->id]) }}">
                             <i class="fas fa-recycle"></i>
                             <p>&nbsp;&nbsp;&nbsp;Resume Pensioner Capture</p>

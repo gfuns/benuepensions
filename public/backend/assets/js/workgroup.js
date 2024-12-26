@@ -29,6 +29,12 @@ $('#gender').select2({});
 
 $('#lifeStatus').select2({});
 
+$('#lgao').select2({});
+
+$('#lgar').select2({});
+
+$('#classification').select2({});
+
 $('#payrollStatus').select2({});
 
 $('#nokRelationship').select2({});

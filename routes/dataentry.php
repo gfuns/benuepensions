@@ -23,6 +23,8 @@ Route::group([
 
     Route::get('/pensioner/capture/resume/{wg}', [DataEntryController::class, 'resumePensionerCapture'])->name('de.resumePensionerCapture');
 
+    Route::post('/trackDataCapture', [DataEntryController::class, 'trackDataCapture'])->name('de.trackDataCapture');
+
     Route::get('/de/pensioner/search/{wg}', [DataEntryController::class, 'findPensioner'])->name('de.findPensioner');
 
 });

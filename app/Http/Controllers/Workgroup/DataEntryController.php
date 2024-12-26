@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Workgroup;
 
 use App\Http\Controllers\Controller;
 use App\Models\IncomingPensioners;
+use App\Models\Lga;
 use App\Models\NextofKin;
 use App\Models\PersonalInformation;
 use App\Models\User;
@@ -189,6 +190,91 @@ class DataEntryController extends Controller
         }
     }
 
+    /**
+     * employmentInformation
+     *
+     * @param mixed workGroup
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function employmentInformation($workgroup, $id)
+    {
+        $pensioner = PersonalInformation::find($id);
+        $lgas = Lga::all();
+        return view("entrystaff.employment_information", compact("workgroup", "pensioner", "lgas"));
+    }
+
+    /**
+     * resumePensionerCapture
+     *
+     * @return void
+     */
+    public function resumePensionerCapture()
+    {
+        $pensioner = null;
+        return view("entrystaff.resume_capture", compact("pensioner"));
+    }
+
+    /**
+     * trackDataCapture
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function trackDataCapture(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'file_number' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $data = IncomingPensioners::withTrashed()->where("file_number", $request->file_number)->first();
+        if (isset($data)) {
+            if ($data->capture_status == "pending") {
+                if ($data->capture_tracker == "employment info") {
+                    $pensioner = PersonalInformation::where("file_number", $data->file_number)->first();
+                    return redirect()->route("de.employmentInformation", [$pensioner->workgroup_id, $pensioner->id]);
+
+                } else if ($data->capture_tracker == "pension info") {
+                    toast('Please Use The Resume Pensioner Capture Option.', 'error');
+                    return back();
+                } else if ($data->capture_tracker == "gratuity info") {
+                    toast('Please Use The Resume Pensioner Capture Option.', 'error');
+                    return back();
+
+                } else if ($data->capture_tracker == "document upload") {
+                    toast('Please Use The Resume Pensioner Capture Option.', 'error');
+                    return back();
+
+                } else if ($data->capture_tracker == "preview") {
+                    toast('Please Use The Resume Pensioner Capture Option.', 'error');
+                    return back();
+                }
+            } else {
+                toast('The pensioner with the provided file number has already been captured.', 'error');
+                return back();
+            }
+        } else {
+            toast('We could not find a pensioner with the provided file number.', 'error');
+            return back();
+        }
+    }
+
+    /**
+     * formatDate
+     *
+     * @param mixed date
+     *
+     * @return void
+     */
     public function formatDate($date)
     {
         $date = str_replace('/', '-', $date);
