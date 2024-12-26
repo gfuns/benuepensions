@@ -20,7 +20,7 @@
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
                                     <p class="card-category text-dark"><strong>Captured Pensioners</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">{{ $params["currentYear"] }}</h4>
+                                    <h4 class="card-title" style="font-size:18px">{{ $params["captured"] }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -39,7 +39,7 @@
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
                                     <p class="card-category text-dark"><strong>Incomplete Capture</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["revenue"], 0) }}</h4>
+                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["incompleteCapture"], 0) }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -58,7 +58,7 @@
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
                                     <p class="card-category text-dark"><strong>Waiting To Be Captured</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["revenue"], 0) }}</h4>
+                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["awaitingCapture"], 0) }}</h4>
                                 </div>
                             </div>
                         </div>

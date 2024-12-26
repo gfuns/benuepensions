@@ -21,17 +21,20 @@
         <!-- End Logo Header -->
     </div>
     <div class="sidebar-wrapper scrollbar scrollbar-inner">
+        @php
+            $navWG = app('WorkGroup')->getWorkGroup();
+        @endphp
         <div class="sidebar-content">
             <ul class="nav nav-secondary">
                 <li id="dashboard" class="nav-item mb-3">
-                    <a href="{{ route('admin.dashboard') }}">
+                    <a href="{{ route('de.dashboard', [$navWG->id]) }}">
                         <i class="fas fa-home"></i>
                         <p>Dashboard</p>
                     </a>
                 </li>
 
                 <li id="pwdchange" class="nav-item mb-3">
-                    <a href="{{ route('admin.changePassword') }}">
+                    <a href="{{ route('de.changePassword') }}">
                         <i class="fas fa-lock"></i>
                         <p>Change Password</p>
                     </a>
@@ -39,15 +42,15 @@
 
 
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 3) == true)
-                    <li id="upload" class="nav-item mb-3">
-                        <a href="">
+                    <li id="capture" class="nav-item mb-3">
+                        <a href="{{ route('de.newPensionerCapture', [$navWG->id]) }}">
                             <i class="far fa-edit"></i>
                             <p>New Pensioner Capture</p>
                         </a>
                     </li>
 
                     <li id="upload" class="nav-item mb-3">
-                        <a href="">
+                        <a href="{{ route('de.resumePensionerCapture', [$navWG->id]) }}">
                             <i class="fas fa-recycle"></i>
                             <p>&nbsp;&nbsp;&nbsp;Resume Pensioner Capture</p>
                         </a>
@@ -55,7 +58,7 @@
                 @endif
 
                 <li id="search" class="nav-item mb-3">
-                    <a href="">
+                    <a href="{{ route('de.findPensioner', [$navWG->id]) }}">
                         <i class="fab fa-searchengin"></i>
                         <p>Find Pensioner</p>
                     </a>

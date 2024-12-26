@@ -27,18 +27,19 @@ class AdminController extends Controller
      */
     public function dashboard()
     {
+
+        $workGroup = app('WorkGroup')->getWorkGroup();
+        if (Auth::user()->UserRole->role == "Data Entry Staff") {
+            return redirect()->route("de.dashboard", [$workGroup->id]);
+
+        }
+
         $params = [
             "schools" => 0,
             "currentYear" => 0,
             "revenue" => 0,
             "students" => 0,
         ];
-
-        $workGroup = app('WorkGroup')->getWorkGroup();
-        if (Auth::user()->UserRole->role == "Data Entry Staff") {
-            return view("entrystaff.dashboard", compact("params", "workGroup"));
-
-        }
         return view("workgroup.dashboard", compact("params", "workGroup"));
     }
 

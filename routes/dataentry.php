@@ -1,0 +1,28 @@
+<?php
+
+use App\Http\Controllers\workgroup\DataEntryController;
+use Illuminate\Support\Facades\Route;
+
+Route::group([
+    'prefix' => 'portal',
+    'middleware' => ['ensureworkgroup'],
+], function ($router) {
+    Route::get('/de/dashboard/{wg}', [DataEntryController::class, 'dashboard'])->name('de.dashboard');
+
+    Route::get('/de/change-password', [DataEntryController::class, 'changePassword'])->name('de.changePassword');
+
+    Route::get('/pensioner/initiate/{wg}', [DataEntryController::class, 'newPensionerCapture'])->name('de.newPensionerCapture');
+
+    Route::post('/initiateDataCapture', [DataEntryController::class, 'initiateDataCapture'])->name('de.initiateDataCapture');
+
+    Route::get('/pensioner/capture/personal/{wg}/{pensioner}', [DataEntryController::class, 'personalInformation'])->name('de.personalInformation');
+
+    Route::post('/storePersonalInfo', [DataEntryController::class, 'storePersonalInfo'])->name('de.storePersonalInfo');
+
+    Route::get('/pensioner/capture/employment/{wg}/{pensioner}', [DataEntryController::class, 'employmentInformation'])->name('de.employmentInformation');
+
+    Route::get('/pensioner/capture/resume/{wg}', [DataEntryController::class, 'resumePensionerCapture'])->name('de.resumePensionerCapture');
+
+    Route::get('/de/pensioner/search/{wg}', [DataEntryController::class, 'findPensioner'])->name('de.findPensioner');
+
+});

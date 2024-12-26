@@ -25,6 +25,14 @@ $('#wgId').select2({
     dropdownParent: $('#offcanvasRight')
 });
 
+$('#gender').select2({});
+
+$('#lifeStatus').select2({});
+
+$('#payrollStatus').select2({});
+
+$('#nokRelationship').select2({});
+
 $(document).ready(function() {
     $('#example').DataTable({
         paging: true,

@@ -12,6 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('personal_information', function (Blueprint $table) {
+            $table->increments("id");
             $table->integer("workgroup_id")->unsigned();
             $table->integer("user_id")->unsigned();
             $table->string("subhead_number")->nullable();
@@ -20,6 +21,7 @@ return new class extends Migration
             $table->string("surname");
             $table->string("first_name");
             $table->string("other_names")->nullable();
+            $table->date("gender");
             $table->date("dob");
             $table->string("phone_number")->nullable();
             $table->string("passport")->nullable();
@@ -27,8 +29,8 @@ return new class extends Migration
             $table->enum("payroll_status", ["on payroll", "not on payroll"]);
             $table->longText("permanent_address");
             $table->longText("lga");
-            $table->string("bank");
-            $table->string("account_number");
+            $table->string("bank")->nullable();
+            $table->string("account_number")->nullable();
             $table->integer("face_capture")->default(0);
             $table->integer("biometrics")->default(0);
             $table->integer("verified")->default(0);

@@ -30,7 +30,7 @@ return new class extends Migration
             $table->integer("biometrics")->default(0);
             $table->integer("verified")->default(0);
             $table->timestamp("date_verified")->nullable();
-            $table->enum("capture_status", ["pending", 'captured'])->default("captured");
+            $table->enum("capture_status", ["pending", 'captured'])->default("pending");
             $table->enum("capture_tracker", ["personal info", 'employment info', 'pension info', 'gratuity info', 'document upload', 'preview'])->default("personal info");
             $table->timestamps();
             $table->softDeletes();

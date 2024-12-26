@@ -1,0 +1,187 @@
+<?php
+
+namespace App\Http\Controllers\Workgroup;
+
+use App\Http\Controllers\Controller;
+use App\Models\IncomingPensioners;
+use App\Models\NextofKin;
+use App\Models\PersonalInformation;
+use App\Models\User;
+use Auth;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+
+class DataEntryController extends Controller
+{
+
+    /**
+     * dashboard
+     *
+     * @return void
+     */
+    public function dashboard()
+    {
+
+        $workGroup = app('WorkGroup')->getWorkGroup();
+        $params = [
+            "awaitingCapture" => IncomingPensioners::whereNull("user_id")->where("capture_status", "pending")->count(),
+            "incompleteCapture" => IncomingPensioners::where("user_id", Auth::user()->id)->where("capture_status", "pending")->count(),
+            "captured" => PersonalInformation::where("user_id", Auth::user()->id)->count(),
+        ];
+        return view("entrystaff.dashboard", compact("params", "workGroup"));
+
+    }
+
+    /**
+     * changePassword
+     *
+     * @return void
+     */
+    public function changePassword()
+    {
+        return view("entrystaff.change_password");
+    }
+
+    /**
+     * newPensionerCapture
+     *
+     * @return void
+     */
+    public function newPensionerCapture()
+    {
+        $pensioner = null;
+        return view("entrystaff.new_capture", compact("pensioner"));
+    }
+
+    /**
+     * initiateDataCapture
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function initiateDataCapture(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'file_number' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $pensioner = IncomingPensioners::withTrashed()->where("file_number", $request->file_number)->first();
+        if (isset($pensioner)) {
+            if ($pensioner->capture_status == "pending") {
+                if (!isset($pensioner->user_id)) {
+                    return view("entrystaff.new_capture", compact("pensioner"));
+
+                } else {
+                    toast('Please Use The Resume Pensioner Capture Option.', 'error');
+                    return back();
+                }
+            } else {
+                toast('The pensioner with the provided file number has already been captured.', 'error');
+                return back();
+            }
+        } else {
+            toast('We could not find a pensioner with the provided file number.', 'error');
+            return back();
+        }
+    }
+
+    /**
+     * personalInformation
+     *
+     * @param mixed workgroup
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function personalInformation($workgroup, $id)
+    {
+        $pensioner = IncomingPensioners::find($id);
+        return view("entrystaff.personal_information", compact("workgroup", "pensioner"));
+    }
+
+    /**
+     * storePersonalInfo
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function storePersonalInfo(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'upload_id' => 'required',
+            'permanent_address' => 'required',
+            'nok_surname' => 'required',
+            'nok_first_name' => 'required',
+            'gender' => 'required',
+            'life_status' => 'required',
+            'nok_relationship' => 'required',
+            'payroll_status' => 'required',
+            'nok_address' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        DB::beginTransaction();
+        try {
+
+            $pensioner = IncomingPensioners::find($request->upload_id);
+            if (isset($pensioner)) {
+                $personalInfo = new PersonalInformation;
+                $personalInfo->workgroup_id = $pensioner->workgroup_id;
+                $personalInfo->user_id = Auth::user()->id;
+                $personalInfo->file_number = $pensioner->file_number;
+                $personalInfo->bippiis_number = $pensioner->bippiis_number;
+                $personalInfo->surname = $pensioner->surname;
+                $personalInfo->first_name = $pensioner->first_name;
+                $personalInfo->other_names = isset($request->other_names) ? $request->other_names : $pensioner->other_names;
+                $personalInfo->gender = $request->gender;
+                $personalInfo->permanent_address = $request->permanent_address;
+                $personalInfo->category = $request->life_status;
+                $personalInfo->payroll_status = $request->payroll_status;
+                $personalInfo->save();
+
+                $nokInfo = new NextofKin;
+                $nokInfo->pensioner_id = $personalInfo->id;
+                $nokInfo->surname = $request->nok_surname;
+                $nokInfo->nok_first_name = $request->nok_first_name;
+                $nokInfo->nok_other_names = $request->nok_other_names;
+                $nokInfo->nok_phone = $request->nok_phone;
+                $nokInfo->nok_address = $request->nok_address;
+                $nokInfo->nok_relationship = $request->nok_relationship;
+                $nokInfo->save();
+
+                $pensioner->user_id = Auth::user()->id;
+                $pensioner->capture_tracker = "employment info";
+                $pensioner->save();
+
+                DB::commit();
+
+                return redirect()->route("de.employmentInformation", [$pensioner->workgroup_id]);
+
+            } else {
+                toast('Something Went Wrong. Please Try Again Later.', 'error');
+                return back();
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            report($e);
+            toast('Something went wrong. Please try again' . $e->getMessage(), 'error');
+            return back();
+        }
+    }
+}

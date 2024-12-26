@@ -78,3 +78,4 @@ Auth::routes();
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
 require __DIR__ . '/workgroup.php';
+require __DIR__ . '/dataentry.php';
