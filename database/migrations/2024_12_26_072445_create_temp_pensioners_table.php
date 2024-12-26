@@ -29,7 +29,7 @@ return new class extends Migration
             $table->text("comment")->nullable();
             $table->integer("imported")->default(0);
             $table->timestamps();
-            $table->softDeletes();
+            $table->foreign('workgroup_id')->references('id')->on('work_groups')->onDelete('cascade');
         });
     }
 

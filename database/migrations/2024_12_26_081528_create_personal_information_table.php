@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('personal_information', function (Blueprint $table) {
             $table->integer("workgroup_id")->unsigned();
+            $table->integer("user_id")->unsigned();
             $table->string("subhead_number")->nullable();
             $table->string("bippiis_number")->nullable();
             $table->string("file_number");
@@ -21,14 +22,19 @@ return new class extends Migration
             $table->string("other_names")->nullable();
             $table->date("dob");
             $table->string("phone_number")->nullable();
+            $table->string("passport")->nullable();
             $table->enum("category", ["life pensioner", "deceased"]);
             $table->enum("payroll_status", ["on payroll", "not on payroll"]);
             $table->longText("permanent_address");
             $table->longText("lga");
             $table->string("bank");
             $table->string("account_number");
+            $table->integer("face_capture")->default(0);
+            $table->integer("biometrics")->default(0);
+            $table->integer("verified")->default(0);
             $table->timestamps();
             $table->foreign('workgroup_id')->references('id')->on('work_groups')->onDelete('cascade');
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }
 

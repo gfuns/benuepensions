@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('incoming_pensioners', function (Blueprint $table) {
             $table->id();
             $table->integer("workgroup_id")->unsigned();
+            $table->integer("user_id")->unsigned()->nullable();
             $table->string("subhead_number")->nullable();
             $table->string("bippiis_number")->nullable();
             $table->string("file_number");
@@ -30,9 +31,11 @@ return new class extends Migration
             $table->integer("verified")->default(0);
             $table->timestamp("date_verified")->nullable();
             $table->enum("capture_status", ["pending", 'captured'])->default("captured");
+            $table->enum("capture_tracker", ["personal info", 'employment info', 'pension info', 'gratuity info', 'document upload', 'preview'])->default("personal info");
             $table->timestamps();
             $table->softDeletes();
             $table->foreign('workgroup_id')->references('id')->on('work_groups')->onDelete('cascade');
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }
 
