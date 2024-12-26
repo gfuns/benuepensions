@@ -8,6 +8,7 @@ use App\Models\NextofKin;
 use App\Models\PersonalInformation;
 use App\Models\User;
 use Auth;
+use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -127,6 +128,7 @@ class DataEntryController extends Controller
             'nok_relationship' => 'required',
             'payroll_status' => 'required',
             'nok_address' => 'required',
+            'dob' => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -149,6 +151,8 @@ class DataEntryController extends Controller
                 $personalInfo->surname = $pensioner->surname;
                 $personalInfo->first_name = $pensioner->first_name;
                 $personalInfo->other_names = isset($request->other_names) ? $request->other_names : $pensioner->other_names;
+                $personalInfo->dob = $this->formatDate($request->dob);
+                $personalInfo->phone_number = $request->phone_number;
                 $personalInfo->gender = $request->gender;
                 $personalInfo->permanent_address = $request->permanent_address;
                 $personalInfo->category = $request->life_status;
@@ -158,11 +162,11 @@ class DataEntryController extends Controller
                 $nokInfo = new NextofKin;
                 $nokInfo->pensioner_id = $personalInfo->id;
                 $nokInfo->surname = $request->nok_surname;
-                $nokInfo->nok_first_name = $request->nok_first_name;
-                $nokInfo->nok_other_names = $request->nok_other_names;
-                $nokInfo->nok_phone = $request->nok_phone;
-                $nokInfo->nok_address = $request->nok_address;
-                $nokInfo->nok_relationship = $request->nok_relationship;
+                $nokInfo->first_name = $request->nok_first_name;
+                $nokInfo->other_names = $request->nok_other_names;
+                $nokInfo->phone_number = $request->nok_phone;
+                $nokInfo->contact_address = $request->nok_address;
+                $nokInfo->relationship = $request->nok_relationship;
                 $nokInfo->save();
 
                 $pensioner->user_id = Auth::user()->id;
@@ -171,7 +175,7 @@ class DataEntryController extends Controller
 
                 DB::commit();
 
-                return redirect()->route("de.employmentInformation", [$pensioner->workgroup_id]);
+                return redirect()->route("de.employmentInformation", [$pensioner->workgroup_id, $personalInfo->id]);
 
             } else {
                 toast('Something Went Wrong. Please Try Again Later.', 'error');
@@ -183,5 +187,13 @@ class DataEntryController extends Controller
             toast('Something went wrong. Please try again' . $e->getMessage(), 'error');
             return back();
         }
+    }
+
+    public function formatDate($date)
+    {
+        $date = str_replace('/', '-', $date);
+        $newDate = date('Y-m-d', strtotime($date));
+        $formattedDate = new DateTime($newDate);
+        return $formattedDate;
     }
 }

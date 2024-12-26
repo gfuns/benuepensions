@@ -129,11 +129,16 @@
 
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="newPassword"><strong>Permanent Address <span style="color: red">*</span></strong></label>
-                                                <input type="text" name="permanent_address" class="form-control"
-                                                    id="permanentAddress" placeholder="Permanent Address" required />
+                                                <label for="confirmPassword"><strong>Is Pensioner On
+                                                        Payroll? <span style="color: red">*</span></strong></label>
+                                                <select id="payrollStatus" name="payroll_status" class="form-select"
+                                                    data-width="100%" required>
+                                                    <option value="">Select Payroll Status</option>
+                                                    <option value="on payroll">On Payroll</option>
+                                                    <option value="not on payroll">Not On Payroll</option>
+                                                </select>
 
-                                                @error('permanent_address')
+                                                @error('payroll_status')
                                                     <span class="" role="alert">
                                                         <strong
                                                             style="color: #b02a37; font-size:12px">{{ $message }}</strong>
@@ -141,6 +146,7 @@
                                                 @enderror
                                             </div>
                                         </div>
+
 
                                         <div class="col-md-6">
                                             <div class="form-group">
@@ -156,6 +162,38 @@
                                                 @enderror
                                             </div>
                                         </div>
+
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="newPassword"><strong>Permanent Address <span style="color: red">*</span></strong></label>
+                                                <input type="text" name="permanent_address" class="form-control"
+                                                    id="permanentAddress" placeholder="Permanent Address" required />
+
+                                                @error('permanent_address')
+                                                    <span class="" role="alert">
+                                                        <strong
+                                                            style="color: #b02a37; font-size:12px">{{ $message }}</strong>
+                                                    </span>
+                                                @enderror
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="confirmPassword"><strong>First Name <span style="color: red">*</span></strong></label>
+                                                <input type="text" name="first_name" class="form-control" id="firstName"
+                                                    placeholder="First Name" value="{{ $pensioner->first_name }}" readonly />
+
+                                                @error('first_name')
+                                                    <span class="" role="alert">
+                                                        <strong
+                                                            style="color: #b02a37; font-size:12px">{{ $message }}</strong>
+                                                    </span>
+                                                @enderror
+                                            </div>
+                                        </div>
+
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="confirmPassword"><strong>Next Of Kin's Surname <span style="color: red">*</span></strong></label>
@@ -170,13 +208,15 @@
                                                 @enderror
                                             </div>
                                         </div>
+
+
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="confirmPassword"><strong>First Name <span style="color: red">*</span></strong></label>
-                                                <input type="text" name="first_name" class="form-control" id="firstName"
-                                                    placeholder="First Name" value="{{ $pensioner->first_name }}" readonly />
+                                                <label for="confirmPassword"><strong>Other Names</strong></label>
+                                                <input type="text" name="other_names" class="form-control"
+                                                    id="otherNames" value="{{ $pensioner->other_names }}" placeholder="Other Names" />
 
-                                                @error('first_name')
+                                                @error('other_names')
                                                     <span class="" role="alert">
                                                         <strong
                                                             style="color: #b02a37; font-size:12px">{{ $message }}</strong>
@@ -200,13 +240,18 @@
                                                 @enderror
                                             </div>
                                         </div>
+
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="confirmPassword"><strong>Other Names</strong></label>
-                                                <input type="text" name="other_names" class="form-control"
-                                                    id="otherNames" value="{{ $pensioner->other_names }}" placeholder="Other Names" />
+                                                <label for="confirmPassword"><strong>Gender <span style="color: red">*</span></strong></label>
+                                                <select id="gender" name="gender" class="form-select"
+                                                    data-width="100%" required>
+                                                    <option value="">Select Gender</option>
+                                                    <option value="male">Male</option>
+                                                    <option value="female">Female</option>
+                                                </select>
 
-                                                @error('other_names')
+                                                @error('gender')
                                                     <span class="" role="alert">
                                                         <strong
                                                             style="color: #b02a37; font-size:12px">{{ $message }}</strong>
@@ -229,17 +274,14 @@
                                                 @enderror
                                             </div>
                                         </div>
+
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="confirmPassword"><strong>Gender <span style="color: red">*</span></strong></label>
-                                                <select id="gender" name="gender" class="form-select"
-                                                    data-width="100%" required>
-                                                    <option value="">Select Gender</option>
-                                                    <option value="male">Male</option>
-                                                    <option value="female">Female</option>
-                                                </select>
+                                                <label for="confirmPassword"><strong>Date Of Birth <span style="color: red">*</span></strong></label>
+                                                <input type="date" name="dob" class="form-control"
+                                                id="dob" placeholder="Date Of Birth" required/>
 
-                                                @error('gender')
+                                                @error('dob')
                                                     <span class="" role="alert">
                                                         <strong
                                                             style="color: #b02a37; font-size:12px">{{ $message }}</strong>
@@ -247,6 +289,7 @@
                                                 @enderror
                                             </div>
                                         </div>
+
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="confirmPassword"><strong>Next Of Kin's Phone
@@ -262,17 +305,16 @@
                                                 @enderror
                                             </div>
                                         </div>
+
+
+
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="confirmPassword"><strong>Life Status <span style="color: red">*</span></strong></label>
-                                                <select id="lifeStatus" name="life_status" class="form-select"
-                                                    data-width="100%" required>
-                                                    <option value="">Select Pensioner Life Status</option>
-                                                    <option value="life pensioner">Life Pensioner</option>
-                                                    <option value="deceased">Deceased Pensioner</option>
-                                                </select>
+                                                <label for="confirmPassword"><strong>Phone Number </strong></label>
+                                                <input type="text" name="phone_number" class="form-control"
+                                                id="phoneNumber" placeholder="Phone Number"/>
 
-                                                @error('life_status')
+                                                @error('phone_number')
                                                     <span class="" role="alert">
                                                         <strong
                                                             style="color: #b02a37; font-size:12px">{{ $message }}</strong>
@@ -280,6 +322,8 @@
                                                 @enderror
                                             </div>
                                         </div>
+
+
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="confirmPassword"><strong>Relationship With Next Of
@@ -305,18 +349,18 @@
                                                 @enderror
                                             </div>
                                         </div>
+
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="confirmPassword"><strong>Is Pensioner On
-                                                        Payroll? <span style="color: red">*</span></strong></label>
-                                                <select id="payrollStatus" name="payroll_status" class="form-select"
+                                                <label for="confirmPassword"><strong>Life Status <span style="color: red">*</span></strong></label>
+                                                <select id="lifeStatus" name="life_status" class="form-select"
                                                     data-width="100%" required>
-                                                    <option value="">Select Payroll Status</option>
-                                                    <option value="on payroll">On Payroll</option>
-                                                    <option value="not on payroll">Not On Payroll</option>
+                                                    <option value="">Select Pensioner Life Status</option>
+                                                    <option value="life pensioner">Life Pensioner</option>
+                                                    <option value="deceased">Deceased Pensioner</option>
                                                 </select>
 
-                                                @error('payroll_status')
+                                                @error('life_status')
                                                     <span class="" role="alert">
                                                         <strong
                                                             style="color: #b02a37; font-size:12px">{{ $message }}</strong>
@@ -324,6 +368,7 @@
                                                 @enderror
                                             </div>
                                         </div>
+
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="confirmPassword"><strong>Next of Kin's Contact

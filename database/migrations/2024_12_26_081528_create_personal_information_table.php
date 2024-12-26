@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string("first_name");
             $table->string("other_names")->nullable();
             $table->date("gender");
-            $table->date("dob");
+            $table->enum("dob", ["male", "female"]);
             $table->string("phone_number")->nullable();
             $table->string("passport")->nullable();
             $table->enum("category", ["life pensioner", "deceased"]);
