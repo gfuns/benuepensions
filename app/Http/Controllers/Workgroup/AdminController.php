@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Workgroup;
 
 use App\Http\Controllers\Controller;
+use App\Imports\importPensioners;
 use App\Models\IncomingPensioners;
+use App\Models\TempPensioners;
 use App\Models\User;
 use App\Models\UserRoles;
 use App\Models\WorkGroup;
 use Auth;
+use Excel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -29,7 +33,12 @@ class AdminController extends Controller
             "revenue" => 0,
             "students" => 0,
         ];
+
         $workGroup = app('WorkGroup')->getWorkGroup();
+        if (Auth::user()->UserRole->role == "Data Entry Staff") {
+            return view("entrystaff.dashboard", compact("params", "workGroup"));
+
+        }
         return view("workgroup.dashboard", compact("params", "workGroup"));
     }
 
@@ -244,7 +253,182 @@ class AdminController extends Controller
      */
     public function importPensioners(Request $request)
     {
+        $validator = Validator::make($request->all(), [
+            'pensioners' => 'required',
+            'workgroup' => 'required',
+        ]);
 
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        try {
+            $uploadSession = strtoupper(Str::random(16));
+            $import = new importPensioners($request->workgroup, $uploadSession);
+            Excel::import($import, $request->file('pensioners')->store('pensioners'));
+
+            $error = $import->getError();
+
+            if (isset($error)) {
+                dd($error);
+                toast($error, 'error');
+                return back();
+            }
+
+            return redirect()->route("wg.screenPensionerUpload", [$request->workgroup, $uploadSession]);
+
+        } catch (\Exception $e) {
+            toast($e->getMessage(), 'error');
+            return back();
+        }
+    }
+
+    /**
+     * screenPensionerUpload
+     *
+     * @param mixed workgroup
+     * @param mixed uploadSession
+     *
+     * @return void
+     */
+    public function screenPensionerUpload($workgroup, $uploadSession)
+    {
+        $pensioners = TempPensioners::where("workgroup_id", $workgroup)->where("upload_session", $uploadSession)->where("imported", 0)->get();
+        foreach ($pensioners as $pens) {
+            //Check if File Number Already Exist
+            $fileExist = DB::table('personal_information')
+                ->where('file_number', $pens->file_number)
+                ->union(
+                    DB::table('incoming_pensioners')->where('file_number', $pens->file_number)
+                )->exists();
+
+            if ($fileExist === true) {
+                $pens->comment = "A User Already Exist for the provided File Number";
+                $pens->save();
+            }
+
+            //Check if Account Number Already Exist
+            $accountNoExist = DB::table('personal_information')
+                ->where('account_number', $pens->account_number)
+                ->union(
+                    DB::table('incoming_pensioners')->where('account_number', $pens->account_number)
+                )->exists();
+
+            if ($accountNoExist === true) {
+                $pens->comment = "A User Already Exist with the provided Account Number";
+                $pens->save();
+            }
+
+            if ($accountNoExist === false && $fileExist === false) {
+                $pens->imported = 1;
+                $pens->comment = null;
+                $pens->save();
+
+            }
+
+        }
+
+        return redirect()->route("wg.pensionerUploadReport", [$workgroup, $uploadSession]);
+    }
+
+    /**
+     * pensionerUploadReport
+     *
+     * @param mixed uploadSession
+     * @param mixed $workgroup
+     *
+     * @return void
+     */
+    public function pensionerUploadReport($workgroup, $uploadSession)
+    {
+        $uploadedPensioners = TempPensioners::where("workgroup_id", $workgroup)->where("upload_session", $uploadSession)->get();
+        $uploadErrors = TempPensioners::where("workgroup_id", $workgroup)->where("upload_session", $uploadSession)->where("imported", 0)->count();
+        return view("workgroup.pensioner_upload_report", compact("uploadSession", "uploadedPensioners", "uploadErrors", "workgroup"));
+    }
+
+    /**
+     * updatePensionerUploadData
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function updatePensionerUploadData(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'upload_id' => 'required',
+            'account_number' => 'required',
+            'file_number' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $pensioner = TempPensioners::find($request->upload_id);
+        $pensioner->account_number = $request->account_number;
+        $pensioner->file_number = $request->file_number;
+        if ($pensioner->save()) {
+            toast('Update Successful', 'success');
+            return redirect()->route("wg.screenPensionerUpload", [$pensioner->workgroup_id, $pensioner->upload_session]);
+        } else {
+            toast('Something went wrong. Please try again', 'error');
+            return back();
+        }
+    }
+
+    /**
+     * finalizePensionerDataUpload
+     *
+     * @param mixed workgroup
+     * @param mixed uploadSession
+     *
+     * @return void
+     */
+    public function finalizePensionerDataUpload($workgroup, $uploadSession)
+    {
+        try {
+            DB::beginTransaction();
+
+            $uploadedPensioners = TempPensioners::where("workgroup_id", $workgroup)->where("upload_session", $uploadSession)->get();
+
+            foreach ($uploadedPensioners as $pens) {
+                $pensioner = new IncomingPensioners;
+                $pensioner->workgroup_id = $pens->workgroup_id;
+                $pensioner->subhead_number = $pens->subhead_number;
+                $pensioner->bippiis_number = $pens->file_number;
+                $pensioner->file_number = $pens->file_number;
+                $pensioner->surname = $pens->surname;
+                $pensioner->first_name = $pens->first_name;
+                $pensioner->other_names = $pens->other_names;
+                $pensioner->annual_pension = $pens->annual_pension;
+                $pensioner->monthly_pension = (double) ($pens->annual_pension / 12);
+                $pensioner->gratuity = $pens->gratuity;
+                $pensioner->bank = $pens->bank;
+                $pensioner->account_number = $pens->account_number;
+                $pensioner->save();
+
+                $pens->delete();
+
+            }
+
+            DB::commit();
+
+            toast('Pensioners Data Uploaded Successful.', 'success');
+            return redirect()->route("wg.uncapturedPensioners", [$workgroup]);
+        } catch (\Exception $e) {
+            DB::rollback();
+            report($e);
+
+            toast('Something went wrong. Please try again', 'error');
+            return back();
+        }
     }
 
     /**

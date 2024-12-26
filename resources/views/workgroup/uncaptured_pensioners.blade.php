@@ -17,13 +17,16 @@
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
-                                <table class="table mb-0 text-nowrap table-hover table-centered">
+                                <table id="example" class="table mb-0 text-nowrap table-hover table-centered">
                                     <thead>
                                         <tr>
                                             <th>S/No.</th>
+                                            <th style="white-space: nowrap">File Number</th>
                                             <th>Surname</th>
-                                            <th>First Name</th>
-                                            <th>Other Names</th>
+                                            <th style="white-space: nowrap">First Name</th>
+                                            <th style="white-space: nowrap">Other Names</th>
+                                            <th style="white-space: nowrap">Annual Pension</th>
+                                            <th>Gratuity</th>
                                             <th>Date Uploaded</th>
                                         </tr>
                                     </thead>
@@ -32,9 +35,13 @@
                                         @foreach ($uncapturedPensioners as $up)
                                             <tr>
                                                 <td>{{ $loop->index + 1 }}</td>
+                                                <td>{{ $up->file_number }}</td>
                                                 <td>{{ $up->surname }}</td>
                                                 <td>{{ $up->first_name }}</td>
-                                                <td>{{ date_format($up->created_at, 'jS Y, h:ia') }}</td>
+                                                <td>{{ $up->other_names }}</td>
+                                                <td>&#8358;{{ number_format($up->annual_pension, 2) }}</td>
+                                                <td>&#8358;{{ number_format($up->gratuity, 2) }}</td>
+                                                <td>{{ date_format($up->created_at, 'jS M, Y g:ia') }}</td>
                                             </tr>
                                         @endforeach
                                     </tbody>
@@ -61,7 +68,7 @@
             <!-- card body -->
             <div class="container">
                 <!-- form -->
-                <form method="post" action="" enctype="multipart/form-data">
+                <form method="post" action="{{ route("wg.importPensioners") }}" enctype="multipart/form-data">
                     @csrf
                     <div class="row">
                         <p style="color:red"><strong>Please download the Pensioner Template and populate it with
@@ -79,6 +86,8 @@
                             <label class="form-label"><strong>Pensioner File Template:</strong></label>
                             <a href="{{ asset('PensionerUploadTemplate.xlsx') }}">[Download Template]</a>
                         </div>
+
+                        <input type="hidden" name="workgroup" value="{{ app('WorkGroup')->getWorkGroup()->id }}" />
 
                         <div class="col-md-12 border-bottom"></div>
                         <!-- button -->

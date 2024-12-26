@@ -51,7 +51,7 @@
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-icon">
-                                <div class="icon-big text-center icon-info bubble-shadow-small">
+                                <div class="icon-big text-center icon-secondary bubble-shadow-small">
                                     <i class="fas fa-file-alt"></i>
                                 </div>
                             </div>
@@ -89,7 +89,7 @@
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-icon">
-                                <div class="icon-big text-center icon-secondary bubble-shadow-small">
+                                <div class="icon-big text-center icon-primary bubble-shadow-small">
                                     <i class="fas fa-file-alt"></i>
                                 </div>
                             </div>
@@ -108,7 +108,7 @@
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-icon">
-                                <div class="icon-big text-center icon-secondary bubble-shadow-small">
+                                <div class="icon-big text-center icon-info bubble-shadow-small">
                                     <i class="fas fa-file-alt"></i>
                                 </div>
                             </div>
@@ -146,7 +146,7 @@
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-icon">
-                                <div class="icon-big text-center icon-secondary bubble-shadow-small">
+                                <div class="icon-big text-center icon-success bubble-shadow-small">
                                     <i class="fas fa-file-alt"></i>
                                 </div>
                             </div>
@@ -165,7 +165,7 @@
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-icon">
-                                <div class="icon-big text-center icon-secondary bubble-shadow-small">
+                                <div class="icon-big text-center icon-primary bubble-shadow-small">
                                     <i class="fas fa-file-alt"></i>
                                 </div>
                             </div>
@@ -184,7 +184,7 @@
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-icon">
-                                <div class="icon-big text-center icon-secondary bubble-shadow-small">
+                                <div class="icon-big text-center icon-info bubble-shadow-small">
                                     <i class="fas fa-file-alt"></i>
                                 </div>
                             </div>
@@ -222,7 +222,7 @@
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-icon">
-                                <div class="icon-big text-center icon-secondary bubble-shadow-small">
+                                <div class="icon-big text-center icon-success bubble-shadow-small">
                                     <i class="fas fa-file-alt"></i>
                                 </div>
                             </div>

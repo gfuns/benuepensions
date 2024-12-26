@@ -37,44 +37,49 @@
                     </a>
                 </li>
 
-                <li id="features" class="nav-item mb-3">
-                    <a href="{{ route('admin.platformFeatures') }}">
-                        <i class="fas fa-clipboard-list"></i>
-                        <p>Platform Features</p>
-                    </a>
-                </li>
 
-                <li id="groups" class="nav-item mb-3">
-                    <a href="{{ route('admin.workGroups') }}">
-                        <i class="fas fa-cubes"></i>
-                        <p>Work Groups</p>
-                    </a>
-                </li>
+                @if (app('Menu')->allowAccess(Auth::user()->role_id, 3) == true)
+                    <li id="upload" class="nav-item mb-3">
+                        <a href="">
+                            <i class="far fa-edit"></i>
+                            <p>New Pensioner Capture</p>
+                        </a>
+                    </li>
 
-                <li id="roles" class="nav-item mb-3">
-                    <a href="{{ route('admin.manageRoles') }}">
-                        <i class="fas fa-key"></i>
-                        <p>Roles and Permissions</p>
-                    </a>
-                </li>
-
-                @if (app('Menu')->allowAccess(Auth::user()->role_id, 2) == true)
-                    <li id="admins" class="nav-item mb-3">
-                        <a href="{{ route('admin.administrators') }}">
-                            <i class="fas fa-user-shield"></i>
-                            <p>User Management</p>
+                    <li id="upload" class="nav-item mb-3">
+                        <a href="">
+                            <i class="fas fa-recycle"></i>
+                            <p>&nbsp;&nbsp;&nbsp;Resume Pensioner Capture</p>
                         </a>
                     </li>
                 @endif
 
-                @if (app('Menu')->allowAccess(Auth::user()->role_id, 11) == true)
-                    <li id="pwdchange" class="nav-item mb-3">
-                        <a href="{{ route('admin.databaseBackup') }}">
-                            <i class="fas fa-database"></i>
-                            <p>Database Backup</p>
+                <li id="search" class="nav-item mb-3">
+                    <a href="">
+                        <i class="fab fa-searchengin"></i>
+                        <p>Find Pensioner</p>
+                    </a>
+                </li>
+
+                @if (app('Menu')->allowAccess(Auth::user()->role_id, 5) == true)
+                    <li id="captured" class="nav-item mb-3">
+                        <a href="">
+                            <i class="fas fa-file-alt"></i>
+                            <p>Captured Pensioners</p>
                         </a>
                     </li>
                 @endif
+
+                @if (app('Menu')->allowAccess(Auth::user()->role_id, 6) == true)
+                    <li id="payments" class="nav-item mb-3">
+                        <a href="">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                            <p>Pensioner Payments</p>
+                        </a>
+                    </li>
+                @endif
+
+
 
                 <li id="logout" class="nav-item">
                     <a href="{{ route('logout') }}"

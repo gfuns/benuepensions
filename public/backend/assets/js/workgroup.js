@@ -25,6 +25,15 @@ $('#wgId').select2({
     dropdownParent: $('#offcanvasRight')
 });
 
+$(document).ready(function() {
+    $('#example').DataTable({
+        paging: true,
+        searching: true,
+        ordering: false,
+        lengthMenu: [10, 25, 50, 100],
+    });
+});
+
 $('#viewAdmin').on('show.bs.modal', function(event) {
     var button = $(event.relatedTarget) // Button that triggered the modal
     var surname = button.data('surname') // Extract info from data-* attributes
@@ -74,3 +83,31 @@ $('#editAdmin').on('show.bs.offcanvas', function(event) {
         dropdownParent: $('#editAdmin'),
     }).val(role).trigger('change');
 })
+
+
+$("#uploadComment").on("show.bs.modal", function (event) {
+    var button = $(event.relatedTarget); // Button that triggered the modal
+    var comment = button.data("comment"); // Extract info from data-* attributes
+    // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+    // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+    var modal = $(this);
+    // modal.find('.modal-body #myid').val(myid)
+    document.getElementById("comment").innerHTML = comment;
+});
+
+$("#resolveUploadIssue").on("show.bs.offcanvas", function (event) {
+    var button = $(event.relatedTarget); // Button that triggered the modal
+    var myid = button.data("myid"); // Extract info from data-* attributes
+    var accountnumber = button.data("accountno"); // Extract info from data-* attributes
+    var filenumber = button.data("fileno"); // Extract info from data-* attributes
+
+    // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+    // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+
+    var offcanvas = $(this);
+    // modal.find('.modal-body #myid').val(myid)
+    offcanvas.find('.offcanvas-body #myid').val(myid)
+    offcanvas.find('.offcanvas-body #accountnumber').val(accountnumber)
+    offcanvas.find('.offcanvas-body #filenumber').val(filenumber)
+
+});

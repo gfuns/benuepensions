@@ -20,9 +20,9 @@ return new class extends Migration
             $table->string("surname");
             $table->string("first_name");
             $table->string("other_names")->nullable();
-            $table->string("annual_pension");
-            $table->string("monthly_pension");
-            $table->string("gratuity");
+            $table->string("annual_pension")->nullable();
+            $table->string("monthly_pension")->nullable();
+            $table->string("gratuity")->nullable();
             $table->string("bank")->nullable();
             $table->string("account_number")->nullable();
             $table->integer("face_capture")->default(0);
@@ -32,6 +32,7 @@ return new class extends Migration
             $table->enum("capture_status", ["pending", 'captured'])->default("captured");
             $table->timestamps();
             $table->softDeletes();
+            $table->foreign('workgroup_id')->references('id')->on('work_groups')->onDelete('cascade');
         });
     }
 

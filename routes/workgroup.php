@@ -34,5 +34,13 @@ Route::group([
 
     Route::post('/pensioners/import', [AdminController::class, 'importPensioners'])->name('wg.importPensioners');
 
+    Route::get('/pensionerUploadReport/{wg}/{session}', [AdminController::class, 'pensionerUploadReport'])->name('wg.pensionerUploadReport');
+
+    Route::get('/screenPensionerUpload/{wg}/{session}', [AdminController::class, 'screenPensionerUpload'])->name('wg.screenPensionerUpload');
+
+    Route::post('/updatePensionerUploadData', [AdminController::class, 'updatePensionerUploadData'])->name('wg.updatePensionerUploadData');
+
+    Route::get('/finalizePensionerDataUpload/{wg}/{session}', [AdminController::class, 'finalizePensionerDataUpload'])->name('wg.finalizePensionerDataUpload');
+
     Route::get('/pensioners/search/{wg}', [AdminController::class, 'findPensioner'])->name('wg.findPensioner');
 });
