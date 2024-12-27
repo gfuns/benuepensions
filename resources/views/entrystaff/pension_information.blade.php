@@ -234,4 +234,12 @@
 @endsection
 
 @section('customjs')
+    <script type="text/javascript">
+        // Usage on an input field
+        document.getElementById("annualPension").addEventListener("keydown", allowOnlyNumbersAndDecimal);
+        document.getElementById("imp").addEventListener("keydown", allowOnlyNumbersAndDecimal);
+        document.getElementById("cmp").addEventListener("keydown", allowOnlyNumbersAndDecimal);
+        document.getElementById("accountNumber").addEventListener("keydown", allowOnlyNumbersAndDecimal);
+        document.getElementById("bvn").addEventListener("keydown", allowOnlyNumbersAndDecimal);
+    </script>
 @endsection

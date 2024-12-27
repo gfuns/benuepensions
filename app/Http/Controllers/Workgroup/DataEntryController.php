@@ -7,6 +7,7 @@ use App\Models\EmploymentInformation;
 use App\Models\IncomingPensioners;
 use App\Models\Lga;
 use App\Models\NextofKin;
+use App\Models\PensionInformation;
 use App\Models\PersonalInformation;
 use App\Models\User;
 use Auth;
@@ -206,13 +207,13 @@ class DataEntryController extends Controller
         return view("entrystaff.employment_information", compact("workgroup", "pensioner", "lgas"));
     }
 
-/**
- * storeEmploymentInfo
- *
- * @param Request request
- *
- * @return void
- */
+    /**
+     * storeEmploymentInfo
+     *
+     * @param Request request
+     *
+     * @return void
+     */
 
     public function storeEmploymentInfo(Request $request)
     {
@@ -290,6 +291,146 @@ class DataEntryController extends Controller
     {
         $pensioner = PersonalInformation::find($id);
         return view("entrystaff.pension_information", compact("workgroup", "pensioner"));
+    }
+
+    /**
+     * storePensionInfo
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function storePensionInfo(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'pensioner_id' => 'required',
+            'annual_pension' => 'required',
+            'initial_monthly_pension' => 'required',
+            'current_monthly_pension' => 'required',
+            'bank' => 'required',
+            'account_number' => 'required',
+            'bvn' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        DB::beginTransaction();
+        try {
+
+            $pensioner = PersonalInformation::find($request->pensioner_id);
+            if (isset($pensioner)) {
+                $pensionInfo = new PensionInformation;
+                $pensionInfo->pensioner_id = $pensioner->id;
+                $pensionInfo->annual_pension = $request->annual_pension;
+                $pensionInfo->initial_monthly_pension = $request->initial_monthly_pension;
+                $pensionInfo->current_monthly_pension = $request->current_monthly_pension;
+                $pensionInfo->save();
+
+                $pensioner->bank = $request->bank;
+                $pensioner->account_number = $request->account_number;
+                $pensioner->bvn = $request->bvn;
+                $pensioner->save();
+
+                $data = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
+                $data->capture_tracker = "gratuity info";
+                $data->save();
+
+                DB::commit();
+
+                return redirect()->route("de.gratuityInformation", [$pensioner->workgroup_id, $pensioner->id]);
+
+            } else {
+                toast('Something Went Wrong. Please Try Again Later.', 'error');
+                return back();
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            report($e);
+            toast('Something went wrong. Please try again' . $e->getMessage(), 'error');
+            return back();
+        }
+    }
+
+    /**
+     * storeGratuityInfo
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function storeGratuityInfo(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'pensioner_id' => 'required',
+            'annual_pension' => 'required',
+            'initial_monthly_pension' => 'required',
+            'current_monthly_pension' => 'required',
+            'bank' => 'required',
+            'account_number' => 'required',
+            'bvn' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        DB::beginTransaction();
+        try {
+
+            $pensioner = PersonalInformation::find($request->pensioner_id);
+            if (isset($pensioner)) {
+                $pensionInfo = new PensionInformation;
+                $pensionInfo->pensioner_id = $pensioner->id;
+                $pensionInfo->annual_pension = $request->annual_pension;
+                $pensionInfo->initial_monthly_pension = $request->initial_monthly_pension;
+                $pensionInfo->current_monthly_pension = $request->current_monthly_pension;
+                $pensionInfo->save();
+
+                $pensioner->bank = $request->bank;
+                $pensioner->account_number = $request->account_number;
+                $pensioner->bvn = $request->bvn;
+                $pensioner->save();
+
+                $data = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
+                $data->capture_tracker = "gratuity info";
+                $data->save();
+
+                DB::commit();
+
+                return redirect()->route("de.gratuityInformation", [$pensioner->workgroup_id, $pensioner->id]);
+
+            } else {
+                toast('Something Went Wrong. Please Try Again Later.', 'error');
+                return back();
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            report($e);
+            toast('Something went wrong. Please try again' . $e->getMessage(), 'error');
+            return back();
+        }
+    }
+
+    /**
+     * gratuityInformation
+     *
+     * @param mixed workgroup
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function gratuityInformation($workgroup, $id)
+    {
+        $pensioner = PersonalInformation::find($id);
+        return view("entrystaff.gratuity_information", compact("workgroup", "pensioner"));
     }
 
     /**

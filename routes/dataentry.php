@@ -27,6 +27,10 @@ Route::group([
 
     Route::post('/storePensionInfo', [DataEntryController::class, 'storePensionInfo'])->name('de.storePensionInfo');
 
+    Route::get('/pensioner/capture/gratuity/{wg}/{pensioner}', [DataEntryController::class, 'gratuityInformation'])->name('de.gratuityInformation');
+
+    Route::post('/storeGratuityInfo', [DataEntryController::class, 'storeGratuityInfo'])->name('de.storeGratuityInfo');
+
     Route::get('/pensioner/capture/resume/{wg}', [DataEntryController::class, 'resumePensionerCapture'])->name('de.resumePensionerCapture');
 
     Route::post('/trackDataCapture', [DataEntryController::class, 'trackDataCapture'])->name('de.trackDataCapture');
