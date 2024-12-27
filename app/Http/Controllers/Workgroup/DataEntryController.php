@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Workgroup;
 
 use App\Http\Controllers\Controller;
+use App\Models\EmploymentInformation;
 use App\Models\IncomingPensioners;
 use App\Models\Lga;
 use App\Models\NextofKin;
@@ -205,6 +206,92 @@ class DataEntryController extends Controller
         return view("entrystaff.employment_information", compact("workgroup", "pensioner", "lgas"));
     }
 
+/**
+ * storeEmploymentInfo
+ *
+ * @param Request request
+ *
+ * @return void
+ */
+
+    public function storeEmploymentInfo(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'pensioner_id' => 'required',
+            'appointment_date' => 'required',
+            'years' => 'required',
+            'month' => 'required',
+            'last_promotion' => 'required',
+            'classification' => 'required',
+            'retirement_date' => 'required',
+            'rank' => 'required',
+            'lga_retired' => 'required',
+            'lga_origin' => 'required',
+            'grade_level' => 'required',
+            'step' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        DB::beginTransaction();
+        try {
+
+            $pensioner = PersonalInformation::find($request->pensioner_id);
+            if (isset($pensioner)) {
+                $employmentInfo = new EmploymentInformation;
+                $employmentInfo->pensioner_id = $pensioner->id;
+                $employmentInfo->appointment_date = $this->formatDate($request->appointment_date);
+                $employmentInfo->retirement_date = $this->formatDate($request->retirement_date);
+                $employmentInfo->promotion_date = $this->formatDate($request->last_promotion);
+                $employmentInfo->lga_retired = $request->lga_retired;
+                $employmentInfo->lga_origin = $request->lga_origin;
+                $employmentInfo->grade_level = $request->grade_level;
+                $employmentInfo->step = $request->step;
+                $employmentInfo->classification = $request->classification;
+                $employmentInfo->years_served = $request->years;
+                $employmentInfo->months_served = $request->month;
+                $employmentInfo->rank = $request->rank;
+                $employmentInfo->save();
+
+                $data = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
+                $data->capture_tracker = "pension info";
+                $data->save();
+
+                DB::commit();
+
+                return redirect()->route("de.pensionInformation", [$pensioner->workgroup_id, $pensioner->id]);
+
+            } else {
+                toast('Something Went Wrong. Please Try Again Later.', 'error');
+                return back();
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            report($e);
+            toast('Something went wrong. Please try again' . $e->getMessage(), 'error');
+            return back();
+        }
+    }
+
+    /**
+     * pensionInformation
+     *
+     * @param mixed workgroup
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function pensionInformation($workgroup, $id)
+    {
+        $pensioner = PersonalInformation::find($id);
+        return view("entrystaff.pension_information", compact("workgroup", "pensioner"));
+    }
+
     /**
      * resumePensionerCapture
      *
@@ -244,8 +331,9 @@ class DataEntryController extends Controller
                     return redirect()->route("de.employmentInformation", [$pensioner->workgroup_id, $pensioner->id]);
 
                 } else if ($data->capture_tracker == "pension info") {
-                    toast('Please Use The Resume Pensioner Capture Option.', 'error');
-                    return back();
+                    $pensioner = PersonalInformation::where("file_number", $data->file_number)->first();
+                    return redirect()->route("de.pensionInformation", [$pensioner->workgroup_id, $pensioner->id]);
+
                 } else if ($data->capture_tracker == "gratuity info") {
                     toast('Please Use The Resume Pensioner Capture Option.', 'error');
                     return back();

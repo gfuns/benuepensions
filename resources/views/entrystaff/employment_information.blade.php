@@ -104,7 +104,7 @@
                             <div class="mt-5">
                                 <p class="ms-2"><strong>Please Note: All Fields Marked ( <span style="color:red">*</span>
                                         ) are Compulsory.</strong></p>
-                                <form method="POST" action="{{ route('de.storePersonalInfo') }}">
+                                <form method="POST" action="{{ route('de.storeEmploymentInfo') }}">
                                     @csrf
 
                                     <div class="row">
@@ -134,13 +134,13 @@
                                                 <div class="row">
                                                     <div class="col-6">
                                                         <input type="text" name="years" class="form-control"
-                                                            id="years" placeholder="Grade Level" required />
+                                                            id="years" placeholder="Years" required />
                                                     </div>
 
                                                     <div class="col-6">
 
                                                         <input type="text" name="month" class="form-control"
-                                                            id="month" placeholder="Step" required />
+                                                            id="month" placeholder="Month" required />
                                                     </div>
 
                                                     @error('years_served')
@@ -235,7 +235,8 @@
 
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="confirmPassword"><strong>LGA Of Retirement</strong></label>
+                                                <label for="confirmPassword"><strong>LGA Of Retirement <span
+                                                    style="color: red">*</span></strong></label>
                                                 <select id="lgar" name="lga_retired" class="form-select"
                                                     data-width="100%" required>
                                                     <option value="">Select LGA</option>
@@ -302,7 +303,7 @@
 
                                         </div>
 
-                                        <input type="hidden" name="upload_id" value="{{ $pensioner->id }}" />
+                                        <input type="hidden" name="pensioner_id" value="{{ $pensioner->id }}" />
 
                                         <div class="card-action">
                                             <button type="submit" class="btn btn-primary pull-right">Submit And

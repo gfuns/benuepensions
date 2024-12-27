@@ -21,8 +21,8 @@ return new class extends Migration
             $table->string("surname");
             $table->string("first_name");
             $table->string("other_names")->nullable();
-            $table->date("gender");
-            $table->enum("dob", ["male", "female"]);
+            $table->date("dob");
+            $table->enum("gender", ["male", "female"]);
             $table->string("phone_number")->nullable();
             $table->string("passport")->nullable();
             $table->enum("category", ["life pensioner", "deceased"]);
@@ -31,6 +31,7 @@ return new class extends Migration
             $table->longText("lga");
             $table->string("bank")->nullable();
             $table->string("account_number")->nullable();
+            $table->string("bvn")->nullable();
             $table->integer("face_capture")->default(0);
             $table->integer("biometrics")->default(0);
             $table->integer("verified")->default(0);
