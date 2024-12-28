@@ -34,4 +34,9 @@ class PersonalInformation extends Model
         return $this->hasOne('App\Models\PaymentConfig', 'pensioner_id');
     }
 
+    public function workgroup()
+    {
+        return $this->belongsTo('App\Models\WorkGroup', 'workgroup_id');
+    }
+
 }

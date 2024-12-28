@@ -35,6 +35,7 @@ return new class extends Migration
             $table->integer("face_capture")->default(0);
             $table->integer("biometrics")->default(0);
             $table->integer("verified")->default(0);
+            $table->string('capture_location')->nullable();
             $table->timestamps();
             $table->foreign('workgroup_id')->references('id')->on('work_groups')->onDelete('cascade');
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');

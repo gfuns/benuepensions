@@ -906,17 +906,16 @@ class DataEntryController extends Controller
         if ($config->status == "active") {
             return view("entrystaff.document_payment", compact("pensioner", "banks"));
         } else if ($config->status == "blocked") {
-
+            $totals = (float) ($pensioner->gratuity->total_gratuity + $pensioner->gratuity->pension_arrears);
+            $balance = (float) ($totals - $config->amount_collected);
+            return view("entrystaff.blocked_file", compact("pensioner", "totals", "balance"));
         } else {
-
+            $paymentHistory = PaymentRecords::where("pensioner_id", $pensioner->id)->get();
+            $totalGratuity = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
+            $totalArrears = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
+            return view("entrystaff.closed_file", compact("paymentHistory", "pensioner", "totalGratuity", "totalArrears"));
         }
-        // if ($config->status == "blocked") {
 
-        // } else if ($config->status == "closed") {
-        //     return redirect()->route("bslgpb.close_payment", [$pensioner->id]);
-        // } else {
-        //     return redirect()->route("bslgpb.payment_details", [$pensioner->id]);
-        // }
     }
 
     /**
@@ -1087,6 +1086,22 @@ class DataEntryController extends Controller
             return back();
         }
     }
+
+    /**
+     * printPensionerSlip
+     *
+     * @param mixed workgroup
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function printPensionerSlip($workgroup, $id)
+    {
+        $pensioner = PersonalInformation::find($id);
+        $qrcodeURL = route("qrcode.pensioner", [$pensioner->id]);
+        return view("entrystaff.print_slip", compact("pensioner", "qrcodeURL"));
+    }
+
     /**
      * formatDate
      *

@@ -71,4 +71,6 @@ Route::group([
 
     Route::get('/de/pensioner/payments/history/{wg}/{pensioner}', [DataEntryController::class, 'viewPensionerPaymentsHistory'])->name('de.viewPensionerPaymentsHistory');
 
+    Route::get('/de/pensioner/print-slip/{wg}/{pensioner}', [DataEntryController::class, 'printPensionerSlip'])->name('de.printPensionerSlip');
+
 });

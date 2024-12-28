@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\HelperController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -74,6 +75,8 @@ Route::group([
 });
 
 Auth::routes();
+
+Route::get('/qrcode/pensioner/verify/{id}', [HelperController::class, 'qrCodeRetrievePensioner'])->name('qrcode.pensioner');
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 

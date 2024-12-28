@@ -6,7 +6,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            <div class="card-title">Pansioner Gratuity/Arrears Payment Documentation</div>
+                            <div class="card-title">Pensioner Gratuity/Arrears Payment Documentation</div>
                         </div>
 
                         <div class="card-body">

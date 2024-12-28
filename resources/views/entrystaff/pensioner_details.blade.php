@@ -1,8 +1,6 @@
 @extends('entrystaff.layouts.app')
 @section('content')
     <style style="text/css">
-
-
         .table>tbody>tr>td,
         .table>tbody>tr>th {
             padding: 10px 12px !important;
@@ -15,7 +13,18 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            <div class="card-title">Pensioner Details</div>
+                            <div class="d-flex align-items-center">
+                                <h4 class="card-title">Pensioner Details</h4>
+
+                                <button class="btn btn-primary ms-auto btn-sm">
+                                    <a
+                                        href="{{ route('de.printPensionerSlip', [$pensioner->workgroup_id, $pensioner->id]) }}" style="text-decoration: none; color:white">
+                                        <i class="fa fa-print"></i>
+                                        Print Slip
+                                    </a>
+                                </button>
+
+                            </div>
                         </div>
 
                         <div class="card-body">
@@ -246,13 +255,13 @@
                                                     UPLOADED DOCUMENTS</th>
                                             </tr>
                                         </thead>
-                                            <tr>
-                                                <th>S/No.</th>
-                                                <th>Document Title</th>
-                                                <th>Uploaded By</th>
-                                                <th>Date Uploaded</th>
-                                                <th>Action</th>
-                                            </tr>
+                                        <tr>
+                                            <th>S/No.</th>
+                                            <th>Document Title</th>
+                                            <th>Uploaded By</th>
+                                            <th>Date Uploaded</th>
+                                            <th>Action</th>
+                                        </tr>
                                         <tbody>
                                             @foreach ($documents as $doc)
                                                 <tr>
@@ -311,5 +320,29 @@
 
     <script type="text/javascript">
         document.getElementById("captured").classList.add('active');
+    </script>
+@endsection
+
+@section('customjs')
+    <script type="text/javascript">
+        document.getElementById("btnPrint").onclick = function() {
+            printElement(document.getElementById("printThis"));
+        }
+
+        function printElement(elem) {
+            var domClone = elem.cloneNode(true);
+
+            var $printSection = document.getElementById("printSection");
+
+            if (!$printSection) {
+                var $printSection = document.createElement("div");
+                $printSection.id = "printSection";
+                document.body.appendChild($printSection);
+            }
+
+            $printSection.innerHTML = "";
+            $printSection.appendChild(domClone);
+            window.print();
+        }
     </script>
 @endsection
