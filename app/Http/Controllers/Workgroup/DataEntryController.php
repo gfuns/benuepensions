@@ -116,7 +116,8 @@ class DataEntryController extends Controller
     public function personalInformation($workgroup, $id)
     {
         $pensioner = IncomingPensioners::find($id);
-        return view("entrystaff.personal_information", compact("workgroup", "pensioner"));
+        $lgas = Lga::all();
+        return view("entrystaff.personal_information", compact("workgroup", "pensioner", "lgas"));
     }
 
     /**
@@ -139,6 +140,7 @@ class DataEntryController extends Controller
             'payroll_status' => 'required',
             'nok_address' => 'required',
             'dob' => 'required',
+            'lga_origin' => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -162,6 +164,7 @@ class DataEntryController extends Controller
                 $personalInfo->first_name = $pensioner->first_name;
                 $personalInfo->other_names = isset($request->other_names) ? $request->other_names : $pensioner->other_names;
                 $personalInfo->dob = $this->formatDate($request->dob);
+                $personalInfo->lga = $request->lga_origin;
                 $personalInfo->phone_number = $request->phone_number;
                 $personalInfo->gender = $request->gender;
                 $personalInfo->permanent_address = $request->permanent_address;
@@ -234,7 +237,6 @@ class DataEntryController extends Controller
             'retirement_date' => 'required',
             'rank' => 'required',
             'lga_retired' => 'required',
-            'lga_origin' => 'required',
             'grade_level' => 'required',
             'step' => 'required',
         ]);
@@ -257,7 +259,6 @@ class DataEntryController extends Controller
                 $employmentInfo->retirement_date = $this->formatDate($request->retirement_date);
                 $employmentInfo->promotion_date = $this->formatDate($request->last_promotion);
                 $employmentInfo->lga_retired = $request->lga_retired;
-                $employmentInfo->lga_origin = $request->lga_origin;
                 $employmentInfo->grade_level = $request->grade_level;
                 $employmentInfo->step = $request->step;
                 $employmentInfo->classification = $request->classification;
@@ -297,7 +298,8 @@ class DataEntryController extends Controller
     public function pensionInformation($workgroup, $id)
     {
         $pensioner = PersonalInformation::find($id);
-        return view("entrystaff.pension_information", compact("workgroup", "pensioner"));
+        $banks = Banks::all();
+        return view("entrystaff.pension_information", compact("workgroup", "pensioner", "banks"));
     }
 
     /**
@@ -1077,10 +1079,15 @@ class DataEntryController extends Controller
     {
         $pensioner = PersonalInformation::find($id);
         if (isset($pensioner)) {
-            $paymentHistory = PaymentRecords::where("pensioner_id", $pensioner->id)->get();
-            $totalGratuity = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
-            $totalArrears = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
-            return view("entrystaff.pensioner_payments", compact("paymentHistory", "pensioner", "totalGratuity", "totalArrears"));
+            $config = PaymentConfig::where("pensioner_id", $pensioner->id)->first();
+            if (isset($config)) {
+                $paymentHistory = PaymentRecords::where("pensioner_id", $pensioner->id)->get();
+                $totalGratuity = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
+                $totalArrears = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
+                return view("entrystaff.pensioner_payments", compact("paymentHistory", "pensioner", "totalGratuity", "totalArrears"));
+            } else {
+                return redirect()->route("de.paymentConfigSetup", [$pensioner->workgroup_id, $pensioner->id]);
+            }
         } else {
             toast('We could not find a pensioner with the provided file number.', 'error');
             return back();

@@ -18,7 +18,6 @@ return new class extends Migration
             $table->date("promotion_date");
             $table->date("retirement_date");
             $table->string("lga_retired");
-            $table->string("lga_origin");
             $table->string("rank");
             $table->string("grade_level");
             $table->string("step");

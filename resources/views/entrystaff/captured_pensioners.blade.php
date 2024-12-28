@@ -51,6 +51,9 @@
                                                                 <a class="dropdown-item mb-2"
                                                                     href="{{ route('de.pensionerDetails', [$pensioner->workgroup_id, $pensioner->id]) }}">View
                                                                     Details</a>
+                                                                <a class="dropdown-item mb-2"
+                                                                    href="{{ route('de.viewPensionerPaymentsHistory', [$pensioner->workgroup_id, $pensioner->id]) }}">Payment
+                                                                    History</a>
                                                             </li>
                                                         </ul>
                                                     </div>

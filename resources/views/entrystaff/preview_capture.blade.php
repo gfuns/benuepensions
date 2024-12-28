@@ -115,40 +115,45 @@
                                             <tr>
                                                 <th>File Number</th>
                                                 <td>{{ $pensioner->file_number }} </td>
-                                                <th>Full Name</th>
-                                                <td> {{ $pensioner->surname . ', ' . $pensioner->first_name . ' ' . $pensioner->other_names }}
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>Date Of Birth</th>
-                                                <td>{{ date_format(new DateTime($pensioner->dob), 'jS F, Y') }} </td>
-                                                <th>Phone Number</th>
-                                                <td> {{ $pensioner->phone_number }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>Gender</th>
-                                                <td>{{ ucwords($pensioner->gender) }} </td>
                                                 <th>Life Status</th>
                                                 <td> {{ ucwords($pensioner->category) }}</td>
                                             </tr>
                                             <tr>
+                                                <th>Full Name</th>
+                                                <td> {{ $pensioner->surname . ', ' . $pensioner->first_name . ' ' . $pensioner->other_names }}
+                                                </td>
                                                 <th>Is Pensioner On Pay Roll?</th>
                                                 <td>{{ ucwords($pensioner->payroll_status) }} </td>
-                                                <th>Permanent Address</th>
-                                                <td> {{ $pensioner->permanent_address }}</td>
                                             </tr>
                                             <tr>
+                                                <th>Date Of Birth</th>
+                                                <td>{{ date_format(new DateTime($pensioner->dob), 'jS F, Y') }} </td>
                                                 <th>Next Of Kin's Name</th>
                                                 <td>{{ $pensioner->nok->surname . ', ' . $pensioner->nok->first_name . ' ' . $pensioner->nok->other_names }}
                                                 </td>
+                                            </tr>
+
+                                            <tr>
+                                                <th>Gender</th>
+                                                <td>{{ ucwords($pensioner->gender) }} </td>
+                                                <th>Relationship With Next Of Kin's</th>
+                                                <td>{{ $pensioner->nok->relationship }} </td>
+                                            </tr>
+                                            <tr>
+                                                <th>L.G.A Of Origin</th>
+                                                <td> {{ $pensioner->lga }}</td>
+                                                <th>Next Of Kin's Address</th>
+                                                <td> {{ $pensioner->nok->contact_address }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Permanent Address</th>
+                                                <td> {{ $pensioner->permanent_address }}</td>
                                                 <th>Next Of Kin's Phone Number</th>
                                                 <td> {{ $pensioner->nok->phone_number }}</td>
                                             </tr>
                                             <tr>
-                                                <th>Relationship With Next Of Kin's</th>
-                                                <td>{{ $pensioner->nok->relationship }} </td>
-                                                <th>Next Of Kin's Address</th>
-                                                <td> {{ $pensioner->nok->contact_address }}</td>
+                                                <th>Phone Number</th>
+                                                <td colspan="3"> {{ $pensioner->phone_number }}</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -178,17 +183,15 @@
                                                 <th>Rank</th>
                                                 <td>{{ $pensioner->employment->rank }} </td>
                                                 <th>Grade Level/Step</th>
-                                                <td> {{ $pensioner->employment->grade_level }} / {{ $pensioner->employment->step }}</td>
+                                                <td> {{ $pensioner->employment->grade_level }} /
+                                                    {{ $pensioner->employment->step }}</td>
                                             </tr>
                                             <tr>
                                                 <th>Date Of Last Promotion</th>
-                                                <td>{{ date_format(new DateTime($pensioner->employment->promotion_date), 'jS F, Y') }}</td>
+                                                <td>{{ date_format(new DateTime($pensioner->employment->promotion_date), 'jS F, Y') }}
+                                                </td>
                                                 <th>L.G.A Of Retirement</th>
                                                 <td> {{ $pensioner->employment->lga_retired }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>L.G.A Of Origin</th>
-                                                <td> {{ $pensioner->employment->lga_origin }}</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -203,18 +206,20 @@
                                                 <th>Pension Per Annum</th>
                                                 <td>&#8358;{{ number_format($pensioner->pension->annual_pension, 2) }}
                                                 </td>
-                                                <th>Initial Monthly Pension</th>
-                                                <td>&#8358;{{ number_format($pensioner->pension->initial_monthly_pension, 2) }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>Current Monthly Pension</th>
-                                                <td>&#8358;{{ number_format($pensioner->pension->current_monthly_pension, 2) }}</th>
                                                 <th>Bank</th>
                                                 <td> {{ $pensioner->bank }}</td>
                                             </tr>
                                             <tr>
+                                                <th>Current Monthly Pension</th>
+                                                <td>&#8358;{{ number_format($pensioner->pension->current_monthly_pension, 2) }}
+                                                    </th>
                                                 <th>Account Number</th>
                                                 <td>{{ $pensioner->account_number }} </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Initial Monthly Pension</th>
+                                                <td>&#8358;{{ number_format($pensioner->pension->initial_monthly_pension, 2) }}
+                                                </td>
                                                 <th>Bank Verification Number (BVN)</th>
                                                 <td> {{ $pensioner->bvn }}</td>
                                             </tr>
@@ -236,7 +241,8 @@
                                             </tr>
                                             <tr>
                                                 <th>Pension Arrears If Any</th>
-                                                <td>&#8358;{{ number_format($pensioner->gratuity->pension_arrears, 2) }}</th>
+                                                <td>&#8358;{{ number_format($pensioner->gratuity->pension_arrears, 2) }}
+                                                    </th>
                                                 <th>Total 150% Pension Arrears</th>
                                                 <td>&#8358;{{ number_format($pensioner->gratuity->pa_150percent, 2) }}</td>
                                             </tr>
@@ -248,9 +254,11 @@
                                             </tr>
                                             <tr>
                                                 <th>Total 142% Pension Arrears</th>
-                                                <td>&#8358;{{ number_format($pensioner->gratuity->pa_142percent, 2) }} </td>
+                                                <td>&#8358;{{ number_format($pensioner->gratuity->pa_142percent, 2) }}
+                                                </td>
                                                 <th>Total Of Any Other Increment Arrears</th>
-                                                <td>&#8358;{{ number_format($pensioner->gratuity->increment_arrears,2) }}</td>
+                                                <td>&#8358;{{ number_format($pensioner->gratuity->increment_arrears, 2) }}
+                                                </td>
                                             </tr>
                                             <tr>
                                                 <th>Grand Total</th>
@@ -263,15 +271,16 @@
 
                                 <div class="p-4 col-md-12">
                                     <h6><strong>UPLOADED DOCUMENTS</strong></h6>
-                                    <table class="table table-hover table-centered table-bordered" style="margin-bottom: 100px">
+                                    <table class="table table-hover table-centered table-bordered"
+                                        style="margin-bottom: 100px">
 
-                                            <tr>
-                                                <th>S/No.</th>
-                                                <th>Document Title</th>
-                                                <th>Uploaded By</th>
-                                                <th>Date Uploaded</th>
-                                                <th>Action</th>
-                                            </tr>
+                                        <tr>
+                                            <th>S/No.</th>
+                                            <th>Document Title</th>
+                                            <th>Uploaded By</th>
+                                            <th>Date Uploaded</th>
+                                            <th>Action</th>
+                                        </tr>
 
 
                                         <tbody>
@@ -285,11 +294,11 @@
 
                                                     <td class="align-middle">
                                                         <button class="btn btn-primary btn-xs" type="button"
-                                                        data-bs-toggle="modal" data-bs-target="#viewDocument"
-                                                        data-backdrop="static" data-myid="{{ $doc->id }}"
-                                                        data-document="{{ $doc->document }}">
-                                                        View Document
-                                                    </button>
+                                                            data-bs-toggle="modal" data-bs-target="#viewDocument"
+                                                            data-backdrop="static" data-myid="{{ $doc->id }}"
+                                                            data-document="{{ $doc->document }}">
+                                                            View Document
+                                                        </button>
 
                                                     </td>
 
@@ -305,7 +314,8 @@
 
                                     <input type="hidden" name="pensioner_id" value="{{ $pensioner->id }}" />
                                     <div class="card-action">
-                                        <button type="submit" class="btn btn-primary pull-right">Finalize Pensioner Capture</button>
+                                        <button type="submit" class="btn btn-primary pull-right">Finalize Pensioner
+                                            Capture</button>
                                     </div>
                                 </form>
                             </div>
@@ -343,5 +353,3 @@
         document.getElementById("capture").classList.add('active');
     </script>
 @endsection
-
-

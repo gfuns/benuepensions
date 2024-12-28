@@ -18,7 +18,7 @@
 
                                 <button class="btn btn-primary ms-auto btn-sm">
                                     <a
-                                        href="{{ route('de.printPensionerSlip', [$pensioner->workgroup_id, $pensioner->id]) }}" style="text-decoration: none; color:white">
+                                        href="{{ route('de.printPensionerSlip', [$pensioner->workgroup_id, $pensioner->id]) }}" target="_blank" style="text-decoration: none; color:white">
                                         <i class="fa fa-print"></i>
                                         Print Slip
                                     </a>
@@ -61,6 +61,10 @@
                                             <tr>
                                                 <th>Gender</th>
                                                 <td>{{ ucwords($pensioner->gender) }} </td>
+                                            </tr>
+                                            <tr>
+                                                <th>L.G.A Of Origin</th>
+                                                <td> {{ $pensioner->lga }}</td>
                                             </tr>
                                             <tr>
                                                 <th>Life Status</th>
@@ -141,10 +145,6 @@
                                             <tr>
                                                 <th>L.G.A Of Retirement</th>
                                                 <td> {{ $pensioner->employment->lga_retired }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>L.G.A Of Origin</th>
-                                                <td> {{ $pensioner->employment->lga_origin }}</td>
                                             </tr>
                                         </tbody>
                                     </table>

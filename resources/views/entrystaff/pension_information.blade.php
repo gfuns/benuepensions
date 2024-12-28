@@ -131,8 +131,13 @@
                                             <div class="form-group">
                                                 <label for="confirmPassword"><strong>Bank <span
                                                             style="color: red">*</span></strong></label>
-                                                <input type="text" name="bank" class="form-control" id="bank"
-                                                    placeholder="Bank" value="" required />
+                                                <select id="bank" name="bank" class="form-select" data-width="100%"
+                                                    required>
+                                                    <option value="">Select Bank</option>
+                                                    @foreach ($banks as $bank)
+                                                        <option value="{{ $bank->bank_name }}">{{ $bank->bank_name }}</option>
+                                                    @endforeach
+                                                </select>
 
                                                 @error('bank')
                                                     <span class="" role="alert">

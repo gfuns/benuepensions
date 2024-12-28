@@ -256,27 +256,6 @@
 
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="confirmPassword"><strong>LGA Of Origin <span
-                                                            style="color: red">*</span></strong></label>
-                                                <select id="lgao" name="lga_origin" class="form-select"
-                                                    data-width="100%" required>
-                                                    <option value="">Select LGA</option>
-                                                    @foreach ($lgas as $lga)
-                                                        <option value="{{ $lga->lga }}">{{ $lga->lga }}</option>
-                                                    @endforeach
-                                                </select>
-
-                                                @error('lga_origin')
-                                                    <span class="" role="alert">
-                                                        <strong
-                                                            style="color: #b02a37; font-size:12px">{{ $message }}</strong>
-                                                    </span>
-                                                @enderror
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-6">
-                                            <div class="form-group">
                                                 <label for="confirmPassword"><strong>Last Grade Level and Step <span
                                                             style="color: red">*</span></strong></label>
 
