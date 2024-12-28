@@ -8,4 +8,15 @@ use Illuminate\Database\Eloquent\Model;
 class PaymentRecords extends Model
 {
     use HasFactory;
+
+    public function beneficiary()
+    {
+        $pensioner = PersonalInformation::find($this->pensioner_id);
+        if ($pensioner->category == "life pensioner") {
+            return $pensioner->surname . ", " . $pensioner->first_name . " " . $pensioner->other_names;
+        } else {
+            $nok = NextofKin::where("pensioner_id", $this->pensioner_id)->first();
+            return $nok->surname . ", " . $nok->first_name . " " . $nok->other_names;
+        }
+    }
 }

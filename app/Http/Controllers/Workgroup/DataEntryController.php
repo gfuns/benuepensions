@@ -742,13 +742,13 @@ class DataEntryController extends Controller
     }
 
     /**
-     * retrievePensionerPayments
+     * retrievePensionerConfig
      *
      * @param Request request
      *
      * @return void
      */
-    public function retrievePensionerPayments(Request $request)
+    public function retrievePensionerConfig(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'file_number' => 'required',
@@ -998,6 +998,9 @@ class DataEntryController extends Controller
                 $payment->bank = $pensioner->bank;
                 $payment->account_number = $pensioner->account_number;
                 $payment->amount = $request->amount_paid;
+                $payment->gratuity_balance = $gratuityBalance;
+                $payment->arrears_balance = $arrearsBalance;
+                $payment->net_balance = ($gratuityBalance + $arrearsBalance);
                 $payment->save();
 
                 DB::commit();
@@ -1032,6 +1035,58 @@ class DataEntryController extends Controller
         return view("entrystaff.view_payments", compact("workgroup"));
     }
 
+    /**
+     * retrievePensionerPayments
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function retrievePensionerPayments(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'file_number' => 'required',
+            'workgroup_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $pensioner = PersonalInformation::where("file_number", $request->file_number)->where("workgroup_id", $request->workgroup_id)->first();
+        if (isset($pensioner)) {
+            return redirect()->route("de.viewPensionerPaymentsHistory", [$pensioner->workgroup_id, $pensioner->id]);
+            return view("entrystaff.pensioner_payments", compact("paymentHistory", "pensioner", "totalGratuity", "totalArrears"));
+        } else {
+            toast('We could not find a pensioner with the provided file number.', 'error');
+            return back();
+        }
+    }
+
+    /**
+     * viewPensionerPaymentsHistory
+     *
+     * @param mixed workgroup
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function viewPensionerPaymentsHistory($workgroup, $id)
+    {
+        $pensioner = PersonalInformation::find($id);
+        if (isset($pensioner)) {
+            $paymentHistory = PaymentRecords::where("pensioner_id", $pensioner->id)->get();
+            $totalGratuity = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
+            $totalArrears = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
+            return view("entrystaff.pensioner_payments", compact("paymentHistory", "pensioner", "totalGratuity", "totalArrears"));
+        } else {
+            toast('We could not find a pensioner with the provided file number.', 'error');
+            return back();
+        }
+    }
     /**
      * formatDate
      *

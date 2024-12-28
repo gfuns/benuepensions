@@ -11,7 +11,7 @@
 
                         <div class="card-body">
                             <div class="col-md-7">
-                                <form method="POST" action="{{ route('de.retrievePensionerPayments') }}">
+                                <form method="POST" action="{{ route('de.retrievePensionerConfig') }}">
                                     @csrf
 
                                     <div class="row">

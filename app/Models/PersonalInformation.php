@@ -28,4 +28,10 @@ class PersonalInformation extends Model
     {
         return $this->hasOne('App\Models\GratuityInformation', 'pensioner_id');
     }
+
+    public function config()
+    {
+        return $this->hasOne('App\Models\PaymentConfig', 'pensioner_id');
+    }
+
 }

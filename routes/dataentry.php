@@ -59,12 +59,16 @@ Route::group([
 
     Route::post('/storePaymentConfiguration', [DataEntryController::class, 'storePaymentConfiguration'])->name('de.storePaymentConfiguration');
 
-    Route::post('/retrievePensionerPayments', [DataEntryController::class, 'retrievePensionerPayments'])->name('de.retrievePensionerPayments');
+    Route::post('/retrievePensionerConfig', [DataEntryController::class, 'retrievePensionerConfig'])->name('de.retrievePensionerConfig');
 
     Route::get('/de/pensioner/payment/record/{wg}/{pensioner}', [DataEntryController::class, 'documentPensionerPayment'])->name('de.documentPensionerPayment');
 
     Route::get('/de/pensioner/payments/view/{wg}', [DataEntryController::class, 'initiatePensionerPaymentsView'])->name('de.initiatePensionerPaymentsView');
 
     Route::post('storePaymentRecord', [DataEntryController::class, 'storePaymentRecord'])->name('de.storePaymentRecord');
+
+    Route::post('/retrievePensionerPayments', [DataEntryController::class, 'retrievePensionerPayments'])->name('de.retrievePensionerPayments');
+
+    Route::get('/de/pensioner/payments/history/{wg}/{pensioner}', [DataEntryController::class, 'viewPensionerPaymentsHistory'])->name('de.viewPensionerPaymentsHistory');
 
 });

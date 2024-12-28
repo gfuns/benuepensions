@@ -22,6 +22,9 @@ return new class extends Migration
             $table->string("bank");
             $table->string("account_number");
             $table->double("amount", 12, 2);
+            $table->double("gratuity_balance", 12, 2);
+            $table->double("arrears_balance", 12, 2);
+            $table->double("net_balance", 12, 2);
             $table->timestamps();
             $table->foreign('workgroup_id')->references('id')->on('work_groups')->onDelete('cascade');
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
