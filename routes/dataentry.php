@@ -53,8 +53,18 @@ Route::group([
 
     Route::post('/searchPensioner', [DataEntryController::class, 'searchPensioner'])->name('de.searchPensioner');
 
-    Route::get('/de/pensioner/payment/{wg}', [DataEntryController::class, 'pensionerPayments'])->name('de.pensionerPayments');
+    Route::get('/de/pensioner/payment/initate/{wg}', [DataEntryController::class, 'initiatePensionerPayments'])->name('de.initiatePensionerPayments');
+
+    Route::get('/de/pensioner/config/setup/{wg}/{pensioner}', [DataEntryController::class, 'paymentConfigSetup'])->name('de.paymentConfigSetup');
+
+    Route::post('/storePaymentConfiguration', [DataEntryController::class, 'storePaymentConfiguration'])->name('de.storePaymentConfiguration');
 
     Route::post('/retrievePensionerPayments', [DataEntryController::class, 'retrievePensionerPayments'])->name('de.retrievePensionerPayments');
+
+    Route::get('/de/pensioner/payment/record/{wg}/{pensioner}', [DataEntryController::class, 'documentPensionerPayment'])->name('de.documentPensionerPayment');
+
+    Route::get('/de/pensioner/payments/view/{wg}', [DataEntryController::class, 'initiatePensionerPaymentsView'])->name('de.initiatePensionerPaymentsView');
+
+    Route::post('storePaymentRecord', [DataEntryController::class, 'storePaymentRecord'])->name('de.storePaymentRecord');
 
 });

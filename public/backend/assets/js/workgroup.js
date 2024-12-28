@@ -27,6 +27,10 @@ $('#wgId').select2({
 
 $('#documentTitle').select2({});
 
+$('#bank').select2({});
+
+$('#paymentType').select2({});
+
 $('#gender').select2({});
 
 $('#lifeStatus').select2({});

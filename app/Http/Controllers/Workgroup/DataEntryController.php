@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Workgroup;
 
 use App\Http\Controllers\Controller;
+use App\Models\Banks;
 use App\Models\EmploymentInformation;
 use App\Models\GratuityInformation;
 use App\Models\IncomingPensioners;
 use App\Models\Lga;
 use App\Models\NextofKin;
+use App\Models\PaymentConfig;
+use App\Models\PaymentRecords;
 use App\Models\PensionInformation;
 use App\Models\PersonalInformation;
 use App\Models\UploadedDocuments;
@@ -54,10 +57,10 @@ class DataEntryController extends Controller
      *
      * @return void
      */
-    public function newPensionerCapture()
+    public function newPensionerCapture($workgroup)
     {
         $pensioner = null;
-        return view("entrystaff.new_capture", compact("pensioner"));
+        return view("entrystaff.new_capture", compact("pensioner", "workgroup"));
     }
 
     /**
@@ -71,6 +74,7 @@ class DataEntryController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'file_number' => 'required',
+            'workgroup_id' => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -80,11 +84,12 @@ class DataEntryController extends Controller
             return back();
         }
 
-        $pensioner = IncomingPensioners::withTrashed()->where("file_number", $request->file_number)->first();
+        $pensioner = IncomingPensioners::withTrashed()->where("file_number", $request->file_number)->where("workgroup_id", $request->workgroup_id)->first();
         if (isset($pensioner)) {
             if ($pensioner->capture_status == "pending") {
                 if (!isset($pensioner->user_id)) {
-                    return view("entrystaff.new_capture", compact("pensioner"));
+                    $workgroup = $request->workgroup_id;
+                    return view("entrystaff.new_capture", compact("pensioner", "workgroup"));
 
                 } else {
                     toast('Please Use The Resume Pensioner Capture Option.', 'error');
@@ -595,10 +600,10 @@ class DataEntryController extends Controller
      *
      * @return void
      */
-    public function resumePensionerCapture()
+    public function resumePensionerCapture($workgroup)
     {
         $pensioner = null;
-        return view("entrystaff.resume_capture", compact("pensioner"));
+        return view("entrystaff.resume_capture", compact("pensioner", "workgroup"));
     }
 
     /**
@@ -612,6 +617,7 @@ class DataEntryController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'file_number' => 'required',
+            'workgroup_id' => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -621,7 +627,7 @@ class DataEntryController extends Controller
             return back();
         }
 
-        $data = IncomingPensioners::withTrashed()->where("file_number", $request->file_number)->first();
+        $data = IncomingPensioners::withTrashed()->where("file_number", $request->file_number)->where("workgroup_id", $request->workgroup_id)->first();
         if (isset($data)) {
             if ($data->capture_status == "pending") {
                 if ($data->capture_tracker == "employment info") {
@@ -687,10 +693,10 @@ class DataEntryController extends Controller
      *
      * @return void
      */
-    public function findPensioner()
+    public function findPensioner($workgroup)
     {
         $pensioner = null;
-        return view("entrystaff.find_pensioner", compact("pensioner"));
+        return view("entrystaff.find_pensioner", compact("pensioner", "workgroup"));
     }
 
     /**
@@ -704,6 +710,7 @@ class DataEntryController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'file_number' => 'required',
+            'workgroup_id' => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -713,9 +720,10 @@ class DataEntryController extends Controller
             return back();
         }
 
-        $pensioner = PersonalInformation::where("file_number", $request->file_number)->first();
+        $pensioner = PersonalInformation::where("file_number", $request->file_number)->where("workgroup_id", $request->workgroup_id)->first();
         if (isset($pensioner)) {
-            return view("entrystaff.find_pensioner", compact("pensioner"));
+            $workgroup = $request->workgroup_id;
+            return view("entrystaff.find_pensioner", compact("pensioner", "workgroup"));
 
         } else {
             toast('We could not find a pensioner with the provided file number.', 'error');
@@ -723,9 +731,305 @@ class DataEntryController extends Controller
         }
     }
 
-    public function pensionerPayments()
+    /**
+     * initiatePensionerPayments
+     *
+     * @return void
+     */
+    public function initiatePensionerPayments($workgroup)
     {
-        return view("entrystaff.pensioner_payments");
+        return view("entrystaff.initiate_payments", compact("workgroup"));
+    }
+
+    /**
+     * retrievePensionerPayments
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function retrievePensionerPayments(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'file_number' => 'required',
+            'workgroup_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $pensioner = PersonalInformation::where("file_number", $request->file_number)->where("workgroup_id", $request->workgroup_id)->first();
+        if (isset($pensioner)) {
+
+            $config = PaymentConfig::where("pensioner_id", $pensioner->id)->first();
+            if (isset($config)) {
+                return redirect()->route("de.documentPensionerPayment", [$pensioner->workgroup_id, $pensioner->id]);
+
+            } else {
+                return redirect()->route("de.paymentConfigSetup", [$pensioner->workgroup_id, $pensioner->id]);
+            }
+        } else {
+            toast('We could not find a pensioner with the provided file number.', 'error');
+            return back();
+        }
+    }
+
+    /**
+     * paymentConfigSetup
+     *
+     * @param mixed workgroup
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function paymentConfigSetup($workgroup, $id)
+    {
+        $pensioner = PersonalInformation::find($id);
+        return view("entrystaff.config_setup", compact("pensioner"));
+    }
+
+    /**
+     * storePaymentConfiguration
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function storePaymentConfiguration(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'pensioner_id' => 'required',
+            'gratuity_owed' => 'required', // Total Gratuity Owed
+            'arrears_owed' => 'required', //Total Pension Arrears Owed
+            'amount_collected' => 'required', // Amount Collected After Retirement
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $status = null;
+        $gratuityOwed = preg_replace("/,/", "", $request->gratuity_owed);
+        $arrearsOwed = preg_replace("/,/", "", $request->arrears_owed);
+        $amountCollected = preg_replace("/,/", "", $request->amount_collected);
+
+        //We Get The Total Amount Arrears Pensioner is Owed
+        $totalAmountOwed = (float) ($gratuityOwed + $arrearsOwed);
+
+        //We Substract Overtime From Total Gratuity Owed
+        $balance = (float) ($gratuityOwed - $amountCollected);
+
+        //If Total Gratuity Owed is Less Than The Overtime
+        if ($balance < 0) {
+            $gratuityBalance = 0; // Total Gratuity Owed is Exhausted and Control Moves to Pension Arrears
+            $computedArrears = ($arrearsOwed - abs($balance)); //We Subtract d rem overtime from Pension Arrears
+
+            //If Pension Arrears is Less than the remaining Overtime
+            if ($computedArrears < 0) {
+                $arrearsBalance = 0; //Pension Arrears is Exhausted
+                $overpayment = abs($computedArrears); // We Keep Record of the Overtime Balance
+                $status = "blocked";
+            } else {
+                $arrearsBalance = $computedArrears;
+                $overpayment = 0;
+                $status = "active";
+            }
+
+        } else {
+            $gratuityBalance = $balance; //Gratuity balance is (Total Grtuity Owed - Overtime )
+            $arrearsBalance = $arrearsOwed; //Total Pension Arrears Remains Unchanged
+            $overpayment = 0;
+            $status = "active"; //Amount Collected After Retirement Has Been Totally Deducted
+        }
+
+        $pensioner = PersonalInformation::find($request->pensioner_id);
+        $config = new PaymentConfig;
+        $config->pensioner_id = $pensioner->id;
+        $config->user_id = Auth::user()->id;
+        $config->gratuity_owed = $gratuityBalance;
+        $config->arrears_owed = $arrearsBalance;
+        $config->gratuity_running = $gratuityBalance;
+        $config->arrears_running = $arrearsBalance;
+        $config->total = $totalAmountOwed;
+        $config->amount_collected = $amountCollected;
+        $config->overpayment = $overpayment;
+        $config->status = $status;
+        if ($config->save()) {
+            return redirect()->route("de.documentPensionerPayment", [$pensioner->workgroup_id, $pensioner->id]);
+        } else {
+            toast('Something Went Wrong. Please Try Again Later.', 'error');
+            return back();
+        }
+
+        if ($overpay < 0) { //If Total Gratuity Owed is Less Than The Overtime
+            $bal_tgo = 0; // Total Gratuity Owed is Exhausted and Control Moves to Pension Arrears
+            $bal_tpa_calc = $overpay + $t_p_a; //We Subtract d rem overtime from Pension Arrears
+
+            if ($bal_tpa_calc < 0) { //If Pension Arrears is Less than the remaining Overtime
+                $bal_tpa = 0; //Pension Arrears is Exhausted
+                $bal_acr = $bal_tpa_calc; // We Keep Record of the Overtime Balance
+                $status = "Blocked";
+            } else {
+                $bal_tpa = $bal_tpa_calc;
+                $bal_acr = 0;
+                $status = "Active";
+            }
+        } else {
+            $bal_tgo = $overpay; //Gratuity balance is (Total Grtuity Owed - Overtime )
+            $bal_tpa = $t_p_a; //Total Pension Arrears Remains Unchanged
+            $bal_acr = 0;
+            $status = "Active"; //Amount Collected After Retirement Has Been Totally Deducted
+        }
+
+    }
+
+    /**
+     * documentPensionerPayment
+     *
+     * @param mixed workgroup
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function documentPensionerPayment($workgroup, $id)
+    {
+        $pensioner = PersonalInformation::find($id);
+        $config = PaymentConfig::where("pensioner_id", $pensioner->id)->first();
+        $banks = Banks::all();
+        if ($config->status == "active") {
+            return view("entrystaff.document_payment", compact("pensioner", "banks"));
+        } else if ($config->status == "blocked") {
+
+        } else {
+
+        }
+        // if ($config->status == "blocked") {
+
+        // } else if ($config->status == "closed") {
+        //     return redirect()->route("bslgpb.close_payment", [$pensioner->id]);
+        // } else {
+        //     return redirect()->route("bslgpb.payment_details", [$pensioner->id]);
+        // }
+    }
+
+    /**
+     * storePaymentRecord
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function storePaymentRecord(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'pensioner_id' => 'required',
+            'payment_date' => 'required',
+            'payment_type' => 'required',
+            'pv_number' => 'required',
+            'amount_paid' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $amount = $request->amount_paid;
+        $pensioner = PersonalInformation::find($request->pensioner_id);
+        if (isset($pensioner)) {
+            try {
+                DB::beginTransaction();
+
+                $config = PaymentConfig::where("pensioner_id", $pensioner->id)->first();
+
+                if ($request->payment_type == "gratuity") {
+                    $arrearsBalance = $config->arrears_running;
+                    $previousBalance = $config->gratuity_running;
+                    if ($previousBalance <= 0) {
+                        toast('Gratuity Owed This Pensioner Is 0. Request Failed', 'error');
+                        return back();
+                    } else {
+                        $gratuityBalance = (float) ($config->gratuity_running - $amount);
+                        $config->gratuity_running = $gratuityBalance;
+                        $config->save();
+                    }
+
+                } else if ($request->payment_type == "pension arrears") {
+                    $gratuityBalance = $config->gratuity_running;
+                    $previousBalance = $config->arrears_running;
+                    if ($previousBalance <= 0) {
+                        toast('Pension Arrears Owed This Pensioner Is 0. Request Failed', 'error');
+                        return back();
+                    } else {
+                        $arrearsBalance = (float) ($config->arrears_running - $amount);
+                        $config->arrears_running = $arrearsBalance;
+                        $config->save();
+                    }
+
+                } else {
+                    toast('Something went wrong. Please try again later', 'error');
+                    return back();
+                }
+
+                if ($arrearsBalance <= 0 && $gratuityBalance <= 0) {
+                    $config->status = 'closed';
+                    $config->save();
+                } else if ($previousBalance < $amount) {
+                    $config->status = 'blocked';
+                    $config->save();
+                }
+
+                $payment = new PaymentRecords;
+                $payment->pensioner_id = $pensioner->id;
+                $payment->workgroup_id = $pensioner->workgroup_id;
+                $payment->user_id = Auth::user()->id;
+                $payment->payment_date = $this->formatDate($request->payment_date);
+                $payment->payment_type = $request->payment_type;
+                $payment->pv_number = $request->pv_number;
+                $payment->bank = $pensioner->bank;
+                $payment->account_number = $pensioner->account_number;
+                $payment->amount = $request->amount_paid;
+                $payment->save();
+
+                DB::commit();
+
+                toast('Pensioner Payment Record Documented Successfully.', 'success');
+                return back();
+
+            } catch (\Exception $e) {
+                DB::rollback();
+                report($e);
+
+                toast('Something went wrong. Please try again later', 'error');
+                return back();
+            }
+
+        } else {
+            toast('We could not find a pensioner with the provided file number.', 'error');
+            return back();
+        }
+
+    }
+
+    /**
+     * initiatePensionerPaymentsView
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function initiatePensionerPaymentsView($workgroup)
+    {
+        return view("entrystaff.view_payments", compact("workgroup"));
     }
 
     /**

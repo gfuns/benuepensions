@@ -6,7 +6,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            <div class="card-title">Pensioner Payment Records</div>
+                            <div class="card-title">View Pensioner Payment History</div>
                         </div>
 
                         <div class="card-body">
@@ -31,11 +31,11 @@
                                                 @enderror
                                             </div>
                                         </div>
-
+                                        <input type="hidden" name="workgroup_id" value="{{ $workgroup }}" />
                                     </div>
 
                                     <div class="card-action">
-                                        <button type="submit" class="btn btn-primary">Find Pensioner</button>
+                                        <button type="submit" class="btn btn-primary">Retrieve Payment Records</button>
                                     </div>
                                 </form>
                             </div>
@@ -48,6 +48,8 @@
     </div>
 
     <script type="text/javascript">
-        document.getElementById("payments").classList.add('active');
+        document.getElementById("pay").classList.add('active');
+        document.getElementById("payments").classList.add('show');
+        document.getElementById("history").classList.add('active');
     </script>
 @endsection

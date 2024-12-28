@@ -12,7 +12,7 @@
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
-                                <table class="table mb-0 text-nowrap table-hover table-centered">
+                                <table id="example" class="table mb-0 text-nowrap table-hover table-centered">
                                     <thead>
                                         <tr>
                                             <th>S/No.</th>

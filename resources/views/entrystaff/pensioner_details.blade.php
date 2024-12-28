@@ -1,60 +1,7 @@
 @extends('entrystaff.layouts.app')
 @section('content')
     <style style="text/css">
-        .stepper .step {
-            width: 33%;
-            text-align: center;
-            position: relative;
-        }
 
-        .stepper .step::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 0;
-            width: 100%;
-            height: 4px;
-            background: #e0e0e0;
-            transform: translateY(-50%);
-            z-index: 1;
-        }
-
-        .stepper .step:first-child::before {
-            width: 50%;
-            left: 50%;
-        }
-
-        .stepper .step:last-child::before {
-            width: 50%;
-        }
-
-        .stepper .step .circle {
-            position: relative;
-            z-index: 2;
-            width: 30px;
-            height: 30px;
-            line-height: 30px;
-            border-radius: 50%;
-            background: #e0e0e0;
-            color: #6c757d;
-            margin: 0 auto 10px;
-        }
-
-        .stepper .step.active .circle,
-        .stepper .step.completed .circle {
-            background: #007bff;
-            color: white;
-        }
-
-        .stepper .step.active .text,
-        .stepper .step.completed .text {
-            color: #007bff;
-            font-weight: bold;
-        }
-
-        .text {
-            font-size: 12px;
-        }
 
         .table>tbody>tr>td,
         .table>tbody>tr>th {

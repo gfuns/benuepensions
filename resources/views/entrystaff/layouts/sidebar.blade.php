@@ -66,7 +66,7 @@
 
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 5) == true)
                     <li id="captured" class="nav-item mb-3">
-                        <a href="{{ route("de.capturedPensioners", [$navWG->id]) }}">
+                        <a href="{{ route('de.capturedPensioners', [$navWG->id]) }}">
                             <i class="fas fa-file-alt"></i>
                             <p>Captured Pensioners</p>
                         </a>
@@ -74,11 +74,29 @@
                 @endif
 
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 6) == true)
-                    <li id="payments" class="nav-item mb-3">
-                        <a href="{{ route("de.pensionerPayments", [$navWG->id]) }}">
+                    <li id="pay" class="nav-item mb-3">
+                        <a data-bs-toggle="collapse" href="#payments" class="collapsed" aria-expanded="false">
                             <i class="fas fa-file-invoice-dollar"></i>
                             <p>Pensioner Payments</p>
+                            <span class="caret"></span>
                         </a>
+                        <div class="collapse" id="payments" style="">
+                            <ul class="nav nav-collapse">
+
+                                <li id="document">
+                                    <a href="{{ route('de.initiatePensionerPayments', [$navWG->id]) }}">
+                                        <span class="sub-item">Document Payment</span>
+                                    </a>
+                                </li>
+                                <li id="history">
+                                    <a href="{{ route('de.initiatePensionerPaymentsView', [$navWG->id]) }}">
+                                        <span class="sub-item">View Payment History</span>
+                                    </a>
+                                </li>
+
+
+                            </ul>
+                        </div>
                     </li>
                 @endif
 

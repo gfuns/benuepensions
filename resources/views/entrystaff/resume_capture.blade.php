@@ -31,7 +31,7 @@
                                                 @enderror
                                             </div>
                                         </div>
-
+                                        <input type="hidden" name="workgroup_id" value="{{ $workgroup }}" />
                                     </div>
 
                                     <div class="card-action">

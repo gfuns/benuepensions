@@ -55,6 +55,11 @@
         .text {
             font-size: 12px;
         }
+
+        .table>tbody>tr>td,
+        .table>tbody>tr>th {
+            padding: 10px 12px !important;
+        }
     </style>
 
     <div class="container">
@@ -259,7 +264,7 @@
                                 <div class="p-4 col-md-12">
                                     <h6><strong>UPLOADED DOCUMENTS</strong></h6>
                                     <table class="table table-hover table-centered table-bordered" style="margin-bottom: 100px">
-                                        <thead>
+
                                             <tr>
                                                 <th>S/No.</th>
                                                 <th>Document Title</th>
@@ -267,7 +272,7 @@
                                                 <th>Date Uploaded</th>
                                                 <th>Action</th>
                                             </tr>
-                                        </thead>
+
 
                                         <tbody>
                                             @foreach ($documents as $doc)
