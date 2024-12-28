@@ -563,6 +563,11 @@ class AdminController extends Controller
         }
     }
 
+    /**
+     * verificationConfig
+     *
+     * @return void
+     */
     public function verificationConfig()
     {
         alert()->info("This Feature will be live soon.");
