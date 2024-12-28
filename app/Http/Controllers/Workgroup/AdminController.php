@@ -495,10 +495,21 @@ class AdminController extends Controller
         if (isset($pensioner)) {
             $config = PaymentConfig::where("pensioner_id", $pensioner->id)->first();
             if (isset($config)) {
-                $paymentHistory = PaymentRecords::where("pensioner_id", $pensioner->id)->get();
-                $totalGratuity = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
-                $totalArrears = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
-                return view("workgroup.pensioner_payments", compact("paymentHistory", "pensioner", "totalGratuity", "totalArrears"));
+                if ($config->status == "active") {
+                    $paymentHistory = PaymentRecords::where("pensioner_id", $pensioner->id)->get();
+                    $totalGratuity = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
+                    $totalArrears = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
+                    return view("workgroup.pensioner_payments", compact("paymentHistory", "pensioner", "totalGratuity", "totalArrears"));
+                } else if ($config->status == "blocked") {
+                    $totals = (float) ($pensioner->gratuity->total_gratuity + $pensioner->gratuity->pension_arrears);
+                    $balance = (float) ($totals - $config->amount_collected);
+                    return view("workgroup.blocked_file", compact("pensioner", "totals", "balance"));
+                } else {
+                    $paymentHistory = PaymentRecords::where("pensioner_id", $pensioner->id)->get();
+                    $totalGratuity = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
+                    $totalArrears = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
+                    return view("workgroup.closed_file", compact("paymentHistory", "pensioner", "totalGratuity", "totalArrears"));
+                }
             } else {
                 toast('No Payment Configuration Found For This Pensioner.', 'error');
                 return back();
