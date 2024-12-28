@@ -723,6 +723,11 @@ class DataEntryController extends Controller
         }
     }
 
+    public function pensionerPayments()
+    {
+        return view("entrystaff.pensioner_payments");
+    }
+
     /**
      * formatDate
      *

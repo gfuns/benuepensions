@@ -53,4 +53,8 @@ Route::group([
 
     Route::post('/searchPensioner', [DataEntryController::class, 'searchPensioner'])->name('de.searchPensioner');
 
+    Route::get('/de/pensioner/payment/{wg}', [DataEntryController::class, 'pensionerPayments'])->name('de.pensionerPayments');
+
+    Route::post('/retrievePensionerPayments', [DataEntryController::class, 'retrievePensionerPayments'])->name('de.retrievePensionerPayments');
+
 });

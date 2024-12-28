@@ -75,7 +75,7 @@
 
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 6) == true)
                     <li id="payments" class="nav-item mb-3">
-                        <a href="">
+                        <a href="{{ route("de.pensionerPayments", [$navWG->id]) }}">
                             <i class="fas fa-file-invoice-dollar"></i>
                             <p>Pensioner Payments</p>
                         </a>
