@@ -40,6 +40,28 @@
                     </a>
                 </li>
 
+                @if (app('Menu')->allowAccess(Auth::user()->role_id, 1) == true)
+                    <li id="pay" class="nav-item mb-3">
+                        <a data-bs-toggle="collapse" href="#config" class="collapsed" aria-expanded="false">
+                            <i class="fas fa-cog"></i>
+                            <p>Platform Configuration</p>
+                            <span class="caret"></span>
+                        </a>
+                        <div class="collapse" id="config" style="">
+                            <ul class="nav nav-collapse">
+
+                                <li id="screening">
+                                    <a href="{{ route("wg.verificationConfig", [$navWG->id]) }}">
+                                        <span class="sub-item">Verification Configuration</span>
+                                    </a>
+                                </li>
+
+
+                            </ul>
+                        </div>
+                    </li>
+                @endif
+
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 2) == true)
                     <li id="admins" class="nav-item mb-3">
                         <a href="{{ route('wg.administrators', [$navWG->id]) }}">
@@ -76,7 +98,7 @@
 
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 5) == true)
                     <li id="captured" class="nav-item mb-3">
-                        <a href="{{ route("wg.capturedPensioners", [$navWG->id]) }}">
+                        <a href="{{ route('wg.capturedPensioners', [$navWG->id]) }}">
                             <i class="fas fa-chalkboard-teacher"></i>
                             <p>Captured Pensioners</p>
                         </a>
@@ -85,7 +107,7 @@
 
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 6) == true)
                     <li id="payments" class="nav-item mb-3">
-                        <a href="{{ route("wg.viewPaymentRecords", [$navWG->id]) }}">
+                        <a href="{{ route('wg.viewPaymentRecords', [$navWG->id]) }}">
                             <i class="fas fa-file-invoice-dollar"></i>
                             <p>Pensioner Payments</p>
                         </a>

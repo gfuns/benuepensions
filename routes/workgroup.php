@@ -10,6 +10,8 @@ Route::group([
 
     Route::get('/dashboard/{wg}', [AdminController::class, 'dashboard'])->name('wg.dashboard');
 
+    Route::get('/verification/configuration/{wg}', [AdminController::class, 'verificationConfig'])->name('wg.verificationConfig');
+
     Route::get('/change-password', [AdminController::class, 'changePassword'])->name('wg.changePassword');
 
     Route::post('/update-password', [AdminController::class, 'updatePassword'])->name('wg.updatePassword');
@@ -57,4 +59,5 @@ Route::group([
     Route::get('/pensioner/payments/history/{wg}/{pensioner}', [AdminController::class, 'viewPensionerPaymentsHistory'])->name('wg.viewPensionerPaymentsHistory');
 
     Route::get('/pensioners/payment/records/{wg}', [AdminController::class, 'viewPaymentRecords'])->name('wg.viewPaymentRecords');
+
 });

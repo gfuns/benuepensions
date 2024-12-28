@@ -563,6 +563,12 @@ class AdminController extends Controller
         }
     }
 
+    public function verificationConfig()
+    {
+        alert()->info("This Feature will be live soon.");
+        return back();
+    }
+
     /**
      * viewPaymentRecords
      *
