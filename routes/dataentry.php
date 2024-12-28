@@ -45,8 +45,12 @@ Route::group([
 
     Route::post('/trackDataCapture', [DataEntryController::class, 'trackDataCapture'])->name('de.trackDataCapture');
 
-    Route::get('/pensioner/captured/{wg}', [DataEntryController::class, 'capturedPensioners'])->name('de.capturedPensioners');
+    Route::get('/pensioners/captured/{wg}', [DataEntryController::class, 'capturedPensioners'])->name('de.capturedPensioners');
+
+    Route::get('/pensioner/details/{wg}/{pensioner}', [DataEntryController::class, 'pensionerDetails'])->name('de.pensionerDetails');
 
     Route::get('/de/pensioner/search/{wg}', [DataEntryController::class, 'findPensioner'])->name('de.findPensioner');
+
+    Route::post('/searchPensioner', [DataEntryController::class, 'searchPensioner'])->name('de.searchPensioner');
 
 });

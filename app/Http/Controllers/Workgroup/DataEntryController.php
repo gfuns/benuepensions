@@ -569,15 +569,17 @@ class DataEntryController extends Controller
         DB::beginTransaction();
         try {
 
+            $pensioner = PersonalInformation::find($request->pensioner_id);
             $data = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
-            $data->capture_tracker = "captured";
+            $data->capture_status = "captured";
             $data->save();
 
             $data->delete();
 
             DB::commit();
 
-            return redirect()->route("de.capturedPensioners", [$pensioner->workgroup_id, $pensioner->id]);
+            toast('Pensioner Information Captured Successfully.', 'success');
+            return redirect()->route("de.capturedPensioners", [$pensioner->workgroup_id]);
 
         } catch (\Exception $e) {
             DB::rollback();
@@ -661,7 +663,64 @@ class DataEntryController extends Controller
      */
     public function capturedPensioners($workgroup)
     {
+        $pensioners = PersonalInformation::where("user_id", Auth::user()->id)->get();
+        return view("entrystaff.captured_pensioners", compact("pensioners"));
+    }
 
+    /**
+     * pensionerDetails
+     *
+     * @param mixed workgroup
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function pensionerDetails($workgroup, $id)
+    {
+        $pensioner = PersonalInformation::find($id);
+        $documents = UploadedDocuments::where("pensioner_id", $id)->get();
+        return view("entrystaff.pensioner_details", compact("pensioner", "documents"));
+    }
+
+    /**
+     * findPensioner
+     *
+     * @return void
+     */
+    public function findPensioner()
+    {
+        $pensioner = null;
+        return view("entrystaff.find_pensioner", compact("pensioner"));
+    }
+
+    /**
+     * searchPensioner
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function searchPensioner(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'file_number' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $pensioner = PersonalInformation::where("file_number", $request->file_number)->first();
+        if (isset($pensioner)) {
+            return view("entrystaff.find_pensioner", compact("pensioner"));
+
+        } else {
+            toast('We could not find a pensioner with the provided file number.', 'error');
+            return back();
+        }
     }
 
     /**

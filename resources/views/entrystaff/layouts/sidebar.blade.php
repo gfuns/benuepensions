@@ -66,7 +66,7 @@
 
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 5) == true)
                     <li id="captured" class="nav-item mb-3">
-                        <a href="">
+                        <a href="{{ route("de.capturedPensioners", [$navWG->id]) }}">
                             <i class="fas fa-file-alt"></i>
                             <p>Captured Pensioners</p>
                         </a>

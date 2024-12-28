@@ -1,0 +1,342 @@
+@extends('entrystaff.layouts.app')
+@section('content')
+    <style style="text/css">
+        .stepper .step {
+            width: 33%;
+            text-align: center;
+            position: relative;
+        }
+
+        .stepper .step::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #e0e0e0;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .stepper .step:first-child::before {
+            width: 50%;
+            left: 50%;
+        }
+
+        .stepper .step:last-child::before {
+            width: 50%;
+        }
+
+        .stepper .step .circle {
+            position: relative;
+            z-index: 2;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            color: #6c757d;
+            margin: 0 auto 10px;
+        }
+
+        .stepper .step.active .circle,
+        .stepper .step.completed .circle {
+            background: #007bff;
+            color: white;
+        }
+
+        .stepper .step.active .text,
+        .stepper .step.completed .text {
+            color: #007bff;
+            font-weight: bold;
+        }
+
+        .text {
+            font-size: 12px;
+        }
+    </style>
+
+    <div class="container">
+        <div class="page-inner">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Pensioner Data Capture</div>
+                        </div>
+
+                        <div class="card-body">
+
+                            <div class="stepper d-flex justify-content-between align-items-center">
+                                <div class="step completed">
+                                    <div class="circle">1</div>
+                                    <div class="text">Step 1</div>
+                                    <div class="text">Personal Information</div>
+                                </div>
+                                <div class="step completed">
+                                    <div class="circle">2</div>
+                                    <div class="text">Step 2</div>
+                                    <div class="text">Employment Information</div>
+                                </div>
+                                <div class="step completed">
+                                    <div class="circle">3</div>
+                                    <div class="text">Step 3</div>
+                                    <div class="text">Pension Information</div>
+                                </div>
+                                <div class="step completed">
+                                    <div class="circle">4</div>
+                                    <div class="text">Step 4</div>
+                                    <div class="text">Gratuity Information</div>
+                                </div>
+                                <div class="step completed">
+                                    <div class="circle">5</div>
+                                    <div class="text">Step 5</div>
+                                    <div class="text">Document Upload</div>
+                                </div>
+                                <div class="step active">
+                                    <div class="circle">6</div>
+                                    <div class="text">Step 6</div>
+                                    <div class="text">Preview Data Captured</div>
+                                </div>
+                            </div>
+
+                            <div class="mt-5">
+
+                                <div class="p-4 col-md-12">
+                                    <h6><strong>PERSONAL INFORMATION</strong></h6>
+                                    <table class="table table-hover table-centered table-bordered">
+                                        <tbody>
+                                            <tr>
+                                                <th>File Number</th>
+                                                <td>{{ $pensioner->file_number }} </td>
+                                                <th>Full Name</th>
+                                                <td> {{ $pensioner->surname . ', ' . $pensioner->first_name . ' ' . $pensioner->other_names }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Date Of Birth</th>
+                                                <td>{{ date_format(new DateTime($pensioner->dob), 'jS F, Y') }} </td>
+                                                <th>Phone Number</th>
+                                                <td> {{ $pensioner->phone_number }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Gender</th>
+                                                <td>{{ ucwords($pensioner->gender) }} </td>
+                                                <th>Life Status</th>
+                                                <td> {{ ucwords($pensioner->category) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Is Pensioner On Pay Roll?</th>
+                                                <td>{{ ucwords($pensioner->payroll_status) }} </td>
+                                                <th>Permanent Address</th>
+                                                <td> {{ $pensioner->permanent_address }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Next Of Kin's Name</th>
+                                                <td>{{ $pensioner->nok->surname . ', ' . $pensioner->nok->first_name . ' ' . $pensioner->nok->other_names }}
+                                                </td>
+                                                <th>Next Of Kin's Phone Number</th>
+                                                <td> {{ $pensioner->nok->phone_number }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Relationship With Next Of Kin's</th>
+                                                <td>{{ $pensioner->nok->relationship }} </td>
+                                                <th>Next Of Kin's Address</th>
+                                                <td> {{ $pensioner->nok->contact_address }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
+                                </div>
+
+                                <div class="p-4 col-md-12">
+                                    <h6><strong>EMPLOYMENT INFORMATION</strong></h6>
+                                    <table class="table table-hover table-centered table-bordered">
+                                        <tbody>
+                                            <tr>
+                                                <th>Date Of First Appointment</th>
+                                                <td>{{ date_format(new DateTime($pensioner->employment->appointment_date), 'jS F, Y') }}
+                                                </td>
+                                                <th>Retirement Date</th>
+                                                <td>{{ date_format(new DateTime($pensioner->employment->retirement_date), 'jS F, Y') }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Number Of Years Served</th>
+                                                <td>{{ $pensioner->employment->years_served }}
+                                                    Years / {{ $pensioner->employment->months_served }} Months</th>
+                                                <th>Classification</th>
+                                                <td> {{ $pensioner->employment->classification }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Rank</th>
+                                                <td>{{ $pensioner->employment->rank }} </td>
+                                                <th>Grade Level/Step</th>
+                                                <td> {{ $pensioner->employment->grade_level }} / {{ $pensioner->employment->step }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Date Of Last Promotion</th>
+                                                <td>{{ date_format(new DateTime($pensioner->employment->promotion_date), 'jS F, Y') }}</td>
+                                                <th>L.G.A Of Retirement</th>
+                                                <td> {{ $pensioner->employment->lga_retired }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>L.G.A Of Origin</th>
+                                                <td> {{ $pensioner->employment->lga_origin }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
+                                </div>
+
+                                <div class="p-4 col-md-12">
+                                    <h6><strong>PENSION INFORMATION</strong></h6>
+                                    <table class="table table-hover table-centered table-bordered">
+                                        <tbody>
+                                            <tr>
+                                                <th>Pension Per Annum</th>
+                                                <td>&#8358;{{ number_format($pensioner->pension->annual_pension, 2) }}
+                                                </td>
+                                                <th>Initial Monthly Pension</th>
+                                                <td>&#8358;{{ number_format($pensioner->pension->initial_monthly_pension, 2) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Current Monthly Pension</th>
+                                                <td>&#8358;{{ number_format($pensioner->pension->current_monthly_pension, 2) }}</th>
+                                                <th>Bank</th>
+                                                <td> {{ $pensioner->bank }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Account Number</th>
+                                                <td>{{ $pensioner->account_number }} </td>
+                                                <th>Bank Verification Number (BVN)</th>
+                                                <td> {{ $pensioner->bvn }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
+                                </div>
+
+                                <div class="p-4 col-md-12">
+                                    <h6><strong>GRATUITY INFORMATION</strong></h6>
+                                    <table class="table table-hover table-centered table-bordered">
+                                        <tbody>
+                                            <tr>
+                                                <th>Total Amount Of Gratuity</th>
+                                                <td>&#8358;{{ number_format($pensioner->gratuity->total_gratuity, 2) }}
+                                                </td>
+                                                <th>5 Years Death Pension Arrears</th>
+                                                <td>&#8358;{{ number_format($pensioner->gratuity->pa_5years, 2) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Pension Arrears If Any</th>
+                                                <td>&#8358;{{ number_format($pensioner->gratuity->pension_arrears, 2) }}</th>
+                                                <th>Total 150% Pension Arrears</th>
+                                                <td>&#8358;{{ number_format($pensioner->gratuity->pa_150percent, 2) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Total 30% Pension Arrears</th>
+                                                <td>&#8358;{{ number_format($pensioner->gratuity->pa_30percent, 2) }} </td>
+                                                <th>Federal Share If Any</th>
+                                                <td>&#8358;{{ number_format($pensioner->gratuity->federal_share, 2) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Total 142% Pension Arrears</th>
+                                                <td>&#8358;{{ number_format($pensioner->gratuity->pa_142percent, 2) }} </td>
+                                                <th>Total Of Any Other Increment Arrears</th>
+                                                <td>&#8358;{{ number_format($pensioner->gratuity->increment_arrears,2) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Grand Total</th>
+                                                <td>&#8358;{{ number_format($pensioner->gratuity->grand_total, 2) }} </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
+                                </div>
+
+                                <div class="p-4 col-md-12">
+                                    <h6><strong>UPLOADED DOCUMENTS</strong></h6>
+                                    <table class="table table-hover table-centered table-bordered" style="margin-bottom: 100px">
+                                        <thead>
+                                            <tr>
+                                                <th>S/No.</th>
+                                                <th>Document Title</th>
+                                                <th>Uploaded By</th>
+                                                <th>Date Uploaded</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            @foreach ($documents as $doc)
+                                                <tr>
+                                                    <td>{{ $loop->index + 1 }}</td>
+                                                    <td>{{ $doc->document_title }}</td>
+                                                    <td>{{ $doc->user->surname . ' ' . $doc->user->first_name }}</td>
+                                                    <td>{{ date_format($doc->created_at, 'jS, M, Y') }}</td>
+
+
+                                                    <td class="align-middle">
+                                                        <button class="btn btn-primary btn-xs" type="button"
+                                                        data-bs-toggle="modal" data-bs-target="#viewDocument"
+                                                        data-backdrop="static" data-myid="{{ $doc->id }}"
+                                                        data-document="{{ $doc->document }}">
+                                                        View Document
+                                                    </button>
+
+                                                    </td>
+
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+
+                                </div>
+
+                                <form method="post" action="{{ route('de.finalizeCapture') }}">
+                                    @csrf
+
+                                    <input type="hidden" name="pensioner_id" value="{{ $pensioner->id }}" />
+                                    <div class="card-action">
+                                        <button type="submit" class="btn btn-primary pull-right">Finalize Pensioner Capture</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="viewDocument" tabindex="-1" role="dialog" aria-labelledby="newCatgoryLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title mb-0" id="newCatgoryLabel">
+                        View Document
+                    </h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <center><img src="" id="image" class="img-fluid img-responsive" /></center>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary ms-2" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        document.getElementById("capture").classList.add('active');
+    </script>
+@endsection
+
+
