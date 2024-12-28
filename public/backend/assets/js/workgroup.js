@@ -25,6 +25,8 @@ $('#wgId').select2({
     dropdownParent: $('#offcanvasRight')
 });
 
+$('#documentTitle').select2({});
+
 $('#gender').select2({});
 
 $('#lifeStatus').select2({});
@@ -98,6 +100,16 @@ $('#editAdmin').on('show.bs.offcanvas', function(event) {
     }).val(role).trigger('change');
 })
 
+
+$("#viewDocument").on("show.bs.modal", function (event) {
+    var button = $(event.relatedTarget); // Button that triggered the modal
+    var image = button.data("document"); // Extract info from data-* attributes
+    // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+    // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+    var modal = $(this);
+    // modal.find('.modal-body #myid').val(myid)
+    document.getElementById("image").src = image;
+});
 
 $("#uploadComment").on("show.bs.modal", function (event) {
     var button = $(event.relatedTarget); // Button that triggered the modal

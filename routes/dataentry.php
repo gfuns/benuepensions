@@ -31,9 +31,21 @@ Route::group([
 
     Route::post('/storeGratuityInfo', [DataEntryController::class, 'storeGratuityInfo'])->name('de.storeGratuityInfo');
 
+    Route::get('/pensioner/capture/documents/{wg}/{pensioner}', [DataEntryController::class, 'documentUpload'])->name('de.documentUpload');
+
+    Route::post('/storeDocument', [DataEntryController::class, 'storeDocument'])->name('de.storeDocument');
+
+    Route::post('/initiatePreview', [DataEntryController::class, 'initiatePreview'])->name('de.initiatePreview');
+
+    Route::get('/pensioner/capture/preview/{wg}/{pensioner}', [DataEntryController::class, 'previewCapture'])->name('de.previewCapture');
+
+    Route::post('/finalizeCapture', [DataEntryController::class, 'finalizeCapture'])->name('de.finalizeCapture');
+
     Route::get('/pensioner/capture/resume/{wg}', [DataEntryController::class, 'resumePensionerCapture'])->name('de.resumePensionerCapture');
 
     Route::post('/trackDataCapture', [DataEntryController::class, 'trackDataCapture'])->name('de.trackDataCapture');
+
+    Route::get('/pensioner/captured/{wg}', [DataEntryController::class, 'capturedPensioners'])->name('de.capturedPensioners');
 
     Route::get('/de/pensioner/search/{wg}', [DataEntryController::class, 'findPensioner'])->name('de.findPensioner');
 

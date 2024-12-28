@@ -18,7 +18,7 @@ return new class extends Migration
             $table->double("pension_arrears", 12, 2);
             $table->double("pa_5years", 12, 2);
             $table->double("pa_30percent", 12, 2);
-            $table->double("pa_15percent", 12, 2);
+            $table->double("pa_150percent", 12, 2);
             $table->double("pa_142percent", 12, 2);
             $table->double("federal_share", 12, 2);
             $table->double("increment_arrears", 12, 2);

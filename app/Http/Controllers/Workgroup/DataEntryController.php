@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Workgroup;
 
 use App\Http\Controllers\Controller;
 use App\Models\EmploymentInformation;
+use App\Models\GratuityInformation;
 use App\Models\IncomingPensioners;
 use App\Models\Lga;
 use App\Models\NextofKin;
 use App\Models\PensionInformation;
 use App\Models\PersonalInformation;
+use App\Models\UploadedDocuments;
 use App\Models\User;
 use Auth;
 use DateTime;
@@ -357,6 +359,20 @@ class DataEntryController extends Controller
     }
 
     /**
+     * gratuityInformation
+     *
+     * @param mixed workgroup
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function gratuityInformation($workgroup, $id)
+    {
+        $pensioner = PersonalInformation::find($id);
+        return view("entrystaff.gratuity_information", compact("workgroup", "pensioner"));
+    }
+
+    /**
      * storeGratuityInfo
      *
      * @param Request request
@@ -367,12 +383,15 @@ class DataEntryController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'pensioner_id' => 'required',
-            'annual_pension' => 'required',
-            'initial_monthly_pension' => 'required',
-            'current_monthly_pension' => 'required',
-            'bank' => 'required',
-            'account_number' => 'required',
-            'bvn' => 'required',
+            'total_gratuity' => 'required',
+            'pension_arrears5' => 'required',
+            'pension_arrears' => 'required',
+            'pension_arrears150' => 'required',
+            'pension_arrears30' => 'required',
+            'federal_share' => 'required',
+            'pension_arrears142' => 'required',
+            'other_increment_arrears' => 'required',
+            'grand_total' => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -387,25 +406,26 @@ class DataEntryController extends Controller
 
             $pensioner = PersonalInformation::find($request->pensioner_id);
             if (isset($pensioner)) {
-                $pensionInfo = new PensionInformation;
-                $pensionInfo->pensioner_id = $pensioner->id;
-                $pensionInfo->annual_pension = $request->annual_pension;
-                $pensionInfo->initial_monthly_pension = $request->initial_monthly_pension;
-                $pensionInfo->current_monthly_pension = $request->current_monthly_pension;
-                $pensionInfo->save();
-
-                $pensioner->bank = $request->bank;
-                $pensioner->account_number = $request->account_number;
-                $pensioner->bvn = $request->bvn;
-                $pensioner->save();
+                $gratuityInfo = new GratuityInformation;
+                $gratuityInfo->pensioner_id = $pensioner->id;
+                $gratuityInfo->total_gratuity = $request->total_gratuity;
+                $gratuityInfo->pension_arrears = $request->pension_arrears;
+                $gratuityInfo->pa_5years = $request->pension_arrears5;
+                $gratuityInfo->pa_30percent = $request->pension_arrears30;
+                $gratuityInfo->pa_150percent = $request->pension_arrears150;
+                $gratuityInfo->pa_142percent = $request->pension_arrears142;
+                $gratuityInfo->federal_share = $request->federal_share;
+                $gratuityInfo->increment_arrears = $request->other_increment_arrears;
+                $gratuityInfo->grand_total = preg_replace("/,/", "", $request->grand_total);
+                $gratuityInfo->save();
 
                 $data = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
-                $data->capture_tracker = "gratuity info";
+                $data->capture_tracker = "document upload";
                 $data->save();
 
                 DB::commit();
 
-                return redirect()->route("de.gratuityInformation", [$pensioner->workgroup_id, $pensioner->id]);
+                return redirect()->route("de.documentUpload", [$pensioner->workgroup_id, $pensioner->id]);
 
             } else {
                 toast('Something Went Wrong. Please Try Again Later.', 'error');
@@ -420,17 +440,152 @@ class DataEntryController extends Controller
     }
 
     /**
-     * gratuityInformation
+     * documentUpload
      *
      * @param mixed workgroup
      * @param mixed id
      *
      * @return void
      */
-    public function gratuityInformation($workgroup, $id)
+    public function documentUpload($workgroup, $id)
     {
         $pensioner = PersonalInformation::find($id);
-        return view("entrystaff.gratuity_information", compact("workgroup", "pensioner"));
+        $documents = UploadedDocuments::where("pensioner_id", $id)->get();
+        return view("entrystaff.document_uploads", compact("workgroup", "pensioner", "documents"));
+    }
+
+    public function storeDocument(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'pensioner_id' => 'required',
+            'document_title' => 'required',
+            'document' => 'image|mimes:jpeg,png,jpg|max:200',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        DB::beginTransaction();
+        try {
+
+            $pensioner = PersonalInformation::find($request->pensioner_id);
+            if (isset($pensioner)) {
+                $document = new UploadedDocuments;
+                $document->pensioner_id = $pensioner->id;
+                $document->user_id = Auth::user()->id;
+                $document->document_title = $request->document_title;
+                if ($request->has('document')) {
+                    $image = $request->file('document');
+                    $filename = "/images/pensionerdocs/" . time() . "." . $image->getClientOriginalName();
+                    $path = public_path('/images/pensionerdocs/');
+                    $image->move($path, $filename);
+                }
+                $document->document = $filename;
+                $document->save();
+
+                $data = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
+                $data->capture_tracker = "preview";
+                $data->save();
+
+                DB::commit();
+
+                return redirect()->route("de.preview", [$pensioner->workgroup_id, $pensioner->id]);
+
+            } else {
+                toast('Something Went Wrong. Please Try Again Later.', 'error');
+                return back();
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            report($e);
+            toast('Something went wrong. Please try again' . $e->getMessage(), 'error');
+            return back();
+        }
+    }
+
+    /**
+     * initiatePreview
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function initiatePreview(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'pensioner_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $pensioner = PersonalInformation::find($request->pensioner_id);
+        return redirect()->route("de.previewCapture", [$pensioner->workgroup_id, $pensioner->id]);
+    }
+
+    /**
+     * previewCapture
+     *
+     * @param mixed workgroup
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function previewCapture($workgroup, $id)
+    {
+        $pensioner = PersonalInformation::find($id);
+        $documents = UploadedDocuments::where("pensioner_id", $id)->get();
+        return view("entrystaff.preview_capture", compact("workgroup", "pensioner", "documents"));
+    }
+
+    /**
+     * finalizeCapture
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function finalizeCapture(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'pensioner_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        DB::beginTransaction();
+        try {
+
+            $data = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
+            $data->capture_tracker = "captured";
+            $data->save();
+
+            $data->delete();
+
+            DB::commit();
+
+            return redirect()->route("de.capturedPensioners", [$pensioner->workgroup_id, $pensioner->id]);
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            report($e);
+            toast('Something went wrong. Please try again' . $e->getMessage(), 'error');
+            return back();
+        }
+
     }
 
     /**
@@ -476,16 +631,16 @@ class DataEntryController extends Controller
                     return redirect()->route("de.pensionInformation", [$pensioner->workgroup_id, $pensioner->id]);
 
                 } else if ($data->capture_tracker == "gratuity info") {
-                    toast('Please Use The Resume Pensioner Capture Option.', 'error');
-                    return back();
+                    $pensioner = PersonalInformation::where("file_number", $data->file_number)->first();
+                    return redirect()->route("de.gratuityInformation", [$pensioner->workgroup_id, $pensioner->id]);
 
                 } else if ($data->capture_tracker == "document upload") {
-                    toast('Please Use The Resume Pensioner Capture Option.', 'error');
-                    return back();
+                    $pensioner = PersonalInformation::where("file_number", $data->file_number)->first();
+                    return redirect()->route("de.documentUpload", [$pensioner->workgroup_id, $pensioner->id]);
 
                 } else if ($data->capture_tracker == "preview") {
-                    toast('Please Use The Resume Pensioner Capture Option.', 'error');
-                    return back();
+                    $pensioner = PersonalInformation::where("file_number", $data->file_number)->first();
+                    return redirect()->route("de.preview", [$pensioner->workgroup_id, $pensioner->id]);
                 }
             } else {
                 toast('The pensioner with the provided file number has already been captured.', 'error');
@@ -495,6 +650,18 @@ class DataEntryController extends Controller
             toast('We could not find a pensioner with the provided file number.', 'error');
             return back();
         }
+    }
+
+    /**
+     * capturedPensioners
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function capturedPensioners($workgroup)
+    {
+
     }
 
     /**
