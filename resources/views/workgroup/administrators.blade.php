@@ -8,7 +8,7 @@
                         <div class="card-header">
                             <div class="d-flex align-items-center">
                                 <h4 class="card-title">Platform Users</h4>
-                                <button class="btn btn-primary btn-round ms-auto btn-sm" data-bs-toggle="offcanvas"
+                                <button class="btn btn-primary ms-auto btn-sm" data-bs-toggle="offcanvas"
                                     data-bs-target="#offcanvasRight">
                                     <i class="fa fa-plus"></i>
                                     New User
@@ -73,6 +73,7 @@
                                                                         data-email="{{ $admin->email }}"
                                                                         data-phone="{{ $admin->phone }}"
                                                                         data-role="{{ $admin->userRole->role }}"
+                                                                        data-location="{{ $admin->location_assigned }}"
                                                                         data-datecreated="{{ date_format($admin->created_at, 'jS F, Y g:ia') }}"
                                                                         data-photo="{{ $admin->photo == null ? asset('backend/assets/img/profile.jpg') : $admin->photo }}"
                                                                         class="fe fe-eye dropdown-item-icon"></i>View
@@ -87,7 +88,8 @@
                                                                         data-othernames="{{ $admin->othernames }}"
                                                                         data-email="{{ $admin->email }}"
                                                                         data-phone="{{ $admin->phone }}"
-                                                                        data-role="{{ $admin->role_id }}"><i
+                                                                        data-role="{{ $admin->role_id }}"
+                                                                        data-location="{{ $admin->location_assigned }}"><i
                                                                             class="fe fe-eye dropdown-item-icon"></i>Edit
                                                                         Details</a>
                                                                 </li>
@@ -171,7 +173,7 @@
                         <div class="mb-4 col-12">
                             <label class="form-label"><strong>Assigned Role</strong> <span
                                     class="text-danger">*</span></label>
-                            <select id="examId" name="assigned_role" class="form-select" data-width="100%" required>
+                            <select id="role" name="assigned_role" class="form-select" data-width="100%" required>
                                 <option value="">Select Role</option>
                                 @foreach ($userRoles as $ur)
                                     <option value="{{ $ur->id }}">{{ $ur->role }}</option>
@@ -179,7 +181,18 @@
                             </select>
                         </div>
 
-                        <input type="hidden" name="workgroup" class="form-control" value="{{ $wg->id }}" required>
+                        <div class="mb-4 col-12">
+                            <label class="form-label"><strong>Assigned Locationn</strong> <span
+                                    class="text-danger">*</span></label>
+                            <select id="location" name="location_assigned" class="form-select" data-width="100%" required>
+                                <option value="">Select Location</option>
+                                <option value="Automated Self-Service Center (Zone A)">Automated Self-Service Center (Zone A)</option>
+                                <option value="Automated Self-Service Center (Zone B)">Automated Self-Service Center (Zone B)</option>
+                                <option value="Automated Self-Service Center (Zone C)">Automated Self-Service Center (Zone C)</option>
+                            </select>
+                        </div>
+
+                        <input type="hidden" name="workgroup" class="form-control" value="{{ $wg->id }}">
 
 
                         <div class="col-md-12 border-bottom"></div>
@@ -216,8 +229,8 @@
                             <tr>
                                 <td class="">Surname</td>
                                 <td class=""><span id="vsurname"></span></td>
-                                <td class="" rowspan="7" align="right" style="text-align: center"><img
-                                        src="" id="vphoto" class="img-responsive" style="max-width: 250px" />
+                                <td class="" rowspan="7" align="right" style="text-align: center; vertical-align: top"><img
+                                        src="" id="vphoto" class="img-responsive" style="max-width: 150px" />
                                 </td>
                             </tr>
 
@@ -244,6 +257,11 @@
                             <tr>
                                 <td class="">Assigned Role</td>
                                 <td class=""><span id="vrole"></span></td>
+                            </tr>
+
+                            <tr>
+                                <td class="">Assigned Location</td>
+                                <td class=""><span id="vlocation"></span></td>
                             </tr>
 
                             <tr>
@@ -316,6 +334,17 @@
                                 @foreach ($userRoles as $ur)
                                     <option value="{{ $ur->id }}">{{ $ur->role }}</option>
                                 @endforeach
+                            </select>
+                        </div>
+
+                        <div class="mb-4 col-12">
+                            <label class="form-label"><strong>Assigned Location</strong> <span
+                                    class="text-danger">*</span></label>
+                            <select id="assignedloc" name="location_assigned" class="form-select" data-width="100%">
+                                <option value="">Select Location</option>
+                                <option value="Automated Self-Service Center (Zone A)">Automated Self-Service Center (Zone A)</option>
+                                <option value="Automated Self-Service Center (Zone B)">Automated Self-Service Center (Zone B)</option>
+                                <option value="Automated Self-Service Center (Zone C)">Automated Self-Service Center (Zone C)</option>
                             </select>
                         </div>
 

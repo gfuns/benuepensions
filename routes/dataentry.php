@@ -4,12 +4,12 @@ use App\Http\Controllers\workgroup\DataEntryController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
-    'prefix' => 'portal',
+    'prefix' => 'portal/de',
     'middleware' => ['ensureworkgroup'],
 ], function ($router) {
-    Route::get('/de/dashboard/{wg}', [DataEntryController::class, 'dashboard'])->name('de.dashboard');
+    Route::get('/dashboard/{wg}', [DataEntryController::class, 'dashboard'])->name('de.dashboard');
 
-    Route::get('/de/change-password', [DataEntryController::class, 'changePassword'])->name('de.changePassword');
+    Route::get('/change-password', [DataEntryController::class, 'changePassword'])->name('de.changePassword');
 
     Route::get('/pensioner/initiate/{wg}', [DataEntryController::class, 'newPensionerCapture'])->name('de.newPensionerCapture');
 
@@ -49,28 +49,28 @@ Route::group([
 
     Route::get('/pensioner/details/{wg}/{pensioner}', [DataEntryController::class, 'pensionerDetails'])->name('de.pensionerDetails');
 
-    Route::get('/de/pensioner/search/{wg}', [DataEntryController::class, 'findPensioner'])->name('de.findPensioner');
+    Route::get('/pensioner/search/{wg}', [DataEntryController::class, 'findPensioner'])->name('de.findPensioner');
 
     Route::post('/searchPensioner', [DataEntryController::class, 'searchPensioner'])->name('de.searchPensioner');
 
-    Route::get('/de/pensioner/payment/initate/{wg}', [DataEntryController::class, 'initiatePensionerPayments'])->name('de.initiatePensionerPayments');
+    Route::get('/pensioner/payment/initate/{wg}', [DataEntryController::class, 'initiatePensionerPayments'])->name('de.initiatePensionerPayments');
 
-    Route::get('/de/pensioner/config/setup/{wg}/{pensioner}', [DataEntryController::class, 'paymentConfigSetup'])->name('de.paymentConfigSetup');
+    Route::get('/pensioner/config/setup/{wg}/{pensioner}', [DataEntryController::class, 'paymentConfigSetup'])->name('de.paymentConfigSetup');
 
     Route::post('/storePaymentConfiguration', [DataEntryController::class, 'storePaymentConfiguration'])->name('de.storePaymentConfiguration');
 
     Route::post('/retrievePensionerConfig', [DataEntryController::class, 'retrievePensionerConfig'])->name('de.retrievePensionerConfig');
 
-    Route::get('/de/pensioner/payment/record/{wg}/{pensioner}', [DataEntryController::class, 'documentPensionerPayment'])->name('de.documentPensionerPayment');
+    Route::get('/pensioner/payment/record/{wg}/{pensioner}', [DataEntryController::class, 'documentPensionerPayment'])->name('de.documentPensionerPayment');
 
-    Route::get('/de/pensioner/payments/view/{wg}', [DataEntryController::class, 'initiatePensionerPaymentsView'])->name('de.initiatePensionerPaymentsView');
+    Route::get('/pensioner/payments/view/{wg}', [DataEntryController::class, 'initiatePensionerPaymentsView'])->name('de.initiatePensionerPaymentsView');
 
     Route::post('storePaymentRecord', [DataEntryController::class, 'storePaymentRecord'])->name('de.storePaymentRecord');
 
     Route::post('/retrievePensionerPayments', [DataEntryController::class, 'retrievePensionerPayments'])->name('de.retrievePensionerPayments');
 
-    Route::get('/de/pensioner/payments/history/{wg}/{pensioner}', [DataEntryController::class, 'viewPensionerPaymentsHistory'])->name('de.viewPensionerPaymentsHistory');
+    Route::get('/pensioner/payments/history/{wg}/{pensioner}', [DataEntryController::class, 'viewPensionerPaymentsHistory'])->name('de.viewPensionerPaymentsHistory');
 
-    Route::get('/de/pensioner/print-slip/{wg}/{pensioner}', [DataEntryController::class, 'printPensionerSlip'])->name('de.printPensionerSlip');
+    Route::get('/pensioner/print-slip/{wg}/{pensioner}', [DataEntryController::class, 'printPensionerSlip'])->name('de.printPensionerSlip');
 
 });

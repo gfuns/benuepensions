@@ -25,6 +25,10 @@ $('#wgId').select2({
     dropdownParent: $('#offcanvasRight')
 });
 
+$('#role').select2({});
+
+$('#location').select2({});
+
 $('#documentTitle').select2({});
 
 $('#bank').select2({});
@@ -62,6 +66,7 @@ $('#viewAdmin').on('show.bs.modal', function(event) {
     var email = button.data('email') // Extract info from data-* attributes
     var phone = button.data('phone') // Extract info from data-* attributes
     var role = button.data('role') // Extract info from data-* attributes
+    var location = button.data('location') // Extract info from data-* attributes
     var datecreated = button.data('datecreated') // Extract info from data-* attributes
     var photo = button.data('photo') // Extract info from data-* attributes
     // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
@@ -74,6 +79,7 @@ $('#viewAdmin').on('show.bs.modal', function(event) {
     document.getElementById("vemail").innerHTML = email;
     document.getElementById("vphone").innerHTML = phone;
     document.getElementById("vrole").innerHTML = role;
+    document.getElementById("vlocation").innerHTML = location;
     document.getElementById("vdatecreated").innerHTML = datecreated;
     document.getElementById("vphoto").src = photo;
 })
@@ -87,6 +93,7 @@ $('#editAdmin').on('show.bs.offcanvas', function(event) {
     var email = button.data('email') // Extract info from data-* attributes
     var phone = button.data('phone') // Extract info from data-* attributes
     var role = button.data('role') // Extract info from data-* attributes
+    var location = button.data('location') // Extract info from data-* attributes
 
     // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
     // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
@@ -102,6 +109,9 @@ $('#editAdmin').on('show.bs.offcanvas', function(event) {
     $('#assignedrole').select2({
         dropdownParent: $('#editAdmin'),
     }).val(role).trigger('change');
+    $('#assignedloc').select2({
+        dropdownParent: $('#editAdmin'),
+    }).val(location).trigger('change');
 })
 
 

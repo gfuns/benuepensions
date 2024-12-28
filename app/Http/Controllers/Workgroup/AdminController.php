@@ -5,7 +5,11 @@ namespace App\Http\Controllers\Workgroup;
 use App\Http\Controllers\Controller;
 use App\Imports\importPensioners;
 use App\Models\IncomingPensioners;
+use App\Models\PaymentConfig;
+use App\Models\PaymentRecords;
+use App\Models\PersonalInformation;
 use App\Models\TempPensioners;
+use App\Models\UploadedDocuments;
 use App\Models\User;
 use App\Models\UserRoles;
 use App\Models\WorkGroup;
@@ -141,6 +145,7 @@ class AdminController extends Controller
         $admin->phone = $request->phone_number;
         $admin->workgroup_id = $request->workgroup;
         $admin->role_id = $request->assigned_role;
+        $admin->location_assigned = $request->location_assigned;
         $admin->password = Hash::make($password);
         $admin->token = Str::random(16);
         if ($admin->save()) {
@@ -182,6 +187,7 @@ class AdminController extends Controller
         $admin->email = $request->email;
         $admin->phone = $request->phone_number;
         $admin->role_id = $request->assigned_role;
+        $admin->location_assigned = $request->location_assigned;
         if ($admin->save()) {
             toast('Administrator Updated Successfully', 'success');
             return back();
@@ -430,6 +436,133 @@ class AdminController extends Controller
             toast('Something went wrong. Please try again', 'error');
             return back();
         }
+    }
+
+    /**
+     * capturedPensioners
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function capturedPensioners($workgroup)
+    {
+        $pensioners = PersonalInformation::all();
+        return view("workgroup.captured_pensioners", compact("pensioners"));
+    }
+
+    /**
+     * pensionerDetails
+     *
+     * @param mixed workgroup
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function pensionerDetails($workgroup, $id)
+    {
+        $pensioner = PersonalInformation::find($id);
+        $documents = UploadedDocuments::where("pensioner_id", $id)->get();
+        return view("workgroup.pensioner_details", compact("pensioner", "documents"));
+    }
+
+    /**
+     * printPensionerSlip
+     *
+     * @param mixed workgroup
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function printPensionerSlip($workgroup, $id)
+    {
+        $pensioner = PersonalInformation::find($id);
+        $qrcodeURL = route("qrcode.pensioner", [$pensioner->id]);
+        return view("workgroup.print_slip", compact("pensioner", "qrcodeURL"));
+    }
+
+    /**
+     * viewPensionerPaymentsHistory
+     *
+     * @param mixed workgroup
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function viewPensionerPaymentsHistory($workgroup, $id)
+    {
+        $pensioner = PersonalInformation::find($id);
+        if (isset($pensioner)) {
+            $config = PaymentConfig::where("pensioner_id", $pensioner->id)->first();
+            if (isset($config)) {
+                $paymentHistory = PaymentRecords::where("pensioner_id", $pensioner->id)->get();
+                $totalGratuity = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
+                $totalArrears = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
+                return view("workgroup.pensioner_payments", compact("paymentHistory", "pensioner", "totalGratuity", "totalArrears"));
+            } else {
+                toast('No Payment Configuration Found For This Pensioner.', 'error');
+                return back();
+            }
+        } else {
+            toast('We could not find a pensioner with the provided file number.', 'error');
+            return back();
+        }
+    }
+
+    /**
+     * findPensioner
+     *
+     * @return void
+     */
+    public function findPensioner($workgroup)
+    {
+        $pensioner = null;
+        return view("workgroup.find_pensioner", compact("pensioner", "workgroup"));
+    }
+
+    /**
+     * searchPensioner
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function searchPensioner(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'file_number' => 'required',
+            'workgroup_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $pensioner = PersonalInformation::where("file_number", $request->file_number)->where("workgroup_id", $request->workgroup_id)->first();
+        if (isset($pensioner)) {
+            $workgroup = $request->workgroup_id;
+            return view("workgroup.find_pensioner", compact("pensioner", "workgroup"));
+
+        } else {
+            toast('We could not find a pensioner with the provided file number.', 'error');
+            return back();
+        }
+    }
+
+    /**
+     * viewPaymentRecords
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function viewPaymentRecords($workgroup)
+    {
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->get();
+        return view("workgroup.payment_records", compact("pensioners", "workgroup"));
     }
 
     /**

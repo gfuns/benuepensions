@@ -76,7 +76,7 @@
 
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 5) == true)
                     <li id="captured" class="nav-item mb-3">
-                        <a href="">
+                        <a href="{{ route("wg.capturedPensioners", [$navWG->id]) }}">
                             <i class="fas fa-chalkboard-teacher"></i>
                             <p>Captured Pensioners</p>
                         </a>
@@ -85,7 +85,7 @@
 
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 6) == true)
                     <li id="payments" class="nav-item mb-3">
-                        <a href="">
+                        <a href="{{ route("wg.viewPaymentRecords", [$navWG->id]) }}">
                             <i class="fas fa-file-invoice-dollar"></i>
                             <p>Pensioner Payments</p>
                         </a>

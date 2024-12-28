@@ -43,4 +43,18 @@ Route::group([
     Route::get('/finalizePensionerDataUpload/{wg}/{session}', [AdminController::class, 'finalizePensionerDataUpload'])->name('wg.finalizePensionerDataUpload');
 
     Route::get('/pensioners/search/{wg}', [AdminController::class, 'findPensioner'])->name('wg.findPensioner');
+
+    Route::post('/searchPensioner', [AdminController::class, 'searchPensioner'])->name('wg.searchPensioner');
+
+    Route::get('/captured-pensioners/{wg}', [AdminController::class, 'capturedPensioners'])->name('wg.capturedPensioners');
+
+    Route::get('/pensioner/details/{wg}/{pensioner}', [AdminController::class, 'pensionerDetails'])->name('wg.pensionerDetails');
+
+    Route::get('/captured-pensioners/{wg}/{pensioner}', [AdminController::class, 'pensionerDetails'])->name('wg.pensionerDetails');
+
+    Route::get('/pensioner/print-slip/{wg}/{pensioner}', [AdminController::class, 'printPensionerSlip'])->name('wg.printPensionerSlip');
+
+    Route::get('/pensioner/payments/history/{wg}/{pensioner}', [AdminController::class, 'viewPensionerPaymentsHistory'])->name('wg.viewPensionerPaymentsHistory');
+
+    Route::get('/pensioners/payment/records/{wg}', [AdminController::class, 'viewPaymentRecords'])->name('wg.viewPaymentRecords');
 });
