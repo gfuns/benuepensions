@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\workgroup\DataEntryController;
+use App\Http\Controllers\Workgroup\DataEntryController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
