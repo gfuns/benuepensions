@@ -47,6 +47,10 @@ class Kernel extends HttpKernel
         'ensureworkgroup' => [
             \App\Http\Middleware\EnsureWorkgroup::class,
         ],
+
+        'capturecompleted' => [
+            \App\Http\Middleware\CaptureCompleted::class,
+        ],
     ];
 
     /**

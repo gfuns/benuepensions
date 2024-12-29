@@ -170,6 +170,7 @@ class DataEntryController extends Controller
                 $personalInfo->permanent_address = $request->permanent_address;
                 $personalInfo->category = $request->life_status;
                 $personalInfo->payroll_status = $request->payroll_status;
+                $personalInfo->capture_location = Auth::user()->location_assigned;
                 $personalInfo->save();
 
                 $nokInfo = new NextofKin;
@@ -724,6 +725,12 @@ class DataEntryController extends Controller
 
         $pensioner = PersonalInformation::where("file_number", $request->file_number)->where("workgroup_id", $request->workgroup_id)->first();
         if (isset($pensioner)) {
+            $captureStatus = IncomingPensioners::withTrashed()->where("file_number", $pensioner->file_number)->first();
+            if ($captureStatus->capture_status != "captured") {
+                toast("This Pensioner's Data Capture Process Is Yet To Be Completed. Please Complete Data Capture", 'error');
+                return back();
+            }
+
             $workgroup = $request->workgroup_id;
             return view("entrystaff.find_pensioner", compact("pensioner", "workgroup"));
 
@@ -766,6 +773,12 @@ class DataEntryController extends Controller
 
         $pensioner = PersonalInformation::where("file_number", $request->file_number)->where("workgroup_id", $request->workgroup_id)->first();
         if (isset($pensioner)) {
+
+            $captureStatus = IncomingPensioners::withTrashed()->where("file_number", $pensioner->file_number)->first();
+            if ($captureStatus->capture_status != "captured") {
+                toast("This Pensioner's Data Capture Process Is Yet To Be Completed. Please Complete Data Capture", 'error');
+                return back();
+            }
 
             $config = PaymentConfig::where("pensioner_id", $pensioner->id)->first();
             if (isset($config)) {
@@ -1059,6 +1072,12 @@ class DataEntryController extends Controller
 
         $pensioner = PersonalInformation::where("file_number", $request->file_number)->where("workgroup_id", $request->workgroup_id)->first();
         if (isset($pensioner)) {
+            $captureStatus = IncomingPensioners::withTrashed()->where("file_number", $pensioner->file_number)->first();
+            if ($captureStatus->capture_status != "captured") {
+                toast("This Pensioner's Data Capture Process Is Yet To Be Completed. Please Complete Data Capture", 'error');
+                return back();
+            }
+
             return redirect()->route("de.viewPensionerPaymentsHistory", [$pensioner->workgroup_id, $pensioner->id]);
             return view("entrystaff.pensioner_payments", compact("paymentHistory", "pensioner", "totalGratuity", "totalArrears"));
         } else {

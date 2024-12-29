@@ -126,6 +126,7 @@ class AdminController extends Controller
             'email' => 'required|unique:users',
             'workgroup' => 'required',
             'assigned_role' => 'required',
+            'location_assigned' => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -171,6 +172,7 @@ class AdminController extends Controller
             'first_name' => 'required',
             'email' => 'required',
             'assigned_role' => 'required',
+            'location_assigned' => 'required',
         ]);
 
         if ($validator->fails()) {

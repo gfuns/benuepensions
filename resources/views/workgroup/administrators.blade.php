@@ -182,7 +182,7 @@
                         </div>
 
                         <div class="mb-4 col-12">
-                            <label class="form-label"><strong>Assigned Locationn</strong> <span
+                            <label class="form-label"><strong>Assigned Location</strong> <span
                                     class="text-danger">*</span></label>
                             <select id="location" name="location_assigned" class="form-select" data-width="100%" required>
                                 <option value="">Select Location</option>
@@ -340,7 +340,7 @@
                         <div class="mb-4 col-12">
                             <label class="form-label"><strong>Assigned Location</strong> <span
                                     class="text-danger">*</span></label>
-                            <select id="assignedloc" name="location_assigned" class="form-select" data-width="100%">
+                            <select id="assignedloc" name="location_assigned" class="form-select" data-width="100%" required>
                                 <option value="">Select Location</option>
                                 <option value="Automated Self-Service Center (Zone A)">Automated Self-Service Center (Zone A)</option>
                                 <option value="Automated Self-Service Center (Zone B)">Automated Self-Service Center (Zone B)</option>
