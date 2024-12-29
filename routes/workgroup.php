@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\workgroup\AdminController;
+use App\Http\Controllers\Workgroup\AdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
