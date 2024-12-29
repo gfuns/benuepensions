@@ -20,7 +20,7 @@
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
                                     <p class="card-category text-dark"><strong>Captured Pensionsers</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">{{ $params["currentYear"] }}</h4>
+                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["capturedPensioners"],0) }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -39,7 +39,7 @@
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
                                     <p class="card-category text-dark"><strong>Uncaptured Pensioners</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["revenue"], 0) }}</h4>
+                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["uncapturedPensioners"], 0) }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -58,7 +58,7 @@
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
                                     <p class="card-category text-dark"><strong>Pensioners On Payroll</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["revenue"], 0) }}</h4>
+                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["onPayroll"], 0) }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -77,7 +77,7 @@
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
                                     <p class="card-category text-dark"><strong>Verified Pensioners</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["schools"], 0) }}</h4>
+                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["verified"], 0) }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -96,7 +96,7 @@
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
                                     <p class="card-category text-dark"><strong>Unverified Pensioners</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["students"], 0) }}</h4>
+                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["unVerified"], 0) }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -115,7 +115,7 @@
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
                                     <p class="card-category text-dark"><strong>Total Gratuity Paid</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["students"], 2) }}</h4>
+                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["totalGratuity"], 2) }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -134,7 +134,7 @@
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
                                     <p class="card-category text-dark"><strong>Total Pension Paid</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["students"], 2) }}</h4>
+                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["totalPension"], 2) }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -153,7 +153,7 @@
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
                                     <p class="card-category text-dark"><strong>Gratuity Owed</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["students"], 2) }}</h4>
+                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["gratuityOwed"], 2) }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -172,7 +172,7 @@
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
                                     <p class="card-category text-dark"><strong>Pension Arrears Owed</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["students"], 2) }}</h4>
+                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["pensionOwed"], 2) }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -191,7 +191,7 @@
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
                                     <p class="card-category text-dark"><strong>Monthly Pension Sum</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["students"], 2) }}</h4>
+                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["monthlyPension"], 2) }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -210,7 +210,7 @@
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
                                     <p class="card-category text-dark"><strong>Overpaid Pensioners Sum</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["students"], 2) }}</h4>
+                                    <h4 class="card-title" style="font-size:18px">&#8358;{{ number_format($params["overpayment"], 2) }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -229,7 +229,7 @@
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
                                     <p class="card-category text-dark"><strong>Closed Pensioner Files</strong></p>
-                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["students"], 0) }}</h4>
+                                    <h4 class="card-title" style="font-size:18px">{{ number_format($params["closedFiled"], 0) }}</h4>
                                 </div>
                             </div>
                         </div>

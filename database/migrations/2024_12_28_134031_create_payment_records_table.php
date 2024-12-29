@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('payment_records', function (Blueprint $table) {
             $table->id();
             $table->integer("workgroup_id")->unsigned();
+            $table->integer("workgroup_id")->unsigned();
             $table->integer("user_id")->unsigned();
             $table->integer("pensioner_id")->unsigned();
             $table->date("payment_date");
@@ -29,6 +30,7 @@ return new class extends Migration
             $table->foreign('workgroup_id')->references('id')->on('work_groups')->onDelete('cascade');
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('pensioner_id')->references('id')->on('personal_information')->onDelete('cascade');
+            $table->foreign('workgroup_id')->references('id')->on('work_groups')->onDelete('cascade');
         });
     }
 

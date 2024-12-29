@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Workgroup;
 
 use App\Http\Controllers\Controller;
 use App\Imports\importPensioners;
+use App\Models\GratuityInformation;
 use App\Models\IncomingPensioners;
 use App\Models\PaymentConfig;
 use App\Models\PaymentRecords;
+use App\Models\PensionInformation;
 use App\Models\PersonalInformation;
 use App\Models\TempPensioners;
 use App\Models\UploadedDocuments;
@@ -35,14 +37,21 @@ class AdminController extends Controller
         $workGroup = app('WorkGroup')->getWorkGroup();
         if (Auth::user()->UserRole->role == "Data Entry Staff") {
             return redirect()->route("de.dashboard", [$workGroup->id]);
-
         }
 
         $params = [
-            "schools" => 0,
-            "currentYear" => 0,
-            "revenue" => 0,
-            "students" => 0,
+            "uncapturedPensioners" => IncomingPensioners::where("workgroup_id", $workGroup->id)->count(),
+            "capturedPensioners" => PersonalInformation::where("workgroup_id", $workGroup->id)->count(),
+            "onPayroll" => PersonalInformation::where("workgroup_id", $workGroup->id)->where("payroll_status", "on payroll")->count(),
+            "verified" => PersonalInformation::where("workgroup_id", $workGroup->id)->where("verified", 1)->count(),
+            "unVerified" => PersonalInformation::where("workgroup_id", $workGroup->id)->where("verified", 0)->count(),
+            "totalGratuity" => PaymentRecords::where("workgroup_id", $workGroup->id)->where("payment_type", "gratuity")->sum("amount"),
+            "totalPension" => PaymentRecords::where("workgroup_id", $workGroup->id)->where("payment_type", "pension arrears")->sum("amount"),
+            "gratuityOwed" => GratuityInformation::where("workgroup_id", $workGroup->id)->sum("total_gratuity"),
+            "pensionOwed" => GratuityInformation::where("workgroup_id", $workGroup->id)->sum("pension_arrears"),
+            "monthlyPension" => PensionInformation::where("workgroup_id", $workGroup->id)->sum("current_monthly_pension"),
+            "overpayment" => PaymentConfig::where("workgroup_id", $workGroup->id)->sum("overpayment"),
+            "closedFiled" => PaymentConfig::where("workgroup_id", $workGroup->id)->where("status", "closed")->count(),
         ];
         return view("workgroup.dashboard", compact("params", "workGroup"));
     }

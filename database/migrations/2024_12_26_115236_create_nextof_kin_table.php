@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('nextof_kin', function (Blueprint $table) {
             $table->id();
             $table->integer("pensioner_id")->unsigned();
+            $table->integer("workgroup_id")->unsigned();
             $table->string("surname");
             $table->string("first_name");
             $table->string("other_names")->nullable();
@@ -22,6 +23,7 @@ return new class extends Migration
             $table->longText("contact_address");
             $table->timestamps();
             $table->foreign('pensioner_id')->references('id')->on('personal_information')->onDelete('cascade');
+            $table->foreign('workgroup_id')->references('id')->on('work_groups')->onDelete('cascade');
         });
     }
 

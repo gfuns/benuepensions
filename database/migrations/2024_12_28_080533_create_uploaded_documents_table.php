@@ -15,11 +15,13 @@ return new class extends Migration
             $table->id();
             $table->integer("user_id")->unsigned();
             $table->integer("pensioner_id")->unsigned();
+            $table->integer("workgroup_id")->unsigned();
             $table->string("document_title");
             $table->longText("document");
             $table->timestamps();
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('pensioner_id')->references('id')->on('personal_information')->onDelete('cascade');
+            $table->foreign('workgroup_id')->references('id')->on('work_groups')->onDelete('cascade');
         });
     }
 

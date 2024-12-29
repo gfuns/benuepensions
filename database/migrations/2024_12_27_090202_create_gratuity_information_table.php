@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('gratuity_information', function (Blueprint $table) {
             $table->id();
             $table->integer("pensioner_id")->unsigned();
+            $table->integer("workgroup_id")->unsigned();
             $table->double("total_gratuity", 12, 2);
             $table->double("pension_arrears", 12, 2);
             $table->double("pa_5years", 12, 2);
@@ -25,6 +26,7 @@ return new class extends Migration
             $table->double("grand_total", 12, 2);
             $table->timestamps();
             $table->foreign('pensioner_id')->references('id')->on('personal_information')->onDelete('cascade');
+            $table->foreign('workgroup_id')->references('id')->on('work_groups')->onDelete('cascade');
         });
     }
 
