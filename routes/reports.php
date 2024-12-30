@@ -19,7 +19,7 @@ Route::group([
 
     Route::get('/pensioners/classification/{wg}/{classification}', [ReportsController::class, 'pensionerByClassification'])->name('report.pensionerByClassification');
 
-    Route::get('/pensioners/classification/{wg}/{category}/{payroll}', [ReportsController::class, 'pensionerByPayroll'])->name('report.pensionerByPayroll');
+    // Route::get('/pensioners/classification/{wg}/{category}/{payroll}', [ReportsController::class, 'pensionerByPayroll'])->name('report.pensionerByPayroll');
 
     Route::get('/pensioners/catclass/{wg}/{category}/{classification}', [ReportsController::class, 'pensionerByCatClass'])->name('report.pensionerByCatClass');
 
@@ -30,4 +30,8 @@ Route::group([
     Route::get('/pensioners/veripay/{wg}/{verification}/{payroll}', [ReportsController::class, 'pensionerByVeriPay'])->name('report.pensionerByVeriPay');
 
     Route::get('/pensioners/vericlass/{wg}/{verification}/{classification}', [ReportsController::class, 'pensionerByVeriClass'])->name('report.pensionerByVeriClass');
+
+    Route::get('/pensioners/payroll/{wg}/{payroll}', [ReportsController::class, 'pensionerByPayroll'])->name('report.pensionerByPayroll');
+
+    Route::get('/pensioners/catpay/{wg}/{category}/{payroll}', [ReportsController::class, 'pensionerByCatPay'])->name('report.pensionerByCatPay');
 });

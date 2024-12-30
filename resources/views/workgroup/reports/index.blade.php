@@ -83,10 +83,14 @@
                                                 <a class="list-group-item"
                                                     href="{{ route('report.overpaidPensioners', [Auth::user()->workgroup_id]) }}">3.
                                                     Overpaid Pensioners</a>
-                                                <a class="list-group-item" href="">4. Pensions On Payroll</a>
-                                                <a class="list-group-item" href="">5. Pensions Not On Payroll</a>
-                                                <a class="list-group-item" href="">6. Life Pensioners On Payroll</a>
-                                                <a class="list-group-item" href="">7. Life Pensioners Not On
+                                                <a class="list-group-item" href="{{ route("report.pensionerByPayroll", [Auth::user()->workgroup_id, 1]) }}">4. Pensioners On Payroll</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByPayroll", [Auth::user()->workgroup_id, 0])}}">5. Pensioners Not On Payroll</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByCatPay", [Auth::user()->workgroup_id, 1,1]) }}">6. Life Pensioners On Payroll</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByCatPay", [Auth::user()->workgroup_id, 1,0]) }}">7. Life Pensioners Not On
+                                                    Payroll</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByCatPay", [Auth::user()->workgroup_id, 0,1]) }}">8. Deceased Pensioners On
+                                                    Payroll</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByCatPay", [Auth::user()->workgroup_id, 0,0]) }}">9. Deceased Pensioners Not On
                                                     Payroll</a>
                                             </div>
                                         </fieldset>

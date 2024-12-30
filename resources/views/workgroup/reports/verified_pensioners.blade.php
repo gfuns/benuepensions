@@ -33,7 +33,7 @@
                                             <td class="th">Other Names</td>
                                             <td class="th">Gender</td>
                                             <td class="th">Life Status</td>
-                                            <td class="th">Payroll Status</td>
+                                            <td class="th">Verification</td>
                                             <td class="th">Action</td>
                                         </tr>
                                     </thead>
@@ -48,7 +48,7 @@
                                                 <td>{{ $pensioner->other_names }}</td>
                                                 <td>{{ ucwords($pensioner->gender) }}</td>
                                                 <td>{{ ucwords($pensioner->category) }}</td>
-                                                <td>{{ ucwords($pensioner->payroll_status) }}</td>
+                                                <td>Verified</td>
 
                                                 <td class="align-middle">
 

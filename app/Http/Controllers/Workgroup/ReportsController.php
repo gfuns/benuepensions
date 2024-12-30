@@ -103,7 +103,7 @@ class ReportsController extends Controller
     }
 
     /**
-     * pensionerByPayroll
+     * pensionerByCatPay
      *
      * @param mixed workgroup
      * @param mixed category
@@ -111,12 +111,12 @@ class ReportsController extends Controller
      *
      * @return void
      */
-    public function pensionerByPayroll($workgroup, $category, $payroll)
+    public function pensionerByCatPay($workgroup, $category, $payroll)
     {
         $category = $category == 1 ? "life pensioner" : "deceased";
         $payroll = $payroll == 1 ? "on payroll" : "not on payroll";
         $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")->where("category", $category)->where("payroll_status", $payroll)->get();
-        return view("workgroup.reports.pensioners_by_payroll", compact("pensioners", "category", "payroll"));
+        return view("workgroup.reports.pensioners_by_catpay", compact("pensioners", "category", "payroll"));
     }
 
     /**
@@ -212,4 +212,22 @@ class ReportsController extends Controller
             })->get();
         return view("workgroup.reports.pensioners_by_vericlass", compact("pensioners", "verStatus", "classification"));
     }
+
+    /**
+     * pensionerByPayroll
+     *
+     * @param mixed workgroup
+     * @param mixed payroll
+     *
+     * @return void
+     */
+    public function pensionerByPayroll($workgroup, $payroll)
+    {
+        $payroll = $payroll == 1 ? "on payroll" : "not on payroll";
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+            ->where("payroll_status", $payroll)
+            ->get();
+        return view("workgroup.reports.pensioners_by_payroll", compact("pensioners", "payroll"));
+    }
+
 }

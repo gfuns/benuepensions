@@ -12,7 +12,7 @@
                     <div class="card">
                         <div class="card-header">
                             <div class="d-flex align-items-center">
-                                <h4 class="card-title">{{ ucwords(preg_replace('/pensioner/', '', $category)) }} Pensioners
+                                <h4 class="card-title">Pensioners
                                     {{ ucwords($payroll) }}</h4>
                                 <button class="btn btn-primary ms-auto btn-sm">
                                     <a href="" style="color:white">

@@ -75,7 +75,7 @@
                     <li id="incoming" class="nav-item mb-3">
                         <a href="{{ route('wg.incomingPensioners', [$navWG->id]) }}">
                             <i class="fas fa-angle-double-down"></i>
-                            <p>Incoming Pensioners</p>
+                            <p>Projected Retirees</p>
                         </a>
                     </li>
                 @endif
