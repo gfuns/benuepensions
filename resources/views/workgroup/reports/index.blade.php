@@ -19,9 +19,9 @@
                                             <h6 class=" fw-bold text-left">Data Capture Reports</h6>
                                         </legend>
                                         <div class="list-group" style="border: 1px solid #dee2e6 !important">
-                                            <a class="list-group-item" href="#">1. All Pensioners</a>
-                                            <a class="list-group-item" href="#">2. Captured Pensioners</a>
-                                            <a class="list-group-item" href="#">3. Yet To Be Captured</a>
+                                            <a class="list-group-item" href="{{ route("report.allPensioners", [Auth::user()->workgroup_id]) }}">1. All Pensioners</a>
+                                            <a class="list-group-item" href="{{ route("report.capturedPensioners", [Auth::user()->workgroup_id]) }}">2. Captured Pensioners</a>
+                                            <a class="list-group-item" href="{{ route("report.uncapturedPensioners", [Auth::user()->workgroup_id]) }}">3. Yet To Be Captured</a>
 
                                         </div>
                                     </fieldset>

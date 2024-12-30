@@ -20,16 +20,16 @@
                                 <table class="table mb-0 text-nowrap table-hover table-centered">
                                     <thead>
                                         <tr>
-                                            <th>S/No.</th>
-                                            <th>Surname</th>
-                                            <th>First Name</th>
-                                            <th>Email</th>
+                                            <td class="th">S/No.</td>
+                                            <td class="th">Surname</td>
+                                            <td class="th">First Name</td>
+                                            <td class="th">Email</td>
                                             @if (Auth::user()->role_id == 1)
-                                                <th>Work Group</th>
+                                                <td class="th">Work Group</td>
                                             @endif
-                                            <th>Assigned Role</th>
-                                            <th>Status</th>
-                                            <th>Action</th>
+                                            <td class="th">Assigned Role</td>
+                                            <td class="th">Status</td>
+                                            <td class="th">Action</td>
                                         </tr>
                                     </thead>
 

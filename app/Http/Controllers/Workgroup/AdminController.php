@@ -599,6 +599,11 @@ class AdminController extends Controller
         return view("workgroup.payment_records", compact("pensioners", "workgroup"));
     }
 
+    public function editPensionerDetails($workgroup, $id)
+    {
+        return back();
+    }
+
     /**
      * payroll
      *

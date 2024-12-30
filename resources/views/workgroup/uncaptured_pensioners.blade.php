@@ -20,14 +20,14 @@
                                 <table id="example" class="table mb-0 text-nowrap table-hover table-centered">
                                     <thead>
                                         <tr>
-                                            <th>S/No.</th>
-                                            <th style="white-space: nowrap">File Number</th>
-                                            <th>Surname</th>
-                                            <th style="white-space: nowrap">First Name</th>
-                                            <th style="white-space: nowrap">Other Names</th>
-                                            <th style="white-space: nowrap">Annual Pension</th>
-                                            <th>Gratuity</th>
-                                            <th>Date Uploaded</th>
+                                            <td class="th">S/No.</td>
+                                            <td class="th">File Number</td>
+                                            <td class="th">Surname</th>
+                                            <td class="th">First Name</td>
+                                            <td class="th">Other Names</td>
+                                            <td class="th">Annual Pension</td>
+                                            <td class="th">Gratuity</td>
+                                            <td class="th">Date Uploaded</td>
                                         </tr>
                                     </thead>
 

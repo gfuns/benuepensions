@@ -132,5 +132,11 @@
         .msubj {
             font-weight: bold;
         }
+
+        .th{
+            font-weight: bolder;
+            white-space: nowrap;
+            padding-left: 22px !important;
+        }
     </style>
 </head>

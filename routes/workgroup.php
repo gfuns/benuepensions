@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Workgroup\AdminController;
+use App\Http\Controllers\Workgroup\ReportsController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
@@ -25,8 +26,6 @@ Route::group([
     Route::get('/suspend-admin/{id}', [AdminController::class, 'suspendAdmin'])->name('wg.suspendAdmin');
 
     Route::get('/activate-admin/{id}', [AdminController::class, 'activateAdmin'])->name('wg.activateAdmin');
-
-    Route::get('/reports/{wg}', [AdminController::class, 'reports'])->name('wg.reports');
 
     Route::get('/payroll/[wg}', [AdminController::class, 'payroll'])->name('wg.payroll');
 
@@ -64,4 +63,13 @@ Route::group([
 
     Route::post('/pensioner/update', [AdminController::class, 'updatePensionerDetails'])->name('wg.updatePensionerDetails');
 
+    Route::get('/reports/{wg}', [AdminController::class, 'reports'])->name('wg.reports');
+
+    Route::group([
+        'prefix' => 'reports',
+    ], function ($router) {
+        Route::get('/pensioners/{wg}', [ReportsController::class, 'allPensioners'])->name('report.allPensioners');
+        Route::get('/pensioners/captured/{wg}', [ReportsController::class, 'capturedPensioners'])->name('report.capturedPensioners');
+        Route::get('/pensioners/uncaptured/{wg}', [ReportsController::class, 'uncapturedPensioners'])->name('report.uncapturedPensioners');
+    });
 });
