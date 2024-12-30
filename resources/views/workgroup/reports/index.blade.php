@@ -19,12 +19,9 @@
                                             <h6 class=" fw-bold text-left">Data Capture Reports</h6>
                                         </legend>
                                         <div class="list-group" style="border: 1px solid #dee2e6 !important">
-                                            <a class="list-group-item" href="#">Template 1
-                                                <span class="text-danger">(Available Formats: Excel, PDF)</span>
-                                            </a>
-                                            <a class="list-group-item" href="#">Template 1
-                                                <span class="text-danger">(Available Formats: Excel, PDF)</span>
-                                            </a>
+                                            <a class="list-group-item" href="#">1. All Pensioners</a>
+                                            <a class="list-group-item" href="#">2. Captured Pensioners</a>
+                                            <a class="list-group-item" href="#">3. Yet To Be Captured</a>
 
                                         </div>
                                     </fieldset>
@@ -38,12 +35,8 @@
                                                 <h6 class=" fw-bold text-left">Payment Reports</h6>
                                             </legend>
                                             <div class="list-group" style="border: 1px solid #dee2e6 !important">
-                                                <a class="list-group-item" href="#">Template 1
-                                                    <span class="text-danger">(Available Formats: Excel, PDF)</span>
-                                                </a>
-                                                <a class="list-group-item" href="#">Template 1
-                                                    <span class="text-danger">(Available Formats: Excel, PDF)</span>
-                                                </a>
+                                                <a class="list-group-item" href="#">1. Pensioner Payments</a>
+                                                <a class="list-group-item" href="#">2. Overpaid Pensioners</a>
                                             </div>
                                         </fieldset>
                                     </div>
@@ -57,12 +50,8 @@
                                                 <h6 class=" fw-bold text-left">Verification Reports</h6>
                                             </legend>
                                             <div class="list-group" style="border: 1px solid #dee2e6 !important">
-                                                <a class="list-group-item" href="#">Template 1
-                                                    <span class="text-danger">(Available Formats: Excel, PDF)</span>
-                                                </a>
-                                                <a class="list-group-item" href="#">Template 1
-                                                    <span class="text-danger">(Available Formats: Excel, PDF)</span>
-                                                </a>
+                                                <a class="list-group-item" href="#">1. Verified Pensioners</a>
+                                                <a class="list-group-item" href="#">2. Unverified Pensioners</a>
                                             </div>
                                         </fieldset>
                                     </div>
@@ -75,15 +64,17 @@
                                     <div>
                                         <fieldset>
                                             <legend>
-                                                <h6 class=" fw-bold text-left">Distribution Metrics</h6>
+                                                <h6 class=" fw-bold text-left">Pensioner Distribution</h6>
                                             </legend>
                                             <div class="list-group" style="border: 1px solid #dee2e6 !important">
-                                                <a class="list-group-item" href="#">Template 1
-                                                    <span class="text-danger">(Available Formats: Excel, PDF)</span>
-                                                </a>
-                                                <a class="list-group-item" href="#">Template 1
-                                                    <span class="text-danger">(Available Formats: Excel, PDF)</span>
-                                                </a>
+                                                <a class="list-group-item" href="#">1. Life Pensioners</a>
+                                                <a class="list-group-item" href="#">2. Life Pensioners On Payroll</a>
+                                                <a class="list-group-item" href="#">3. Life Pensioners Not On Payroll</a>
+                                                <a class="list-group-item" href="#">4. Life Local Government Pensioners</a>
+                                                <a class="list-group-item" href="#">5. Life Primary School Pensioners</a>
+                                                <a class="list-group-item" href="#">6. Deceased Pensioners</a>
+                                                <a class="list-group-item" href="#">7. Deceased Local Government Pensioners</a>
+                                                <a class="list-group-item" href="#">8. Deceased Primary School Pensioners</a>
                                             </div>
                                         </fieldset>
                                     </div>
@@ -93,15 +84,11 @@
                                     <div>
                                         <fieldset>
                                             <legend>
-                                                <h6 class=" fw-bold text-left">Audit Trail Reports</h6>
+                                                <h6 class=" fw-bold text-left">Authentication & Audit Trail Reports</h6>
                                             </legend>
                                             <div class="list-group" style="border: 1px solid #dee2e6 !important">
-                                                <a class="list-group-item" href="#">Template 1
-                                                    <span class="text-danger">(Available Formats: Excel, PDF)</span>
-                                                </a>
-                                                <a class="list-group-item" href="#">Template 1
-                                                    <span class="text-danger">(Available Formats: Excel, PDF)</span>
-                                                </a>
+                                                <a class="list-group-item" href="#">1. Authentication Report </a>
+                                                <a class="list-group-item" href="#">2. Audit Trail Report</a>
                                             </div>
                                         </fieldset>
                                     </div>
