@@ -36,7 +36,7 @@ class DataEntryController extends Controller
         $params = [
             "awaitingCapture" => IncomingPensioners::whereNull("user_id")->where("capture_status", "pending")->count(),
             "incompleteCapture" => IncomingPensioners::where("user_id", Auth::user()->id)->where("capture_status", "pending")->count(),
-            "captured" => PersonalInformation::where("user_id", Auth::user()->id)->count(),
+            "captured" => PersonalInformation::where("user_id", Auth::user()->id)->where("capture_status", 'completed')->count(),
         ];
         return view("entrystaff.dashboard", compact("params", "workGroup"));
 
@@ -672,7 +672,7 @@ class DataEntryController extends Controller
      */
     public function capturedPensioners($workgroup)
     {
-        $pensioners = PersonalInformation::where("user_id", Auth::user()->id)->get();
+        $pensioners = PersonalInformation::where("user_id", Auth::user()->id)->where("capture_status", 'completed')->get();
         return view("entrystaff.captured_pensioners", compact("pensioners"));
     }
 
@@ -723,7 +723,7 @@ class DataEntryController extends Controller
             return back();
         }
 
-        $pensioner = PersonalInformation::where("file_number", $request->file_number)->where("workgroup_id", $request->workgroup_id)->first();
+        $pensioner = PersonalInformation::where("file_number", $request->file_number)->where("workgroup_id", $request->workgroup_id)->where("capture_status", 'completed')->first();
         if (isset($pensioner)) {
             $captureStatus = IncomingPensioners::withTrashed()->where("file_number", $pensioner->file_number)->first();
             if ($captureStatus->capture_status != "captured") {
