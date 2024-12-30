@@ -34,4 +34,22 @@ Route::group([
     Route::get('/pensioners/payroll/{wg}/{payroll}', [ReportsController::class, 'pensionerByPayroll'])->name('report.pensionerByPayroll');
 
     Route::get('/pensioners/catpay/{wg}/{category}/{payroll}', [ReportsController::class, 'pensionerByCatPay'])->name('report.pensionerByCatPay');
+
+    Route::get('/pensioners/lga/origin/{wg}', [ReportsController::class, 'pensionerByLgaOrigin'])->name('report.pensionerByLgaOrigin');
+
+    Route::post('/pensioners/lgaOrigin', [ReportsController::class, 'searchByLgaOrigin'])->name('report.searchByLgaOrigin');
+
+    Route::get('/pensioners/lgaorigin/{wg}/{lga}', [ReportsController::class, 'fetchByLgaOrigin'])->name('report.fetchByLgaOrigin');
+
+    Route::get('/pensioners/lga/retirement/{wg}', [ReportsController::class, 'pensionerByLgaRetirement'])->name('report.pensionerByLgaRetirement');
+
+    Route::post('/pensioners/lgaRetirement', [ReportsController::class, 'searchByLgaRetirement'])->name('report.searchByLgaRetirement');
+
+    Route::get('/pensioners/lgaretirement/{wg}/{lga}', [ReportsController::class, 'fetchByLgaRetirement'])->name('report.fetchByLgaRetirement');
+
+    Route::get('/pensioners/gender/{wg}', [ReportsController::class, 'pensionerByGender'])->name('report.pensionerByGender');
+
+    Route::post('/pensioners/searchByGender', [ReportsController::class, 'searchByGender'])->name('report.searchByGender');
+
+    Route::get('/pensioners/lgaorigin/{wg}/{lga}', [ReportsController::class, 'fetchByGender'])->name('report.fetchByGender');
 });

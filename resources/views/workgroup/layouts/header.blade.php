@@ -138,5 +138,9 @@
             white-space: nowrap;
             padding-left: 22px !important;
         }
+
+        .filterButton{
+            padding-top: 35px;
+        }
     </style>
 </head>

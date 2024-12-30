@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Workgroup;
 
 use App\Http\Controllers\Controller;
 use App\Models\IncomingPensioners;
+use App\Models\Lga;
 use App\Models\PersonalInformation;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class ReportsController extends Controller
 {
@@ -230,4 +233,156 @@ class ReportsController extends Controller
         return view("workgroup.reports.pensioners_by_payroll", compact("pensioners", "payroll"));
     }
 
+    /**
+     * pensionerByLgaOrigin
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function pensionerByLgaOrigin($workgroup)
+    {
+        $lgas = Lga::all();
+        return view("workgroup.reports.pensioners_lga_origin", compact("workgroup", "lgas"));
+    }
+
+    public function searchByLgaOrigin(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'lga_origin' => 'required',
+            'workgroup_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        return redirect()->route("report.fetchByLgaOrigin", [$request->workgroup_id, $request->lga_origin]);
+    }
+
+    /**
+     * fetchByLgaOrigin
+     *
+     * @param mixed workgroup
+     * @param mixed lga
+     *
+     * @return void
+     */
+    public function fetchByLgaOrigin($workgroup, $lgaOrigin)
+    {
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+            ->where("lga", $lgaOrigin)
+            ->get();
+        $lgas = Lga::all();
+        return view("workgroup.reports.pensioners_lga_origin", compact("pensioners", "lgaOrigin", "lgas", "workgroup"));
+    }
+
+    /**
+     * pensionerByLgaRetirement
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function pensionerByLgaRetirement($workgroup)
+    {
+        $lgas = Lga::all();
+        return view("workgroup.reports.pensioners_lga_retirement", compact("workgroup", "lgas"));
+    }
+
+    /**
+     * searchByLgaRetirement
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function searchByLgaRetirement(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'lga_retirement' => 'required',
+            'workgroup_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        return redirect()->route("report.fetchByLgaRetirement", [$request->workgroup_id, $request->lga_retirement]);
+    }
+
+    /**
+     * fetchByLgaRetirement
+     *
+     * @param mixed workgroup
+     * @param mixed lgaRetired
+     *
+     * @return void
+     */
+    public function fetchByLgaRetirement($workgroup, $lgaRetired)
+    {
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+            ->whereHas('employment', function ($query) use ($lgaRetired) {
+                $query->where('lga_retired', $lgaRetired);
+            })->get();
+        $lgas = Lga::all();
+        return view("workgroup.reports.pensioners_lga_retirement", compact("pensioners", "lgaRetired", "lgas", "workgroup"));
+    }
+
+    /**
+     * pensionerByGender
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function pensionerByGender($workgroup)
+    {
+        return view("workgroup.reports.pensioners_by_gender", compact("workgroup"));
+    }
+
+    /**
+     * searchByGender
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function searchByGender(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'gender' => 'required',
+            'workgroup_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        return redirect()->route("report.fetchByGender", [$request->workgroup_id, $request->gender]);
+    }
+
+    /**
+     * fetchByGender
+     *
+     * @param mixed workgroup
+     * @param mixed gender
+     *
+     * @return void
+     */
+    public function fetchByGender($workgroup, $gender)
+    {
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+            ->where('gender', $gender)->get();
+        return view("workgroup.reports.pensioners_by_gender", compact("pensioners", "gender", "workgroup"));
+    }
 }
