@@ -15,7 +15,7 @@ class ReportsController extends Controller
      */
     public function allPensioners($workgroup)
     {
-        $pensioners = PersonalInformation::where("capture_status", "completed")->get();
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")->get();
         return view("workgroup.reports.all_pensioners", compact("pensioners"));
     }
 
@@ -26,7 +26,7 @@ class ReportsController extends Controller
      */
     public function capturedPensioners($workgroup)
     {
-        $pensioners = PersonalInformation::where("capture_status", "completed")->get();
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")->get();
         return view("workgroup.reports.captured_pensioners", compact("pensioners"));
     }
 
@@ -39,7 +39,104 @@ class ReportsController extends Controller
      */
     public function uncapturedPensioners($workgroup)
     {
-        $pensioners = IncomingPensioners::withTrashed()->where("capture_status", "pending")->get();
+        $pensioners = IncomingPensioners::withTrashed()->where("workgroup_id", $workgroup)->where("capture_status", "pending")->get();
         return view("workgroup.reports.uncaptured_pensioners", compact("pensioners"));
+    }
+
+    /**
+     * verifiedPensioners
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function verifiedPensioners($workgroup)
+    {
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")->where("verified", 1)->get();
+        return view("workgroup.reports.verified_pensioners", compact("pensioners"));
+    }
+
+    /**
+     * unverifiedPensioners
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function unverifiedPensioners($workgroup)
+    {
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")->where("verified", 0)->get();
+        return view("workgroup.reports.unverified_pensioners", compact("pensioners"));
+    }
+
+    /**
+     * pensionerByCategory
+     *
+     * @param mixed workgroup
+     * @param mixed category
+     *
+     * @return void
+     */
+    public function pensionerByCategory($workgroup, $category)
+    {
+        $category = $category == 1 ? "life pensioner" : "deceased";
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")->where("category", $category)->get();
+        return view("workgroup.reports.categorized_pensioners", compact("pensioners", "category"));
+    }
+
+    /**
+     * pensionerByClassification
+     *
+     * @param mixed workgroup
+     * @param mixed classification
+     *
+     * @return void
+     */
+    public function pensionerByClassification($workgroup, $classification)
+    {
+        $classification = $classification == 1 ? "Local Government Staff" : "Primary School Teacher";
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+            ->whereHas('employment', function ($query) use ($classification) {
+                $query->where('classification', $classification);
+            })->get();
+        return view("workgroup.reports.classified_pensioners", compact("pensioners", "classification"));
+    }
+
+    /**
+     * pensionerByPayroll
+     *
+     * @param mixed workgroup
+     * @param mixed category
+     * @param mixed payroll
+     *
+     * @return void
+     */
+    public function pensionerByPayroll($workgroup, $category, $payroll)
+    {
+        $category = $category == 1 ? "life pensioner" : "deceased";
+        $payroll = $payroll == 1 ? "on payroll" : "not on payroll";
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")->where("category", $category)->where("payroll_status", $payroll)->get();
+        return view("workgroup.reports.pensioners_by_payroll", compact("pensioners", "category", "payroll"));
+    }
+
+    /**
+     * pensionerByCatClass
+     *
+     * @param mixed workgroup
+     * @param mixed category
+     * @param mixed classification
+     *
+     * @return void
+     */
+    public function pensionerByCatClass($workgroup, $category, $classification)
+    {
+        $category = $category == 1 ? "life pensioner" : "deceased";
+        $classification = $classification == 1 ? "Local Government Staff" : "Primary School Teacher";
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+            ->where("category", $category)
+            ->whereHas('employment', function ($query) use ($classification) {
+                $query->where('classification', $classification);
+            })->get();
+        return view("workgroup.reports.pensioners_by_catclass", compact("pensioners", "category", "classification"));
     }
 }

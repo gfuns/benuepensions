@@ -50,8 +50,8 @@
                                                 <h6 class=" fw-bold text-left">Verification Reports</h6>
                                             </legend>
                                             <div class="list-group" style="border: 1px solid #dee2e6 !important">
-                                                <a class="list-group-item" href="#">1. Verified Pensioners</a>
-                                                <a class="list-group-item" href="#">2. Unverified Pensioners</a>
+                                                <a class="list-group-item" href="{{ route("report.verifiedPensioners", [Auth::user()->workgroup_id]) }}">1. Verified Pensioners</a>
+                                                <a class="list-group-item" href="{{ route("report.unverifiedPensioners", [Auth::user()->workgroup_id]) }}">2. Unverified Pensioners</a>
                                             </div>
                                         </fieldset>
                                     </div>
@@ -67,14 +67,16 @@
                                                 <h6 class=" fw-bold text-left">Pensioner Distribution</h6>
                                             </legend>
                                             <div class="list-group" style="border: 1px solid #dee2e6 !important">
-                                                <a class="list-group-item" href="#">1. Life Pensioners</a>
-                                                <a class="list-group-item" href="#">2. Life Pensioners On Payroll</a>
-                                                <a class="list-group-item" href="#">3. Life Pensioners Not On Payroll</a>
-                                                <a class="list-group-item" href="#">4. Life Local Government Pensioners</a>
-                                                <a class="list-group-item" href="#">5. Life Primary School Pensioners</a>
-                                                <a class="list-group-item" href="#">6. Deceased Pensioners</a>
-                                                <a class="list-group-item" href="#">7. Deceased Local Government Pensioners</a>
-                                                <a class="list-group-item" href="#">8. Deceased Primary School Pensioners</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByCategory", [Auth::user()->workgroup_id, 1]) }}">1. Life Pensioners</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByCategory", [Auth::user()->workgroup_id, 0]) }}">2. Deceased Pensioners</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByClassification", [Auth::user()->workgroup_id, 1]) }}">3. Local Government Pensioners</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByClassification", [Auth::user()->workgroup_id, 0]) }}">4. Primary School Pensioners</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByPayroll", [Auth::user()->workgroup_id, 1, 1]) }}">5. Life Pensioners On Payroll</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByPayroll", [Auth::user()->workgroup_id, 1, 0]) }}">6. Life Pensioners Not On Payroll</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByCatClass", [Auth::user()->workgroup_id, 1, 1]) }}">7. Life Local Government Pensioners</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByCatClass", [Auth::user()->workgroup_id, 1, 0]) }}">8. Life Primary School Pensioners</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByCatClass", [Auth::user()->workgroup_id, 0, 1]) }}">9. Deceased Local Government Pensioners</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByCatClass", [Auth::user()->workgroup_id, 0, 0]) }}">10. Deceased Primary School Pensioners</a>
                                             </div>
                                         </fieldset>
                                     </div>

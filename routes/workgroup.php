@@ -71,5 +71,11 @@ Route::group([
         Route::get('/pensioners/{wg}', [ReportsController::class, 'allPensioners'])->name('report.allPensioners');
         Route::get('/pensioners/captured/{wg}', [ReportsController::class, 'capturedPensioners'])->name('report.capturedPensioners');
         Route::get('/pensioners/uncaptured/{wg}', [ReportsController::class, 'uncapturedPensioners'])->name('report.uncapturedPensioners');
+        Route::get('/pensioners/verified/{wg}', [ReportsController::class, 'verifiedPensioners'])->name('report.verifiedPensioners');
+        Route::get('/pensioners/unverified/{wg}', [ReportsController::class, 'unverifiedPensioners'])->name('report.unverifiedPensioners');
+        Route::get('/pensioners/category/{wg}/{category}', [ReportsController::class, 'pensionerByCategory'])->name('report.pensionerByCategory');
+        Route::get('/pensioners/classification/{wg}/{classification}', [ReportsController::class, 'pensionerByClassification'])->name('report.pensionerByClassification');
+        Route::get('/pensioners/classification/{wg}/{category}/{payroll}', [ReportsController::class, 'pensionerByPayroll'])->name('report.pensionerByPayroll');
+        Route::get('/pensioners/catclass/{wg}/{category}/{classification}', [ReportsController::class, 'pensionerByCatClass'])->name('report.pensionerByCatClass');
     });
 });

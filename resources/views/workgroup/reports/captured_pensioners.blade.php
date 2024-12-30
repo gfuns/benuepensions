@@ -53,15 +53,12 @@
                                                 <td class="align-middle">
 
                                                     <div class="btn-group dropdown">
-                                                        <button class="btn btn-primary btn-sm dropdown-toggle"
+                                                        <button class="btn btn-primary btn-xs dropdown-toggle"
                                                             type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                                             Action
                                                         </button>
                                                         <ul class="dropdown-menu" role="menu" style="">
                                                             <li>
-                                                                <a class="dropdown-item mb-2"
-                                                                    href="{{ route('wg.editPensionerDetails', [$pensioner->workgroup_id, $pensioner->id]) }}">Edit
-                                                                    Details</a>
                                                                 <a class="dropdown-item mb-2"
                                                                     href="{{ route('wg.pensionerDetails', [$pensioner->workgroup_id, $pensioner->id]) }}">View
                                                                     Details</a>
