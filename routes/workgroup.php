@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Workgroup\AdminController;
-use App\Http\Controllers\Workgroup\ReportsController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
@@ -64,18 +63,4 @@ Route::group([
     Route::post('/pensioner/update', [AdminController::class, 'updatePensionerDetails'])->name('wg.updatePensionerDetails');
 
     Route::get('/reports/{wg}', [AdminController::class, 'reports'])->name('wg.reports');
-
-    Route::group([
-        'prefix' => 'reports',
-    ], function ($router) {
-        Route::get('/pensioners/{wg}', [ReportsController::class, 'allPensioners'])->name('report.allPensioners');
-        Route::get('/pensioners/captured/{wg}', [ReportsController::class, 'capturedPensioners'])->name('report.capturedPensioners');
-        Route::get('/pensioners/uncaptured/{wg}', [ReportsController::class, 'uncapturedPensioners'])->name('report.uncapturedPensioners');
-        Route::get('/pensioners/verified/{wg}', [ReportsController::class, 'verifiedPensioners'])->name('report.verifiedPensioners');
-        Route::get('/pensioners/unverified/{wg}', [ReportsController::class, 'unverifiedPensioners'])->name('report.unverifiedPensioners');
-        Route::get('/pensioners/category/{wg}/{category}', [ReportsController::class, 'pensionerByCategory'])->name('report.pensionerByCategory');
-        Route::get('/pensioners/classification/{wg}/{classification}', [ReportsController::class, 'pensionerByClassification'])->name('report.pensionerByClassification');
-        Route::get('/pensioners/classification/{wg}/{category}/{payroll}', [ReportsController::class, 'pensionerByPayroll'])->name('report.pensionerByPayroll');
-        Route::get('/pensioners/catclass/{wg}/{category}/{classification}', [ReportsController::class, 'pensionerByCatClass'])->name('report.pensionerByCatClass');
-    });
 });

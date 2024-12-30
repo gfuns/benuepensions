@@ -139,4 +139,77 @@ class ReportsController extends Controller
             })->get();
         return view("workgroup.reports.pensioners_by_catclass", compact("pensioners", "category", "classification"));
     }
+
+    /**
+     * overPaidPensioners
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function overPaidPensioners($workgroup)
+    {
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+            ->whereHas('config', function ($query) {
+                $query->where('overpayment', ">", 0);
+            })->get();
+        return view("workgroup.reports.overpaid_pensioners", compact("pensioners"));
+    }
+
+    /**
+     * closedFiles
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function closedFiles($workgroup)
+    {
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+            ->whereHas('config', function ($query) {
+                $query->where('status', "closed");
+            })->get();
+        return view("workgroup.reports.closed_files", compact("pensioners"));
+    }
+
+    /**
+     * pensionerByVeriPay
+     *
+     * @param mixed workgroup
+     * @param mixed verification
+     * @param mixed payroll
+     *
+     * @return void
+     */
+    public function pensionerByVeriPay($workgroup, $verification, $payroll)
+    {
+        $verStatus = $verification == 1 ? "Verified" : "Unverified";
+        $payroll = $payroll == 1 ? "on payroll" : "not on payroll";
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+            ->where("verified", $verification)
+            ->where("payroll_status", $payroll)
+            ->get();
+        return view("workgroup.reports.pensioners_by_veripay", compact("pensioners", "verStatus", "payroll"));
+    }
+
+    /**
+     * pensionerByVeriClass
+     *
+     * @param mixed workgroup
+     * @param mixed verification
+     * @param mixed classification
+     *
+     * @return void
+     */
+    public function pensionerByVeriClass($workgroup, $verification, $classification)
+    {
+        $verStatus = $verification == 1 ? "Verified" : "Unverified";
+        $classification = $classification == 1 ? "Local Government Staff" : "Primary School Teacher";
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+            ->where("verified", $verification)
+            ->whereHas('employment', function ($query) use ($classification) {
+                $query->where('classification', $classification);
+            })->get();
+        return view("workgroup.reports.pensioners_by_vericlass", compact("pensioners", "verStatus", "classification"));
+    }
 }
