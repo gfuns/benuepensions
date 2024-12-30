@@ -49,6 +49,9 @@
                                                         <ul class="dropdown-menu" role="menu" style="">
                                                             <li>
                                                                 <a class="dropdown-item mb-2"
+                                                                    href="{{ route('de.editPensionerDetails', [$pensioner->workgroup_id, $pensioner->id]) }}">Edit
+                                                                    Details</a>
+                                                                <a class="dropdown-item mb-2"
                                                                     href="{{ route('de.pensionerDetails', [$pensioner->workgroup_id, $pensioner->id]) }}">View
                                                                     Details</a>
                                                                 <a class="dropdown-item mb-2"

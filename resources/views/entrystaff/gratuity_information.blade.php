@@ -342,7 +342,7 @@
                                         <input type="hidden" name="pensioner_id" value="{{ $pensioner->id }}" />
 
                                         <div class="card-action">
-                                            <button type="submit" class="btn btn-primary pull-right">Submit And
+                                            <button type="submit" class="btn btn-primary pull-right">Save And
                                                 Proceed</button>
                                         </div>
                                 </form>

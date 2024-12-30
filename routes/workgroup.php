@@ -60,4 +60,8 @@ Route::group([
 
     Route::get('/pensioners/payment/records/{wg}', [AdminController::class, 'viewPaymentRecords'])->name('wg.viewPaymentRecords');
 
+    Route::get('/pensioner/edit/{wg}/{pensioner}', [AdminController::class, 'editPensionerDetails'])->name('wg.editPensionerDetails');
+
+    Route::post('/pensioner/update', [AdminController::class, 'updatePensionerDetails'])->name('wg.updatePensionerDetails');
+
 });

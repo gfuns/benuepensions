@@ -72,6 +72,7 @@ Route::group([
     Route::post('/storeWorkGroup', [AdminController::class, 'storeWorkGroup'])->name('admin.storeWorkGroup');
 
     Route::get('/database-backup', [AdminController::class, 'databaseBackup'])->name('admin.databaseBackup');
+
 });
 
 Auth::routes();

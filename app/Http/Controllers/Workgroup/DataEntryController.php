@@ -736,7 +736,7 @@ class DataEntryController extends Controller
 
         } else {
             toast('We could not find a pensioner with the provided file number.', 'error');
-            return back();
+            return redirect()->route("de.findPensioner", [$request->workgroup_id]);
         }
     }
 
@@ -1137,6 +1137,78 @@ class DataEntryController extends Controller
         $pensioner = PersonalInformation::find($id);
         $qrcodeURL = route("qrcode.pensioner", [$pensioner->id]);
         return view("entrystaff.print_slip", compact("pensioner", "qrcodeURL"));
+    }
+
+    /**
+     * editPensionerDetails
+     *
+     * @param mixed workgroup
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function editPensionerDetails($workgroup, $id)
+    {
+        $pensioner = PersonalInformation::find($id);
+        return view("entrystaff.update_details", compact("pensioner"));
+    }
+
+    /**
+     * updatePensionerDetails
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function updatePensionerDetails(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'pensioner_id' => 'required',
+            'phone_number' => 'required',
+            'permanent_address' => 'required',
+            'nok_phone_number' => 'required',
+            'nok_address' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        try {
+            DB::beginTransaction();
+            $pensioner = PersonalInformation::find($request->pensioner_id);
+            if (isset($pensioner)) {
+
+                $pensioner->phone_number = $request->phone_number;
+                $pensioner->permanent_address = $request->permanent_address;
+                $pensioner->save();
+
+                $nok = NextofKin::where("pensioner_id", $pensioner->id)->first();
+                if (isset($nok)) {
+                    $nok->phone_number = $request->nok_phone_number;
+                    $nok->contact_address = $request->nok_address;
+                    $nok->save();
+                }
+
+                DB::commit();
+
+                toast('Pensioner Information Updated Successfully.', 'success');
+                return back();
+            } else {
+                toast('We could not find a pensioner with the provided file number.', 'error');
+                return back();
+            }
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            report($e);
+
+            toast('We could not find a pensioner with the provided file number.', 'error');
+            return back();
+        }
     }
 
     /**

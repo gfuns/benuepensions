@@ -19,7 +19,7 @@
                             </div>
                             <div class="col col-stats ms-3 ms-sm-0">
                                 <div class="numbers">
-                                    <p class="card-category text-dark"><strong>Captured Pensionsers</strong></p>
+                                    <p class="card-category text-dark"><strong>Captured Pensioners</strong></p>
                                     <h4 class="card-title" style="font-size:18px">{{ number_format($params["capturedPensioners"],0) }}</h4>
                                 </div>
                             </div>

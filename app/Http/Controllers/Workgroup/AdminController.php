@@ -41,10 +41,10 @@ class AdminController extends Controller
 
         $params = [
             "uncapturedPensioners" => IncomingPensioners::where("workgroup_id", $workGroup->id)->count(),
-            "capturedPensioners" => PersonalInformation::where("workgroup_id", $workGroup->id)->count(),
+            "capturedPensioners" => PersonalInformation::where("workgroup_id", $workGroup->id)->where("capture_status", 'completed')->count(),
             "onPayroll" => PersonalInformation::where("workgroup_id", $workGroup->id)->where("payroll_status", "on payroll")->count(),
-            "verified" => PersonalInformation::where("workgroup_id", $workGroup->id)->where("verified", 1)->count(),
-            "unVerified" => PersonalInformation::where("workgroup_id", $workGroup->id)->where("verified", 0)->count(),
+            "verified" => PersonalInformation::where("workgroup_id", $workGroup->id)->where("capture_status", 'completed')->where("verified", 1)->count(),
+            "unVerified" => PersonalInformation::where("workgroup_id", $workGroup->id)->where("capture_status", 'completed')->where("verified", 0)->count(),
             "totalGratuity" => PaymentRecords::where("workgroup_id", $workGroup->id)->where("payment_type", "gratuity")->sum("amount"),
             "totalPension" => PaymentRecords::where("workgroup_id", $workGroup->id)->where("payment_type", "pension arrears")->sum("amount"),
             "gratuityOwed" => GratuityInformation::where("workgroup_id", $workGroup->id)->sum("total_gratuity"),
@@ -123,7 +123,7 @@ class AdminController extends Controller
     {
         $wg = app('WorkGroup')->getWorkGroup();
         $administrators = User::where("workgroup_id", $wg->id)->get();
-        $userRoles = UserRoles::all();
+        $userRoles = UserRoles::where("role", "!=", "Super Admin")->get();
         return view("workgroup.administrators", compact("administrators", "userRoles", "wg"));
     }
 
@@ -458,7 +458,7 @@ class AdminController extends Controller
      */
     public function capturedPensioners($workgroup)
     {
-        $pensioners = PersonalInformation::all();
+        $pensioners = PersonalInformation::where("capture_status", 'completed')->get();
         return view("workgroup.captured_pensioners", compact("pensioners"));
     }
 
@@ -563,14 +563,15 @@ class AdminController extends Controller
             return back();
         }
 
-        $pensioner = PersonalInformation::where("file_number", $request->file_number)->where("workgroup_id", $request->workgroup_id)->first();
+        $pensioner = PersonalInformation::where("file_number", $request->file_number)->where("workgroup_id", $request->workgroup_id)
+            ->where("capture_status", 'completed')->first();
         if (isset($pensioner)) {
             $workgroup = $request->workgroup_id;
             return view("workgroup.find_pensioner", compact("pensioner", "workgroup"));
 
         } else {
             toast('We could not find a pensioner with the provided file number.', 'error');
-            return back();
+            return redirect()->route("wg.findPensioner", [$request->workgroup_id]);
         }
     }
 
@@ -594,7 +595,7 @@ class AdminController extends Controller
      */
     public function viewPaymentRecords($workgroup)
     {
-        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->get();
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", 'completed')->get();
         return view("workgroup.payment_records", compact("pensioners", "workgroup"));
     }
 

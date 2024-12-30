@@ -314,8 +314,8 @@
 
                                     <input type="hidden" name="pensioner_id" value="{{ $pensioner->id }}" />
                                     <div class="card-action">
-                                        <button type="submit" class="btn btn-primary pull-right">Finalize Pensioner
-                                            Capture</button>
+                                        <button type="submit" class="btn btn-primary pull-right">Submit Pensioner
+                                            Information</button>
                                     </div>
                                 </form>
                             </div>

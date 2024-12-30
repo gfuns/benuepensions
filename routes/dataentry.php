@@ -73,4 +73,8 @@ Route::group([
 
     Route::get('/pensioner/print-slip/{wg}/{pensioner}', [DataEntryController::class, 'printPensionerSlip'])->name('de.printPensionerSlip');
 
+    Route::get('/pensioner/edit/{wg}/{pensioner}', [DataEntryController::class, 'editPensionerDetails'])->name('de.editPensionerDetails');
+
+    Route::post('/pensioner/update', [DataEntryController::class, 'updatePensionerDetails'])->name('de.updatePensionerDetails');
+
 });
