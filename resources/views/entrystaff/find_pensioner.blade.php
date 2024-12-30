@@ -45,11 +45,11 @@
                                     <table class="table mb-0 text-nowrap table-hover table-centered">
                                         <thead>
                                             <tr>
-                                                <th>File Number.</th>
-                                                <th>Surname</th>
-                                                <th>First Name</th>
-                                                <th>Other Names</th>
-                                                <th>Action</th>
+                                                <td class="th">File Number.</td>
+                                                <td class="th">Surname</td>
+                                                <td class="th">First Name</td>
+                                                <td class="th">Other Names</td>
+                                                <td class="th">Action</td>
                                             </tr>
                                         </thead>
 

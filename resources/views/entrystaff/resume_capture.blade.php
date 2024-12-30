@@ -40,39 +40,6 @@
                                 </form>
                             </div>
 
-                            @if (isset($pensioner))
-                                <div class="table-responsive mb-5">
-                                    <table class="table mb-0 text-nowrap table-hover table-centered">
-                                        <thead>
-                                            <tr>
-                                                <th>File Number.</th>
-                                                <th>Surname</th>
-                                                <th>First Name</th>
-                                                <th>Other Names</th>
-                                                <th>Action</th>
-                                            </tr>
-                                        </thead>
-
-                                        <tbody>
-
-                                            <tr>
-                                                <td>{{ $pensioner->file_number }}</td>
-                                                <td>{{ $pensioner->surname }}</td>
-                                                <td>{{ $pensioner->first_name }}</td>
-                                                <td>{{ $pensioner->other_names }}</td>
-
-                                                <td class="align-middle">
-                                                    <a href="{{ route("de.personalInformation", [$pensioner->workgroup_id, $pensioner->id]) }}">
-                                                        <button class="btn btn-primary btn-sm" type="button">Capture Pensioner</button>
-                                                    </a>
-
-                                                </td>
-                                            </tr>
-
-                                        </tbody>
-                                    </table>
-                                </div>
-                            @endif
                         </div>
                     </div>
                 </div>

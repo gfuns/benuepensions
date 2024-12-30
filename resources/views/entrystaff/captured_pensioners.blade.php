@@ -15,15 +15,15 @@
                                 <table id="example" class="table mb-0 text-nowrap table-hover table-centered">
                                     <thead>
                                         <tr>
-                                            <th>S/No.</th>
-                                            <th>File Number</th>
-                                            <th>Surname</th>
-                                            <th>First Name</th>
-                                            <th>Other Names</th>
-                                            <th>Gender</th>
-                                            <th>Life Status</th>
-                                            <th>Payroll Status</th>
-                                            <th>Action</th>
+                                            <td class="th">S/No.</td>
+                                            <td class="th">File Number</td>
+                                            <td class="th">Surname</td>
+                                            <td class="th">First Name</td>
+                                            <td class="th">Other Names</td>
+                                            <td class="th">Gender</td>
+                                            <td class="th">Life Status</td>
+                                            <td class="th">Payroll Status</td>
+                                            <td class="th">Action</td>
                                         </tr>
                                     </thead>
 
