@@ -79,7 +79,7 @@
                                             </legend>
                                             <div class="list-group" style="border: 1px solid #dee2e6 !important">
                                                 <a class="list-group-item" href="#">1. Payment Report</a>
-                                                <a class="list-group-item" href="">2. Pensioners Balance Summary</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByBalances", [Auth::user()->workgroup_id]) }}">2. Pensioners Balance Summary</a>
                                                 <a class="list-group-item"
                                                     href="{{ route('report.overpaidPensioners', [Auth::user()->workgroup_id]) }}">3.
                                                     Overpaid Pensioners</a>
@@ -145,7 +145,7 @@
                                                 <a class="list-group-item" href="{{ route("report.pensionerByGender", [Auth::user()->workgroup_id]) }}">11. Distribution By Gender</a>
                                                 <a class="list-group-item" href="{{ route("report.pensionerByLgaOrigin", [Auth::user()->workgroup_id]) }}">12. Distribution By LGA Of Origin</a>
                                                 <a class="list-group-item" href="{{ route("report.pensionerByLgaRetirement", [Auth::user()->workgroup_id]) }}">13. Distribution By LGA Of Retirement</a>
-                                                <a class="list-group-item" href="">14. Distribution By Retirement Date</a>
+                                                <a class="list-group-item" href="{{ route("report.pensionerByRetirementDate", [Auth::user()->workgroup_id]) }}">14. Distribution By Retirement Date</a>
                                             </div>
                                         </fieldset>
                                     </div>

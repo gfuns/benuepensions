@@ -51,5 +51,18 @@ Route::group([
 
     Route::post('/pensioners/searchByGender', [ReportsController::class, 'searchByGender'])->name('report.searchByGender');
 
-    Route::get('/pensioners/lgaorigin/{wg}/{lga}', [ReportsController::class, 'fetchByGender'])->name('report.fetchByGender');
+    Route::get('/pensioners/filterByGender/{wg}/{lga}', [ReportsController::class, 'fetchByGender'])->name('report.fetchByGender');
+
+    Route::get('/pensioners/retirementdate/{wg}', [ReportsController::class, 'pensionerByRetirementDate'])->name('report.pensionerByRetirementDate');
+
+    Route::post('/pensioners/searchByRetirementDate', [ReportsController::class, 'searchByRetirementDate'])->name('report.searchByRetirementDate');
+
+    Route::get('/pensioners/filterByRetirementDate/{wg}/{startdate}/{enddate}', [ReportsController::class, 'fetchByRetirementDate'])->name('report.fetchByRetirementDate');
+
+    Route::get('/pensioners/balances/{wg}', [ReportsController::class, 'pensionerByBalances'])->name('report.pensionerByBalances');
+
+    Route::post('/pensioners/searchByPensionerBalances', [ReportsController::class, 'searchByPensionerBalances'])->name('report.searchByPensionerBalances');
+
+    Route::get('/pensioners/filterByBalances/{wg}/{pt?}/{minb?}/{maxb?}', [ReportsController::class, 'fetchByBalances'])->name('report.fetchByBalances');
+
 });

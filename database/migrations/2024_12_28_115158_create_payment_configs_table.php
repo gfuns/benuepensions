@@ -23,6 +23,7 @@ return new class extends Migration
             $table->double("overpayment", 12, 2);
             $table->double("gratuity_running", 12, 2);
             $table->double("arrears_running", 12, 2);
+            $table->double("total_running", 12, 2);
             $table->enum("status", ["active", "closed", "blocked"]);
             $table->timestamps();
             $table->foreign('pensioner_id')->references('id')->on('personal_information')->onDelete('cascade');

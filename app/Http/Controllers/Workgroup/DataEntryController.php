@@ -872,6 +872,7 @@ class DataEntryController extends Controller
         $config->arrears_owed = $arrearsBalance;
         $config->gratuity_running = $gratuityBalance;
         $config->arrears_running = $arrearsBalance;
+        $config->total_running = ($gratuityBalance + $arrearsBalance);
         $config->total = $totalAmountOwed;
         $config->amount_collected = $amountCollected;
         $config->overpayment = $overpayment;
@@ -974,6 +975,7 @@ class DataEntryController extends Controller
                     } else {
                         $gratuityBalance = (float) ($config->gratuity_running - $amount);
                         $config->gratuity_running = $gratuityBalance;
+                        $config->total_running = ($gratuityBalance + $arrearsBalance);
                         $config->save();
                     }
 
@@ -986,6 +988,7 @@ class DataEntryController extends Controller
                     } else {
                         $arrearsBalance = (float) ($config->arrears_running - $amount);
                         $config->arrears_running = $arrearsBalance;
+                        $config->total_running = ($gratuityBalance + $arrearsBalance);
                         $config->save();
                     }
 

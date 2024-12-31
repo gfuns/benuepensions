@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\IncomingPensioners;
 use App\Models\Lga;
 use App\Models\PersonalInformation;
+use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -384,5 +385,205 @@ class ReportsController extends Controller
         $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
             ->where('gender', $gender)->get();
         return view("workgroup.reports.pensioners_by_gender", compact("pensioners", "gender", "workgroup"));
+    }
+
+    /**
+     * pensionerByRetirementDate
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function pensionerByRetirementDate($workgroup)
+    {
+        return view("workgroup.reports.pensioners_by_retirementdate", compact("workgroup"));
+    }
+
+    /**
+     * searchByRetirementDate
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function searchByRetirementDate(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'workgroup_id' => 'required',
+            'start_date' => 'required',
+            'end_date' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $startDate = $this->cleanDate($request->start_date);
+        $endDate = $this->cleanDate($request->end_date);
+
+        return redirect()->route("report.fetchByRetirementDate", [$request->workgroup_id, $startDate, $endDate]);
+    }
+
+    /**
+     * fetchByRetirementDate
+     *
+     * @param mixed workgroup
+     * @param mixed gender
+     *
+     * @return void
+     */
+    public function fetchByRetirementDate($workgroup, $startDate, $endDate)
+    {
+        $startDate = $this->purifyDate($startDate);
+        $endDate = $this->purifyDate($endDate);
+        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+            ->whereHas('employment', function ($query) use ($startDate, $endDate) {
+                $query->whereBetween('retirement_date', [$startDate, $endDate]);
+            })->get();
+        return view("workgroup.reports.pensioners_by_retirementdate", compact("pensioners", "startDate", "endDate", "workgroup"));
+    }
+
+    /**
+     * pensionerByBalances
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function pensionerByBalances($workgroup)
+    {
+        return view("workgroup.reports.pensioners_balance_summary", compact("workgroup"));
+    }
+
+    /**
+     * searchByPensionerBalances
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function searchByPensionerBalances(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'workgroup_id' => 'required',
+        ]);
+
+        if (isset($request->minimum_balance) || isset($request->maximum_balance)) {
+            $validator = Validator::make($request->all(), [
+                'workgroup_id' => 'required',
+                'minimum_balance' => 'required|numeric',
+                'maximum_balance' => 'required|numeric',
+            ]);
+        }
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $paymentType = $request->payment_type;
+        $minimumBalance = $request->minimum_balance;
+        $maximumBalance = $request->maximum_balance;
+
+        if ($maximumBalance < $minimumBalance) {
+            toast('Maximum Balance must be greater than Minimum Balance.', 'error');
+            return back();
+        }
+
+        return redirect()->route("report.fetchByBalances", [$request->workgroup_id, $paymentType, $minimumBalance, $maximumBalance]);
+
+    }
+
+    /**
+     * fetchByBalances
+     *
+     * @param mixed workgroup
+     * @param mixed paymentType
+     * @param mixed minimumBalance
+     * @param mixed maximumBalance
+     *
+     * @return void
+     */
+    public function fetchByBalances($workgroup, $paymentType = null, $minBalance = null, $maxBalance = null)
+    {
+
+        $paymentType = $paymentType == "null" ? null : $paymentType;
+
+        if (isset($paymentType) && isset($minBalance) && isset($maxBalance)) {
+            $payType = $paymentType == "gratuity" ? "gratuity_running" : "arrears_running";
+            $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+                ->whereHas('config', function ($query) use ($payType, $minBalance, $maxBalance) {
+                    $query->whereBetween($payType, [$minBalance, $maxBalance]);
+                })->get();
+
+        } else if (isset($paymentType) && !isset($minBalance) && !isset($maxBalance)) {
+            $payType = $paymentType == "gratuity" ? "gratuity_running" : "arrears_running";
+            $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+                ->whereHas('config', function ($query) use ($payType, $minBalance, $maxBalance) {
+                    $query->where($payType, '>', 0);
+                })->get();
+
+        } elseif (!isset($paymentType) && isset($minBalance) && isset($maxBalance)) {
+            $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+                ->whereHas('config', function ($query) use ($minBalance, $maxBalance) {
+                    $query->whereBetween("total_running", [$minBalance, $maxBalance]);
+                })->get();
+        } else {
+
+            $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+                ->whereHas('config', function ($query) {
+                    $query->where('total_running', ">", 0);
+                })->get();
+
+        }
+
+        return view("workgroup.reports.pensioners_balance_summary", compact("workgroup", "pensioners", "paymentType", "maxBalance", "minBalance"));
+    }
+
+    /**
+     * cleanDate
+     *
+     * @param mixed date
+     *
+     * @return void
+     */
+    public function cleanDate($date)
+    {
+        $newDate = preg_replace("|/|", "-", $date);
+        return $newDate;
+    }
+
+    /**
+     * purifyDate
+     *
+     * @param mixed date
+     *
+     * @return void
+     */
+    public function purifyDate($date)
+    {
+        $date = preg_replace("|-|", "/", $date);
+        $newDate = $this->formatDate($date);
+        return $newDate;
+    }
+
+    /**
+     * formatDate
+     *
+     * @param mixed date
+     *
+     * @return void
+     */
+    public function formatDate($date)
+    {
+        $date = str_replace('/', '-', $date);
+        $newDate = date('Y-m-d', strtotime($date));
+        $formattedDate = new DateTime($newDate);
+        return $formattedDate;
     }
 }
