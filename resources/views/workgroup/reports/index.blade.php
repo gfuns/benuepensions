@@ -102,8 +102,8 @@
                                                 <h6 class=" fw-bold text-left">Authentication & Audit Trail Reports</h6>
                                             </legend>
                                             <div class="list-group" style="border: 1px solid #dee2e6 !important">
-                                                <a class="list-group-item" href="#">1. Authentication Report </a>
-                                                <a class="list-group-item" href="#">2. Audit Trail Report</a>
+                                                <a class="list-group-item" href="{{ route("report.userAuths", [Auth::user()->workgroup_id]) }}">1. Authentication Report </a>
+                                                <a class="list-group-item" href="{{ route("report.auditTrailReport", [Auth::user()->workgroup_id]) }}">2. Audit Trail Report</a>
                                             </div>
                                         </fieldset>
                                     </div>

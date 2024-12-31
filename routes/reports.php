@@ -71,4 +71,16 @@ Route::group([
 
     Route::get('/pensioners/fetchpaymentrecords/{wg}/{pt?}/{sd?}/{ed?}', [ReportsController::class, 'fetchPaymentRecords'])->name('report.fetchPaymentRecords');
 
+    Route::get('/pensioners/auth/{wg}', [ReportsController::class, 'authenticationReport'])->name('report.userAuths');
+
+    Route::post('/pensioners/searchUserAuths', [ReportsController::class, 'searchUserAuths'])->name('report.searchUserAuths');
+
+    Route::get('/pensioners/userauths/{wg}/{et?}/{sd?}/{ed?}', [ReportsController::class, 'fetchUserAuths'])->name('report.fetchUserAuths');
+
+    Route::get('/pensioners/audit/{wg}', [ReportsController::class, 'auditTrailReport'])->name('report.auditTrailReport');
+
+    Route::post('/pensioners/searchAuditTrails', [ReportsController::class, 'searchAuditTrails'])->name('report.searchAuditTrails');
+
+    Route::get('/pensioners/audittrails/{wg}/{et?}/{sd?}/{ed?}', [ReportsController::class, 'fetchAuditTrails'])->name('report.fetchAuditTrails');
+
 });

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Workgroup;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditTrails;
+use App\Models\AuthenticationLogs;
 use App\Models\IncomingPensioners;
 use App\Models\Lga;
 use App\Models\PaymentRecords;
@@ -634,6 +636,196 @@ class ReportsController extends Controller
         }
 
         return view("workgroup.reports.pensioners_payments", compact("workgroup", "pensioners", "paymentType", "startDate", "endDate"));
+    }
+
+    /**
+     * authenticationReport
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function authenticationReport($workgroup)
+    {
+        return view("workgroup.reports.authentication_report", compact("workgroup"));
+    }
+
+    /**
+     * searchUserAuths
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function searchUserAuths(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'workgroup_id' => 'required',
+        ]);
+
+        if (isset($request->start_date) || isset($request->end_date)) {
+            $validator = Validator::make($request->all(), [
+                'workgroup_id' => 'required',
+                'start_date' => 'required',
+                'end_date' => 'required',
+            ]);
+        }
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $eventType = $request->event_type;
+        $startDate = isset($request->start_date) ? $this->cleanDate($request->start_date) : $request->start_date;
+        $endDate = isset($request->end_date) ? $this->cleanDate($request->end_date) : $request->end_date;
+
+        if ($startDate > $endDate) {
+            toast('End Date must be a date after Start Date.', 'error');
+            return back();
+        }
+
+        return redirect()->route("report.fetchUserAuths", [$request->workgroup_id, $eventType, $startDate, $endDate]);
+    }
+
+    /**
+     * fetchUserAuths
+     *
+     * @param mixed workgroup
+     * @param mixed eventType
+     * @param mixed startDate
+     * @param mixed endDate
+     *
+     * @return void
+     */
+    public function fetchUserAuths($workgroup, $eventType = null, $startDate = null, $endDate = null)
+    {
+
+        $eventType = $eventType == "null" ? null : $eventType;
+        $startDate = isset($startDate) ? $this->purifyDate($startDate) : $startDate;
+        $endDate = isset($endDate) ? $this->purifyDate($endDate) : $endDate;
+
+        if (isset($eventType) && isset($startDate) && isset($endDate)) {
+            $activities = AuthenticationLogs::where("workgroup_id", $workgroup)->where("event", $eventType)->whereBetween('created_at', [$startDate, $endDate])->get();
+
+        } else if (isset($eventType) && !isset($startDate) && !isset($endDate)) {
+            $startDate = Carbon::today()->startOfMonth();
+            $endDate = Carbon::today()->endOfMonth();
+            $activities = AuthenticationLogs::where("workgroup_id", $workgroup)->where("event", $eventType)->whereBetween('created_at', [$startDate, $endDate])->get();
+
+        } elseif (!isset($eventType) && isset($startDate) && isset($endDate)) {
+            $activities = AuthenticationLogs::where("workgroup_id", $workgroup)->whereBetween('created_at', [$startDate, $endDate])->get();
+        } else {
+            $startDate = Carbon::today()->startOfMonth();
+            $endDate = Carbon::today()->endOfMonth();
+            $activities = AuthenticationLogs::where("workgroup_id", $workgroup)->whereBetween('created_at', [$startDate, $endDate])->get();
+
+        }
+
+        return view("workgroup.reports.authentication_report", compact("workgroup", "activities", "eventType", "startDate", "endDate"));
+    }
+
+    /**
+     * auditTrailReport
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function auditTrailReport($workgroup)
+    {
+        return view("workgroup.reports.audit_trails", compact("workgroup"));
+    }
+
+    /**
+     * searchAuditTrails
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function searchAuditTrails(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'workgroup_id' => 'required',
+        ]);
+
+        if (isset($request->start_date) || isset($request->end_date)) {
+            $validator = Validator::make($request->all(), [
+                'workgroup_id' => 'required',
+                'start_date' => 'required',
+                'end_date' => 'required',
+            ]);
+        }
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $eventType = $request->event_type;
+        $startDate = isset($request->start_date) ? $this->cleanDate($request->start_date) : $request->start_date;
+        $endDate = isset($request->end_date) ? $this->cleanDate($request->end_date) : $request->end_date;
+
+        if ($startDate > $endDate) {
+            toast('End Date must be a date after Start Date.', 'error');
+            return back();
+        }
+
+        return redirect()->route("report.fetchAuditTrails", [$request->workgroup_id, $eventType, $startDate, $endDate]);
+    }
+
+    /**
+     * fetchAuditTrails
+     *
+     * @param mixed workgroup
+     * @param mixed eventType
+     * @param mixed startDate
+     * @param mixed endDate
+     *
+     * @return void
+     */
+    public function fetchAuditTrails($workgroup, $eventType = null, $startDate = null, $endDate = null)
+    {
+
+        $eventType = $eventType == "null" ? null : $eventType;
+        $startDate = isset($startDate) ? $this->purifyDate($startDate) : $startDate;
+        $endDate = isset($endDate) ? $this->purifyDate($endDate) : $endDate;
+
+        if (isset($eventType) && isset($startDate) && isset($endDate)) {
+            $activities = AuditTrails::where("tags", $workgroup)->where("event", $eventType)->whereBetween('created_at', [$startDate, $endDate])->get();
+
+        } else if (isset($eventType) && !isset($startDate) && !isset($endDate)) {
+            $startDate = Carbon::today()->startOfMonth();
+            $endDate = Carbon::today()->endOfMonth();
+            $activities = AuditTrails::where("tags", $workgroup)->where("event", $eventType)->whereBetween('created_at', [$startDate, $endDate])->get();
+
+        } elseif (!isset($eventType) && isset($startDate) && isset($endDate)) {
+            $activities = AuditTrails::where("tags", $workgroup)->whereBetween('created_at', [$startDate, $endDate])->get();
+        } else {
+            $startDate = Carbon::today()->startOfMonth();
+            $endDate = Carbon::today()->endOfMonth();
+            $activities = AuditTrails::where("tags", $workgroup)->whereBetween('created_at', [$startDate, $endDate])->get();
+
+        }
+
+        if ($eventType == "created") {
+            $eventType = "New Record Creation";
+        } else if ($eventType == "updated") {
+            $eventType = "Record Update";
+        } else if ($eventType == "deleted") {
+            $eventType = "Record Deletion";
+        } else if ($eventType == "restored") {
+            $eventType = "Record Restoration";
+        } else {
+            $eventType = "Record Retrieval";
+        }
+
+        return view("workgroup.reports.audit_trails", compact("workgroup", "activities", "eventType", "startDate", "endDate"));
     }
 
     /**

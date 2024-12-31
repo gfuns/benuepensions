@@ -18,6 +18,13 @@ class EventServiceProvider extends ServiceProvider
         Registered::class => [
             SendEmailVerificationNotification::class,
         ],
+
+        'Illuminate\Auth\Events\Login' => [
+            'App\Listeners\LogUserAuthentication',
+        ],
+        'Illuminate\Auth\Events\Logout' => [
+            'App\Listeners\LogUserAuthentication',
+        ],
     ];
 
     /**
