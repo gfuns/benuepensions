@@ -19,4 +19,9 @@ class PaymentRecords extends Model
             return $nok->surname . ", " . $nok->first_name . " " . $nok->other_names;
         }
     }
+
+    public function pensioner()
+    {
+        return $this->belongsTo('App\Models\PersonalInformation', 'pensioner_id');
+    }
 }

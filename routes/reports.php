@@ -65,4 +65,10 @@ Route::group([
 
     Route::get('/pensioners/filterByBalances/{wg}/{pt?}/{minb?}/{maxb?}', [ReportsController::class, 'fetchByBalances'])->name('report.fetchByBalances');
 
+    Route::get('/pensioners/payments/{wg}', [ReportsController::class, 'pensionerPayments'])->name('report.pensionerPayments');
+
+    Route::post('/pensioners/searchPensionerPayments', [ReportsController::class, 'searchPensionerPayments'])->name('report.searchPensionerPayments');
+
+    Route::get('/pensioners/fetchpaymentrecords/{wg}/{pt?}/{sd?}/{ed?}', [ReportsController::class, 'fetchPaymentRecords'])->name('report.fetchPaymentRecords');
+
 });

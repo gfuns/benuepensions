@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Workgroup;
 use App\Http\Controllers\Controller;
 use App\Models\IncomingPensioners;
 use App\Models\Lga;
+use App\Models\PaymentRecords;
 use App\Models\PersonalInformation;
 use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use \Carbon\Carbon;
 
 class ReportsController extends Controller
 {
@@ -543,6 +545,95 @@ class ReportsController extends Controller
         }
 
         return view("workgroup.reports.pensioners_balance_summary", compact("workgroup", "pensioners", "paymentType", "maxBalance", "minBalance"));
+    }
+
+    /**
+     * pensionerPayments
+     *
+     * @param mixed workgroup
+     *
+     * @return void
+     */
+    public function pensionerPayments($workgroup)
+    {
+        return view("workgroup.reports.pensioners_payments", compact("workgroup"));
+    }
+
+    /**
+     * searchPensionerPayments
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function searchPensionerPayments(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'workgroup_id' => 'required',
+        ]);
+
+        if (isset($request->start_date) || isset($request->end_date)) {
+            $validator = Validator::make($request->all(), [
+                'workgroup_id' => 'required',
+                'start_date' => 'required',
+                'end_date' => 'required',
+            ]);
+        }
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $paymentType = $request->payment_type;
+        $startDate = isset($request->start_date) ? $this->cleanDate($request->start_date) : $request->start_date;
+        $endDate = isset($request->end_date) ? $this->cleanDate($request->end_date) : $request->end_date;
+
+        if ($startDate > $endDate) {
+            toast('End Date must be a date after Start Date.', 'error');
+            return back();
+        }
+
+        return redirect()->route("report.fetchPaymentRecords", [$request->workgroup_id, $paymentType, $startDate, $endDate]);
+    }
+
+    /**
+     * fetchPaymentRecords
+     *
+     * @param mixed workgroup
+     * @param mixed paymentType
+     * @param mixed startDate
+     * @param mixed endDate
+     *
+     * @return void
+     */
+    public function fetchPaymentRecords($workgroup, $paymentType = null, $startDate = null, $endDate = null)
+    {
+
+        $paymentType = $paymentType == "null" ? null : $paymentType;
+        $startDate = isset($startDate) ? $this->purifyDate($startDate) : $startDate;
+        $endDate = isset($endDate) ? $this->purifyDate($endDate) : $endDate;
+
+        if (isset($paymentType) && isset($startDate) && isset($endDate)) {
+            $pensioners = PaymentRecords::where("workgroup_id", $workgroup)->where("payment_type", $paymentType)->whereBetween('created_at', [$startDate, $endDate])->get();
+
+        } else if (isset($paymentType) && !isset($startDate) && !isset($endDate)) {
+            $startDate = Carbon::today()->startOfMonth();
+            $endDate = Carbon::today()->endOfMonth();
+            $pensioners = PaymentRecords::where("workgroup_id", $workgroup)->where("payment_type", $paymentType)->whereBetween('created_at', [$startDate, $endDate])->get();
+
+        } elseif (!isset($paymentType) && isset($startDate) && isset($endDate)) {
+            $pensioners = PaymentRecords::where("workgroup_id", $workgroup)->whereBetween('created_at', [$startDate, $endDate])->get();
+        } else {
+            $startDate = Carbon::today()->startOfMonth();
+            $endDate = Carbon::today()->endOfMonth();
+            $pensioners = PaymentRecords::where("workgroup_id", $workgroup)->whereBetween('created_at', [$startDate, $endDate])->get();
+
+        }
+
+        return view("workgroup.reports.pensioners_payments", compact("workgroup", "pensioners", "paymentType", "startDate", "endDate"));
     }
 
     /**

@@ -11,12 +11,12 @@
                     </div>
                     <div class="card">
                         <div class="card-header">
-                            <div class="card-title">Pensioners Balance Summary</div>
+                            <div class="card-title">Pensioners Payment Summary</div>
                         </div>
 
                         <div class="card-body">
                             <div class="col-md-12">
-                                <form method="POST" action="{{ route('report.searchByPensionerBalances') }}">
+                                <form method="POST" action="{{ route('report.searchByPensionerPayments') }}">
                                     @csrf
 
                                     <div class="row">

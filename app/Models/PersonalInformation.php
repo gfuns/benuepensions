@@ -39,4 +39,9 @@ class PersonalInformation extends Model
         return $this->belongsTo('App\Models\WorkGroup', 'workgroup_id');
     }
 
+    public function payments()
+    {
+        return $this->hasMany('App\Models\PaymentRecords', 'pensioner_id');
+    }
+
 }
