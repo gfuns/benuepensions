@@ -127,6 +127,13 @@ class AdminController extends Controller
         return view("workgroup.administrators", compact("administrators", "userRoles", "wg"));
     }
 
+    /**
+     * storeAdmin
+     *
+     * @param Request request
+     *
+     * @return void
+     */
     public function storeAdmin(Request $request)
     {
         $validator = Validator::make($request->all(), [

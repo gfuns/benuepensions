@@ -2,7 +2,7 @@
     <div class="sidebar-logo">
         <!-- Logo Header -->
         <div class="logo-header" data-background-color="dark">
-            <a href="{{ route('admin.dashboard') }}" class="logo">
+            <a href="{{ route('wg.dashboard') }}" class="logo">
                 <img src="{{ asset('backend/assets/img/kaiadmin/logo_light.png') }}" alt="navbar brand"
                     class="navbar-brand" height="60" />
             </a>
