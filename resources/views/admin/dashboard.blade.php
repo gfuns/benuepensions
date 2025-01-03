@@ -21,7 +21,7 @@
                                     </div>
                                     <div class="col col-stats ms-3 ms-sm-0">
                                         <div class="numbers">
-                                            <h4 class="card-title" style="font-size:18px">{{ $wg->workgroup }}</h4>
+                                            <h4 class="card-title" style="font-size:16px">{{ $wg->workgroup }}</h4>
                                             <p class="card-category text-dark"><strong>Work Group</strong></p>
                                         </div>
                                     </div>

@@ -1,8 +1,11 @@
 <div class="sidebar" data-background-color="dark">
+    @php
+        $navWG = app('WorkGroup')->getWorkGroup();
+    @endphp
     <div class="sidebar-logo">
         <!-- Logo Header -->
         <div class="logo-header" data-background-color="dark">
-            <a href="{{ route('wg.dashboard') }}" class="logo">
+            <a href="{{ route('wg.dashboard', [$navWG->id]) }}" class="logo">
                 <img src="{{ asset('backend/assets/img/kaiadmin/logo_light.png') }}" alt="navbar brand"
                     class="navbar-brand" height="60" />
             </a>
@@ -21,9 +24,7 @@
         <!-- End Logo Header -->
     </div>
     <div class="sidebar-wrapper scrollbar scrollbar-inner">
-        @php
-            $navWG = app('WorkGroup')->getWorkGroup();
-        @endphp
+
         <div class="sidebar-content">
             <ul class="nav nav-secondary">
                 <li id="dashboard" class="nav-item mb-3">
@@ -51,7 +52,7 @@
                             <ul class="nav nav-collapse">
 
                                 <li id="screening">
-                                    <a href="{{ route("wg.verificationConfig", [$navWG->id]) }}">
+                                    <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
                                         <span class="sub-item">Verification Configuration</span>
                                     </a>
                                 </li>

@@ -31,4 +31,24 @@ class AuditTrails extends Model
             return "Record Retrieval";
         }
     }
+
+    public function oldValues()
+    {
+        $jsonString = json_encode($this->old_values);
+
+        // Replace braces with square brackets and colons with " : "
+        $string = trim(stripslashes(str_replace(['{', '}', ':'], ['[', ']', ' : '], $jsonString)), '"');
+
+        return $string;
+    }
+
+    public function newValues()
+    {
+        $jsonString = json_encode($this->new_values);
+
+        // Replace braces with square brackets and colons with " : "
+        $string = trim(stripslashes(str_replace(['{', '}', ':'], ['[', ']', ' : '], $jsonString)), '"');
+
+        return $string;
+    }
 }

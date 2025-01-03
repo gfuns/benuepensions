@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('authentication_logs', function (Blueprint $table) {
             $table->id();
-            $table->integer('workgroup_id')->unsigned();
+            $table->integer('workgroup_id')->unsigned()->nullable();
             $table->integer('user_id')->unsigned();
             $table->string('event');
             $table->string('description');

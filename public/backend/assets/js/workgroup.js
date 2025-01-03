@@ -151,3 +151,59 @@ $("#resolveUploadIssue").on("show.bs.offcanvas", function (event) {
     offcanvas.find('.offcanvas-body #filenumber').val(filenumber)
 
 });
+
+$('#viewAuthDetails').on('show.bs.modal', function(event) {
+    var button = $(event.relatedTarget) // Button that triggered the modal
+    var surname = button.data('surname') // Extract info from data-* attributes
+    var firstname = button.data('firstname') // Extract info from data-* attributes
+    var othernames = button.data('othernames') // Extract info from data-* attributes
+   var role = button.data('role') // Extract info from data-* attributes
+    var datecreated = button.data('datecreated') // Extract info from data-* attributes
+    var event = button.data('event') // Extract info from data-* attributes
+    var ip = button.data('ip') // Extract info from data-* attributes
+    var agent = button.data('agent') // Extract info from data-* attributes
+    var description = button.data('description') // Extract info from data-* attributes
+    // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+    // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+
+    var modal = $(this)
+    document.getElementById("vsurname").innerHTML = surname;
+    document.getElementById("vfirstname").innerHTML = firstname;
+    document.getElementById("vothernames").innerHTML = othernames;
+    document.getElementById("vrole").innerHTML = role;
+    document.getElementById("vdatecreated").innerHTML = datecreated;
+    document.getElementById("vevent").innerHTML = event;
+    document.getElementById("vdescription").innerHTML = description;
+    document.getElementById("vip").innerHTML = ip;
+    document.getElementById("vagent").innerHTML = agent;
+})
+
+$('#viewAuditDetails').on('show.bs.modal', function(event) {
+    var button = $(event.relatedTarget) // Button that triggered the modal
+    var surname = button.data('surname') // Extract info from data-* attributes
+    var firstname = button.data('firstname') // Extract info from data-* attributes
+    var othernames = button.data('othernames') // Extract info from data-* attributes
+    var role = button.data('role') // Extract info from data-* attributes
+    var datecreated = button.data('datecreated') // Extract info from data-* attributes
+    var event = button.data('event') // Extract info from data-* attributes
+    var ip = button.data('ip') // Extract info from data-* attributes
+    var agent = button.data('agent') // Extract info from data-* attributes
+    var model = button.data('table') // Extract info from data-* attributes
+    var newvalues = button.data('newrecord') // Extract info from data-* attributes
+    var oldvalues = button.data('oldrecord') // Extract info from data-* attributes
+    // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+    // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+
+    var modal = $(this)
+    document.getElementById("vsurname").innerHTML = surname;
+    document.getElementById("vfirstname").innerHTML = firstname;
+    document.getElementById("vothernames").innerHTML = othernames;
+    document.getElementById("vrole").innerHTML = role;
+    document.getElementById("vdatecreated").innerHTML = datecreated;
+    document.getElementById("vevent").innerHTML = event;
+    document.getElementById("vip").innerHTML = ip;
+    document.getElementById("vagent").innerHTML = agent;
+    document.getElementById("vmodel").innerHTML = model;
+    document.getElementById("voldvalues").innerHTML = oldvalues;
+    document.getElementById("vnewvalues").innerHTML = newvalues;
+})
