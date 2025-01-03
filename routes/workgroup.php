@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group([
     'prefix' => 'portal',
-    'middleware' => ['ensureworkgroup'],
+    'middleware' => ['ensureworkgroup', "g2fa"],
 ], function ($router) {
 
     Route::get('/dashboard/{wg}', [AdminController::class, 'dashboard'])->name('wg.dashboard');

@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group([
     'prefix' => 'reports',
+    'middleware' => ['ensureworkgroup', "g2fa"],
 ], function ($router) {
     Route::get('/pensioners/{wg}', [ReportsController::class, 'allPensioners'])->name('report.allPensioners');
 

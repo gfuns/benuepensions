@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group([
     'prefix' => 'portal/de',
-    'middleware' => ['ensureworkgroup'],
+    'middleware' => ['ensureworkgroup', "g2fa"],
 ], function ($router) {
     Route::get('/dashboard/{wg}', [DataEntryController::class, 'dashboard'])->name('de.dashboard');
 

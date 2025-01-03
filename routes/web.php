@@ -77,9 +77,19 @@ Route::group([
 
 Auth::routes();
 
+Route::post('/login/2fa', [App\Http\Controllers\HomeController::class, 'verify2FA'])->name('login.2fa');
+
+Route::post('/enableGA', [App\Http\Controllers\HomeController::class, 'enableGA'])->name("enableGA");
+
 Route::get('/qrcode/pensioner/verify/{id}', [HelperController::class, 'qrCodeRetrievePensioner'])->name('qrcode.pensioner');
 
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Route::group([
+    'middleware' => ["g2fa"],
+], function ($router) {
+    Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+});
+
+Route::get('/master/dashboard', [App\Http\Controllers\HomeController::class, 'index'])->name('master.dashboard');
 
 require __DIR__ . '/workgroup.php';
 require __DIR__ . '/dataentry.php';
