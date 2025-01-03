@@ -17,7 +17,7 @@ class Google2fa
      */
     public function handle(Request $request, Closure $next): Response
     {
-        //return $next($request);
+        // return $next($request);
         if (isset(Auth::user()->auth_2fa)) {
 
             if (Session::has("myGoogle2fa")) {
