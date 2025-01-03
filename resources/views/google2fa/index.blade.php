@@ -160,7 +160,7 @@
 
                         <div class="bg-white shadow card login-page roundedd border-1 ">
 
-                            <div class="text-center">
+                            <div class="text-center mt-4">
                                 <a href="/">
                                     <img src="{{ asset('logo.png') }}" alt="Peace MFB Logo"
                                         class="mb-1 img-fluid auth__logo">

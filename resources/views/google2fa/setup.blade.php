@@ -150,9 +150,9 @@
         <div class="ribbon"></div>
         <div class="ribbon"></div>
     </div>
-    <section class="mt-5">
+    <section class=" ">
         <div class="container">
-            <div class="pb-3 row justify-content-center">
+            <div class="p-5 row justify-content-center">
 
                 <div class="col-12 col-md-8 col-lg-8 col-sm-10 col-xl-6">
 
@@ -160,62 +160,74 @@
 
                         <div class="bg-white shadow card login-page roundedd border-1 ">
 
-                            <div class="text-center">
+                            <div class="text-center mt-4">
                                 <a href="/">
                                     <img src="{{ asset('logo.png') }}" alt="Peace MFB Logo"
                                         class="mb-1 img-fluid auth__logo">
                                 </a>
                             </div>
                             <div class="card-body">
-                                <h4 class="text-center card-title" style="color: black">2FA Setup</h4>
                                 <form action="{{ route('enableGA') }}" method="POST" autocomplete="off">
                                     @csrf
-                                    <div class="pdb-1-5x" style="color: black">
-                                        <p><strong>Step 1:</strong> Install this app from <a target="_blank"
-                                                href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2">Google
-                                                Play </a> store or <a target="_blank"
-                                                href="https://itunes.apple.com/us/app/google-authenticator/id388497605">App
-                                                Store</a>.</p>
-                                        <p><strong>Step 2:</strong> Scan the below QR code by your Google Authenticator
-                                            app,
-                                            or
-                                            you
-                                            can add account manually.</p>
-                                        <p><strong>Manually add Account:</strong><br>Account Name: <strong
-                                                class="text-head">{{ env('APP_NAME') }}</strong> <br> Secret Key:
-                                            <strong class="text-head">{{ $google2faSecret }}</strong></p>
-
-                                        <div class="row" style="padding: 0px; margin:0px">
-                                            <!-- form group -->
-                                            <div class="col-md-4 col-12" style="padding: 0px; margin:0px;">
-                                                <div style="width:20px">
-                                                    {!! $QRImage !!}
-                                                </div>
-                                            </div>
-                                            <div class="mb-3 col-md-8 col-12">
-                                                <div class="input-item mb-2">
-                                                    <label for="google2fa_code"><strong>Enter Google Authenticator
-                                                            Code</strong></label>
-                                                    <input id="google2fa_code" type="text" class="form-control"
-                                                        name="google2fa_code" required maxlength="6"
-                                                        data-msg-required="Required."
-                                                        data-msg-maxlength="Maximum 6 chars."
-                                                        placeholder="Enter the Google Authenticator Code">
-                                                </div>
-                                                <input type="hidden" name="google2fa_secret"
-                                                    value="{{ $google2faSecret }}">
-                                                <button type="submit" class="btn btn-primary btn-sm enable-2fa">Enable
-                                                    Google
-                                                    Authenticator</button>
+                                    <h4 class="text-center card-title" style="color: black">Google Authenticator Setup
+                                    </h4>
+                                    <p style="color: black"><strong>Step 1:</strong> Install this app from <a
+                                            target="_blank"
+                                            href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2">Google
+                                            Play </a> store or <a target="_blank"
+                                            href="https://itunes.apple.com/us/app/google-authenticator/id388497605">App
+                                            Store</a>.</p>
+                                    <p style="color: black">
+                                        <strong>Step 2:</strong> Scan the below QR code by your Google Authenticator
+                                        app, or you can add account manually.
+                                    </p>
+                                    <p style="color: black">
+                                        <strong>Manually add Account:</strong><br>
+                                        <strong class="text-head">Account Name:</strong> &nbsp;
+                                        {{ env('APP_NAME') }} <br>
+                                        <strong class="text-head">Secret Key:</strong> &nbsp; {{ $google2faSecret }}
+                                    </p>
+                                    <div class="row" style="padding: 0px; margin:0px">
+                                        <!-- form group -->
+                                        <div class="col-md-4 col-12">
+                                            <div style="width: 150px; display: flex; overflow: hidden;">
+                                                {!! $QRImage !!}
                                             </div>
                                         </div>
-                                        <div class="gaps-2x"></div>
-                                        <p class="text-danger"><strong>Note:</strong> After activating this option, if
-                                            you
-                                            loose your
-                                            phone or uninstall the Google Authenticator app, then you will loose access
-                                            of
-                                            your account.
+
+                                        {{-- <div class="col-md-4 col-12" style="padding: 0px; margin:0px;">
+                                        <div style="width:20px; border: 1px solid red">
+                                            {!! $QRImage !!}
+                                        </div>
+                                    </div> --}}
+                                        <div class="mb-3 col-md-8 col-12">
+                                            <div class="input-item mb-2">
+                                                <label for="google2fa_code" style="color: black"><strong>Enter Google Authenticator
+                                                        Code</strong></label>
+                                                <input id="google2fa_code" type="text" class="form-control"
+                                                    name="google2fa_code" required maxlength="6"
+                                                    data-msg-required="Required." data-msg-maxlength="Maximum 6 chars."
+                                                    placeholder="Enter the Google Authenticator Code">
+                                            </div>
+                                            <input type="hidden" name="google2fa_secret"
+                                                value="{{ $google2faSecret }}">
+                                            <button type="submit" class="btn btn-primary btn-sm enable-2fa">Enable
+                                                Google
+                                                Authenticator</button>
+                                        </div>
+                                    </div>
+
+                                    <p class="p-3 text-danger">
+                                        <strong>Note:</strong> After activating this option, if
+                                        you loose your phone or uninstall the Google Authenticator app, then you will
+                                        loose access of your account.
+                                    </p>
+                                    <!--end col-->
+
+                                    <div class="text-center col-12">
+                                        <p class="mt-4 mb-0"><small class="mr-2 text-dark">&copy; Copyright
+                                                {{ date('Y') }} &nbsp; {{ env('APP_NAME') }} <br />
+                                                All Rights Reserved.</small>
                                         </p>
                                     </div>
                                 </form>
@@ -248,8 +260,8 @@
     <script src="{{ asset('themes/purposeTheme/temp/js/app.js') }}"></script>
     <script src="{{ asset('themes/purposeTheme/temp/js/widget.js') }}"></script>
 
-    <script src="{{ asset('backend/assets/js/plugin/sweetalert/sweetalert.min.js') }}"></script>
     @include('sweetalert::alert')
+
 </body>
 
 </html>

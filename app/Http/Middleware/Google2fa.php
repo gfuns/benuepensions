@@ -32,7 +32,8 @@ class Google2fa
             $QRImage = $google2fa->getQRCodeInline(
                 env('APP_NAME'),
                 Auth::user()->email,
-                $google2faSecret
+                $google2faSecret,
+                140
             );
 
             return response()->view("google2fa.setup", compact("google2faSecret", "QRImage"));
