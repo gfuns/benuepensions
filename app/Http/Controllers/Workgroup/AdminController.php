@@ -1,11 +1,13 @@
 <?php
-
 namespace App\Http\Controllers\Workgroup;
 
 use App\Http\Controllers\Controller;
 use App\Imports\importPensioners;
+use App\Models\Banks;
+use App\Models\EmploymentInformation;
 use App\Models\GratuityInformation;
 use App\Models\IncomingPensioners;
+use App\Models\Lga;
 use App\Models\PaymentConfig;
 use App\Models\PaymentRecords;
 use App\Models\PensionInformation;
@@ -41,17 +43,17 @@ class AdminController extends Controller
 
         $params = [
             "uncapturedPensioners" => IncomingPensioners::where("workgroup_id", $workGroup->id)->count(),
-            "capturedPensioners" => PersonalInformation::where("workgroup_id", $workGroup->id)->where("capture_status", 'completed')->count(),
-            "onPayroll" => PersonalInformation::where("workgroup_id", $workGroup->id)->where("payroll_status", "on payroll")->count(),
-            "verified" => PersonalInformation::where("workgroup_id", $workGroup->id)->where("capture_status", 'completed')->where("verified", 1)->count(),
-            "unVerified" => PersonalInformation::where("workgroup_id", $workGroup->id)->where("capture_status", 'completed')->where("verified", 0)->count(),
-            "totalGratuity" => PaymentRecords::where("workgroup_id", $workGroup->id)->where("payment_type", "gratuity")->sum("amount"),
-            "totalPension" => PaymentRecords::where("workgroup_id", $workGroup->id)->where("payment_type", "pension arrears")->sum("amount"),
-            "gratuityOwed" => GratuityInformation::where("workgroup_id", $workGroup->id)->sum("total_gratuity"),
-            "pensionOwed" => GratuityInformation::where("workgroup_id", $workGroup->id)->sum("pension_arrears"),
-            "monthlyPension" => PensionInformation::where("workgroup_id", $workGroup->id)->sum("current_monthly_pension"),
-            "overpayment" => PaymentConfig::where("workgroup_id", $workGroup->id)->sum("overpayment"),
-            "closedFiled" => PaymentConfig::where("workgroup_id", $workGroup->id)->where("status", "closed")->count(),
+            "capturedPensioners"   => PersonalInformation::where("workgroup_id", $workGroup->id)->where("capture_status", 'completed')->count(),
+            "onPayroll"            => PersonalInformation::where("workgroup_id", $workGroup->id)->where("payroll_status", "on payroll")->count(),
+            "verified"             => PersonalInformation::where("workgroup_id", $workGroup->id)->where("capture_status", 'completed')->where("verified", 1)->count(),
+            "unVerified"           => PersonalInformation::where("workgroup_id", $workGroup->id)->where("capture_status", 'completed')->where("verified", 0)->count(),
+            "totalGratuity"        => PaymentRecords::where("workgroup_id", $workGroup->id)->where("payment_type", "gratuity")->sum("amount"),
+            "totalPension"         => PaymentRecords::where("workgroup_id", $workGroup->id)->where("payment_type", "pension arrears")->sum("amount"),
+            "gratuityOwed"         => GratuityInformation::where("workgroup_id", $workGroup->id)->sum("total_gratuity"),
+            "pensionOwed"          => GratuityInformation::where("workgroup_id", $workGroup->id)->sum("pension_arrears"),
+            "monthlyPension"       => PensionInformation::where("workgroup_id", $workGroup->id)->sum("current_monthly_pension"),
+            "overpayment"          => PaymentConfig::where("workgroup_id", $workGroup->id)->sum("overpayment"),
+            "closedFiled"          => PaymentConfig::where("workgroup_id", $workGroup->id)->where("status", "closed")->count(),
         ];
         return view("workgroup.dashboard", compact("params", "workGroup"));
     }
@@ -77,8 +79,8 @@ class AdminController extends Controller
     {
 
         $validator = Validator::make($request->all(), [
-            'current_password' => 'required',
-            'new_password' => 'required',
+            'current_password'      => 'required',
+            'new_password'          => 'required',
             'password_confirmation' => 'required',
         ]);
 
@@ -91,7 +93,7 @@ class AdminController extends Controller
 
         $user = Auth::user();
 
-        if (!Hash::check($request->current_password, $user->password)) {
+        if (! Hash::check($request->current_password, $user->password)) {
             toast('Invalid Current Password Provided.', 'error');
             return back();
         } else {
@@ -121,9 +123,9 @@ class AdminController extends Controller
      */
     public function administrators()
     {
-        $wg = app('WorkGroup')->getWorkGroup();
+        $wg             = app('WorkGroup')->getWorkGroup();
         $administrators = User::where("workgroup_id", $wg->id)->get();
-        $userRoles = UserRoles::where("role", "!=", "Super Admin")->get();
+        $userRoles      = UserRoles::where("role", "!=", "Super Admin")->get();
         return view("workgroup.administrators", compact("administrators", "userRoles", "wg"));
     }
 
@@ -137,11 +139,11 @@ class AdminController extends Controller
     public function storeAdmin(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'surname' => 'required',
-            'first_name' => 'required',
-            'email' => 'required|unique:users',
-            'workgroup' => 'required',
-            'assigned_role' => 'required',
+            'surname'           => 'required',
+            'first_name'        => 'required',
+            'email'             => 'required|unique:users',
+            'workgroup'         => 'required',
+            'assigned_role'     => 'required',
             'location_assigned' => 'required',
         ]);
 
@@ -154,17 +156,17 @@ class AdminController extends Controller
 
         $password = $request->first_name . "1#";
 
-        $admin = new User;
-        $admin->surname = $request->surname;
-        $admin->first_name = $request->first_name;
-        $admin->other_names = $request->other_names;
-        $admin->email = $request->email;
-        $admin->phone = $request->phone_number;
-        $admin->workgroup_id = $request->workgroup;
-        $admin->role_id = $request->assigned_role;
+        $admin                    = new User;
+        $admin->surname           = $request->surname;
+        $admin->first_name        = $request->first_name;
+        $admin->other_names       = $request->other_names;
+        $admin->email             = $request->email;
+        $admin->phone             = $request->phone_number;
+        $admin->workgroup_id      = $request->workgroup;
+        $admin->role_id           = $request->assigned_role;
         $admin->location_assigned = $request->location_assigned;
-        $admin->password = Hash::make($password);
-        $admin->token = Str::random(16);
+        $admin->password          = Hash::make($password);
+        $admin->token             = Str::random(16);
         if ($admin->save()) {
             toast('Administrator Added Successfully', 'success');
             return back();
@@ -183,11 +185,11 @@ class AdminController extends Controller
     public function updateAdmin(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'admin_id' => 'required|numeric',
-            'surname' => 'required',
-            'first_name' => 'required',
-            'email' => 'required',
-            'assigned_role' => 'required',
+            'admin_id'          => 'required|numeric',
+            'surname'           => 'required',
+            'first_name'        => 'required',
+            'email'             => 'required',
+            'assigned_role'     => 'required',
             'location_assigned' => 'required',
         ]);
 
@@ -198,13 +200,13 @@ class AdminController extends Controller
             return back();
         }
 
-        $admin = User::find($request->admin_id);
-        $admin->surname = $request->surname;
-        $admin->first_name = $request->first_name;
-        $admin->other_names = $request->other_names;
-        $admin->email = $request->email;
-        $admin->phone = $request->phone_number;
-        $admin->role_id = $request->assigned_role;
+        $admin                    = User::find($request->admin_id);
+        $admin->surname           = $request->surname;
+        $admin->first_name        = $request->first_name;
+        $admin->other_names       = $request->other_names;
+        $admin->email             = $request->email;
+        $admin->phone             = $request->phone_number;
+        $admin->role_id           = $request->assigned_role;
         $admin->location_assigned = $request->location_assigned;
         if ($admin->save()) {
             toast('Administrator Updated Successfully', 'success');
@@ -225,7 +227,7 @@ class AdminController extends Controller
      */
     public function suspendAdmin($id)
     {
-        $admin = User::find($id);
+        $admin         = User::find($id);
         $admin->status = "suspended";
         if ($admin->save()) {
             toast('Administrator Account Suspended', 'success');
@@ -246,7 +248,7 @@ class AdminController extends Controller
      */
     public function activateAdmin($id)
     {
-        $admin = User::find($id);
+        $admin         = User::find($id);
         $admin->status = "active";
         if ($admin->save()) {
             toast('Administrator Account Activated', 'success');
@@ -280,7 +282,7 @@ class AdminController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'pensioners' => 'required',
-            'workgroup' => 'required',
+            'workgroup'  => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -292,7 +294,7 @@ class AdminController extends Controller
 
         try {
             $uploadSession = strtoupper(Str::random(16));
-            $import = new importPensioners($request->workgroup, $uploadSession);
+            $import        = new importPensioners($request->workgroup, $uploadSession);
             Excel::import($import, $request->file('pensioners')->store('pensioners'));
 
             $error = $import->getError();
@@ -349,7 +351,7 @@ class AdminController extends Controller
 
             if ($accountNoExist === false && $fileExist === false) {
                 $pens->imported = 1;
-                $pens->comment = null;
+                $pens->comment  = null;
                 $pens->save();
 
             }
@@ -370,7 +372,7 @@ class AdminController extends Controller
     public function pensionerUploadReport($workgroup, $uploadSession)
     {
         $uploadedPensioners = TempPensioners::where("workgroup_id", $workgroup)->where("upload_session", $uploadSession)->get();
-        $uploadErrors = TempPensioners::where("workgroup_id", $workgroup)->where("upload_session", $uploadSession)->where("imported", 0)->count();
+        $uploadErrors       = TempPensioners::where("workgroup_id", $workgroup)->where("upload_session", $uploadSession)->where("imported", 0)->count();
         return view("workgroup.pensioner_upload_report", compact("uploadSession", "uploadedPensioners", "uploadErrors", "workgroup"));
     }
 
@@ -384,9 +386,9 @@ class AdminController extends Controller
     public function updatePensionerUploadData(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'upload_id' => 'required',
+            'upload_id'      => 'required',
             'account_number' => 'required',
-            'file_number' => 'required',
+            'file_number'    => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -396,9 +398,9 @@ class AdminController extends Controller
             return back();
         }
 
-        $pensioner = TempPensioners::find($request->upload_id);
+        $pensioner                 = TempPensioners::find($request->upload_id);
         $pensioner->account_number = $request->account_number;
-        $pensioner->file_number = $request->file_number;
+        $pensioner->file_number    = $request->file_number;
         if ($pensioner->save()) {
             toast('Update Successful', 'success');
             return redirect()->route("wg.screenPensionerUpload", [$pensioner->workgroup_id, $pensioner->upload_session]);
@@ -424,19 +426,19 @@ class AdminController extends Controller
             $uploadedPensioners = TempPensioners::where("workgroup_id", $workgroup)->where("upload_session", $uploadSession)->get();
 
             foreach ($uploadedPensioners as $pens) {
-                $pensioner = new IncomingPensioners;
-                $pensioner->workgroup_id = $pens->workgroup_id;
-                $pensioner->subhead_number = $pens->subhead_number;
-                $pensioner->bippiis_number = $pens->file_number;
-                $pensioner->file_number = $pens->file_number;
-                $pensioner->surname = $pens->surname;
-                $pensioner->first_name = $pens->first_name;
-                $pensioner->other_names = $pens->other_names;
-                $pensioner->annual_pension = $pens->annual_pension;
+                $pensioner                  = new IncomingPensioners;
+                $pensioner->workgroup_id    = $pens->workgroup_id;
+                $pensioner->subhead_number  = $pens->subhead_number;
+                $pensioner->bippiis_number  = $pens->file_number;
+                $pensioner->file_number     = $pens->file_number;
+                $pensioner->surname         = $pens->surname;
+                $pensioner->first_name      = $pens->first_name;
+                $pensioner->other_names     = $pens->other_names;
+                $pensioner->annual_pension  = $pens->annual_pension;
                 $pensioner->monthly_pension = (double) ($pens->annual_pension / 12);
-                $pensioner->gratuity = $pens->gratuity;
-                $pensioner->bank = $pens->bank;
-                $pensioner->account_number = $pens->account_number;
+                $pensioner->gratuity        = $pens->gratuity;
+                $pensioner->bank            = $pens->bank;
+                $pensioner->account_number  = $pens->account_number;
                 $pensioner->save();
 
                 $pens->delete();
@@ -515,17 +517,17 @@ class AdminController extends Controller
             if (isset($config)) {
                 if ($config->status == "active") {
                     $paymentHistory = PaymentRecords::where("pensioner_id", $pensioner->id)->get();
-                    $totalGratuity = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
-                    $totalArrears = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
+                    $totalGratuity  = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
+                    $totalArrears   = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
                     return view("workgroup.pensioner_payments", compact("paymentHistory", "pensioner", "totalGratuity", "totalArrears"));
                 } else if ($config->status == "blocked") {
-                    $totals = (float) ($pensioner->gratuity->total_gratuity + $pensioner->gratuity->pension_arrears);
+                    $totals  = (float) ($pensioner->gratuity->total_gratuity + $pensioner->gratuity->pension_arrears);
                     $balance = (float) ($totals - $config->amount_collected);
                     return view("workgroup.blocked_file", compact("pensioner", "totals", "balance"));
                 } else {
                     $paymentHistory = PaymentRecords::where("pensioner_id", $pensioner->id)->get();
-                    $totalGratuity = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
-                    $totalArrears = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
+                    $totalGratuity  = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
+                    $totalArrears   = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
                     return view("workgroup.closed_file", compact("paymentHistory", "pensioner", "totalGratuity", "totalArrears"));
                 }
             } else {
@@ -559,7 +561,7 @@ class AdminController extends Controller
     public function searchPensioner(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'file_number' => 'required',
+            'file_number'  => 'required',
             'workgroup_id' => 'required',
         ]);
 
@@ -606,9 +608,166 @@ class AdminController extends Controller
         return view("workgroup.payment_records", compact("pensioners", "workgroup"));
     }
 
-    public function editPensionerDetails($workgroup, $id)
+    /**
+     * editPensionerDetails
+     *
+     * @param mixed id
+     *
+     * @return void
+     */
+    public function editPensionerDetails($id)
     {
-        return back();
+        $persData       = PersonalInformation::find($id);
+        $pensionData    = PensionInformation::where("pensioner_id", $id)->first();
+        $gratuityData   = GratuityInformation::where("pensioner_id", $id)->first();
+        $employmentData = EmploymentInformation::where("pensioner_id", $id)->first();
+        $lgas           = Lga::all();
+        $banks          = Banks::all();
+        return view("workgroup.edit_pensioner", compact("persData", "pensionData", "gratuityData", "lgas", "banks", 'employmentData'));
+    }
+
+    /**
+     * updatePersonalDetails
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function updatePersonalDetails(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'pensioner_id'       => 'required',
+            'file_number'        => 'required',
+            'surname'            => 'required',
+            'first_name'         => 'required',
+            'other_names'        => 'nullable',
+            'gender'             => 'required',
+            'date_of_birth'      => 'required',
+            'phone_number'       => 'required',
+            'pensioner_category' => 'required',
+            'payroll_status'     => 'required',
+            'permanent_address'  => 'required',
+            'lga'                => 'required',
+            'bank'               => 'required',
+            'account_number'     => 'required',
+            'bvn'                => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $persData                    = PersonalInformation::find($request->pensioner_id);
+        $persData->file_number       = $request->file_number;
+        $persData->surname           = $request->surname;
+        $persData->first_name        = $request->first_name;
+        $persData->other_names       = $request->other_names;
+        $persData->gender            = $request->gender;
+        $persData->dob               = $request->date_of_birth;
+        $persData->phone_number      = $request->phone_number;
+        $persData->category          = $request->pensioner_category;
+        $persData->payroll_status    = $request->payroll_status;
+        $persData->permanent_address = $request->permanent_address;
+        $persData->lga               = $request->lga;
+        $persData->bank              = $request->bank;
+        $persData->account_number    = $request->account_number;
+        $persData->bvn               = $request->bvn;
+        if ($persData->save()) {
+            toast('Pensioner Personal Information Updated Successfully.', 'success');
+            return back();
+        } else {
+            toast('Something Went Wrong. Please Try Again Later.', 'error');
+            return back();
+        }
+    }
+
+    /**
+     * updateEmploymentInfo
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function updateEmploymentInfo(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'pensioner_id'     => 'required',
+            'appointment_date' => 'required',
+            'grade_level'      => 'required',
+            'last_step'        => 'required',
+            'promotion_date'   => 'required',
+            'retirement_date'  => 'required',
+            'lga_retired'      => 'required',
+            'rank'             => 'required',
+            'years_served'     => 'required',
+            'months_served'    => 'nullable',
+            'classification'   => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $employmentData                   = EmploymentInformation::where("pensioner_id", $request->pensioner_id)->first();
+        $employmentData->appointment_date = $request->appointment_date;
+        $employmentData->grade_level      = $request->grade_level;
+        $employmentData->step             = $request->last_step;
+        $employmentData->promotion_date   = $request->promotion_date;
+        $employmentData->retirement_date  = $request->retirement_date;
+        $employmentData->lga_retired      = $request->lga_retired;
+        $employmentData->rank             = $request->rank;
+        $employmentData->years_served     = str_ireplace("Years", "", $request->years_served);
+        $employmentData->months_served    = str_ireplace("Months", "", $request->months_served);
+        $employmentData->classification   = $request->classification;
+        if ($employmentData->save()) {
+            toast('Pensioner Employment Information Updated Successfully.', 'success');
+            return back();
+        } else {
+            toast('Something Went Wrong. Please Try Again Later.', 'error');
+            return back();
+        }
+    }
+
+    /**
+     * updateMonthlyPension
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function updateMonthlyPension(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'pensioner_id'            => 'required',
+            'annual_pension'          => 'required|numeric',
+            'initial_monthly_pension' => 'required|numeric',
+            'current_monthly_pension' => 'required|numeric',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $pensionData                          = PensionInformation::where("pensioner_id", $request->pensioner_id)->first();
+        $pensionData->annual_pension          = $request->annual_pension;
+        $pensionData->initial_monthly_pension = $request->initial_monthly_pension;
+        $pensionData->current_monthly_pension = $request->current_monthly_pension;
+        if ($pensionData->save()) {
+            toast('Pensioner Monthly Pension Information Updated Successfully.', 'success');
+            return back();
+        } else {
+            toast('Something Went Wrong. Please Try Again Later.', 'error');
+            return back();
+        }
     }
 
     /**

@@ -49,6 +49,11 @@ $('#payrollStatus').select2({});
 
 $('#nokRelationship').select2({});
 
+$('#pensionerCategory').select2({});
+
+$('#payrollStatus').select2({});
+
+
 $(document).ready(function() {
     $('#example').DataTable({
         paging: true,

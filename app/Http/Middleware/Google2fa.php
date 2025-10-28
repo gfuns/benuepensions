@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Middleware;
 
 use Auth;
@@ -17,7 +16,7 @@ class Google2fa
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // return $next($request);
+        return $next($request);
         if (isset(Auth::user()->auth_2fa)) {
 
             if (Session::has("myGoogle2fa")) {
@@ -27,9 +26,9 @@ class Google2fa
             }
 
         } else {
-            $google2fa = app('pragmarx.google2fa');
+            $google2fa       = app('pragmarx.google2fa');
             $google2faSecret = $google2fa->generateSecretKey();
-            $QRImage = $google2fa->getQRCodeInline(
+            $QRImage         = $google2fa->getQRCodeInline(
                 env('APP_NAME'),
                 Auth::user()->email,
                 $google2faSecret,

@@ -4,7 +4,7 @@ use App\Http\Controllers\Workgroup\AdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
-    'prefix' => 'portal',
+    'prefix'     => 'portal',
     'middleware' => ['ensureworkgroup', "g2fa"],
 ], function ($router) {
 
@@ -60,7 +60,13 @@ Route::group([
 
     Route::get('/pensioner/edit/{wg}/{pensioner}', [AdminController::class, 'editPensionerDetails'])->name('wg.editPensionerDetails');
 
-    Route::post('/pensioner/update', [AdminController::class, 'updatePensionerDetails'])->name('wg.updatePensionerDetails');
+    Route::post('/pensioner/personalinfo/update', [AdminController::class, 'updatePersonalDetails'])->name('wg.updatePersonalDetails');
+
+    Route::post('/pensioner/employmentinfo/update', [AdminController::class, 'updateEmploymentInfo'])->name('wg.updateEmploymentInfo');
+
+    Route::post('/pensioner/monthlypension/update', [AdminController::class, 'updateMonthlyPension'])->name('wg.updateMonthlyPension');
+
+    Route::post('/pensioner/gratuity/update', [AdminController::class, 'updateGratuityDetails'])->name('wg.updateGratuityDetails');
 
     Route::get('/reports/{wg}', [AdminController::class, 'reports'])->name('wg.reports');
 });
