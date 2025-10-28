@@ -12,6 +12,7 @@ use App\Models\PaymentConfig;
 use App\Models\PaymentRecords;
 use App\Models\PensionInformation;
 use App\Models\PersonalInformation;
+use App\Models\RetiringOfficer;
 use App\Models\TempPensioners;
 use App\Models\UploadedDocuments;
 use App\Models\User;
@@ -22,6 +23,7 @@ use Excel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -835,10 +837,21 @@ class AdminController extends Controller
      *
      * @return void
      */
-    public function incomingPensioners()
+    public function incomingPensioners($workgroup)
     {
-        alert()->info("This Feature will be live soon.");
-        return back();
+        $baseUrl = env("CS_BASE_URL") . "/2024";
+        dd($baseUrl);
+        $response = Http::accept('application/json')->get($baseUrl);
+
+        dd(json_decode($response));
+
+        $employees = $response->collect("data");
+
+        dd($employees);
+
+        $year             = request()->year ?? date("Y");
+        $retiringOfficers = RetiringOfficer::where("workgroup_id", $workgroup)->whereYear("retirement_date", $year)->get();
+        return view("workgroup.retiring_officers", compact("retiringOfficers"));
     }
 
     /**

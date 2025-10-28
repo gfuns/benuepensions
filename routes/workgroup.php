@@ -69,4 +69,5 @@ Route::group([
     Route::post('/pensioner/gratuity/update', [AdminController::class, 'updateGratuityDetails'])->name('wg.updateGratuityDetails');
 
     Route::get('/reports/{wg}', [AdminController::class, 'reports'])->name('wg.reports');
+
 });

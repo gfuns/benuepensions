@@ -89,6 +89,8 @@ Route::group([
     Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 });
 
+Route::get('/cron/retiring-officers', [App\Http\Controllers\HomeController::class, 'retiringOfficers'])->name('master.retiringOfficers');
+
 Route::get('/master/dashboard', [App\Http\Controllers\HomeController::class, 'index'])->name('master.dashboard');
 
 require __DIR__ . '/workgroup.php';
