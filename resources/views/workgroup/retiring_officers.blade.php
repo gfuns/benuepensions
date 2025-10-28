@@ -11,6 +11,36 @@
                             </div>
                         </div>
                         <div class="card-body">
+                            <div class="col-md-12">
+                                <form method="GET" action="">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="retirementYear"><strong>Year Of Retirement</strong></label>
+                                                <input id="retirementYear" type="text" name="retirement_year"
+                                                    class="form-control" value="{{ $year }}"
+                                                    oninput="validateInput(event)" placeholder="Year Of Retirement">
+
+                                                @error('retirement_year')
+                                                    <span class="" role="alert">
+                                                        <strong
+                                                            style="color: #b02a37; font-size:12px">{{ $message }}</strong>
+                                                    </span>
+                                                @enderror
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-3 filterButton">
+                                            <button type="submit" class="btn btn-primary btn-md">Filter Audit Trail
+                                                Records</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <hr />
+                            <h6 class="mt-4 mb-4 ms-4"><strong> Projected Retirees For The Year {{ $year }}
+                                </strong></h6>
                             <div class="table-responsive">
                                 <table id="example" class="table mb-0 text-nowrap table-hover table-centered">
                                     <thead>
@@ -20,6 +50,7 @@
                                             <td class="th">Surname</th>
                                                 {{-- <td class="th">First Name</td> --}}
                                             <td class="th">Other Names</td>
+                                            <td class="th">Retirement Date</td>
                                             <td class="th">Date Of Birth</td>
                                             <td class="th">Employment Date</td>
                                             <td class="th">Details</td>
@@ -34,8 +65,9 @@
                                                 <td>{{ ucwords(strtolower($ret['surname'])) }}</td>
                                                 <td>{{ ucwords(strtolower($ret['first_name'])) }}</td>
                                                 {{-- <td>{{ $ret["middle_name"] }}</td> --}}
-                                                <td>{{ date_format(new DateTime($ret['dob']), 'jS F, Y') }}</td>
-                                                <td>{{ date_format(new DateTime($ret['first_appointment_date']), 'jS F, Y') }}
+                                                <td>{{ date_format(new DateTime($ret['retirement_date']), 'jS M, Y') }}</td>
+                                                <td>{{ date_format(new DateTime($ret['dob']), 'jS M, Y') }}</td>
+                                                <td>{{ date_format(new DateTime($ret['first_appointment_date']), 'jS M, Y') }}
                                                 </td>
                                                 <td class="align-middle">
                                                     <button class="btn btn-primary btn-xs" type="button"
@@ -51,8 +83,7 @@
                                                         data-mda="{{ $ret['mda'] }}" {{-- data-level="Level {{ $ret['level'] }}" --}}
                                                         data-step="Step {{ $ret['step'] }}"
                                                         data-photo="{{ asset('backend/assets/img/profile.jpg') }}"
-                                                        {{-- data-photo="{{ $ret['passport'] == null ? asset('backend/assets/img/profile.jpg') : $ret['passport'] }}" --}}
-                                                        data-rank="{{ $ret['rank'] }}">
+                                                        {{-- data-photo="{{ $ret['passport'] == null ? asset('backend/assets/img/profile.jpg') : $ret['passport'] }}" --}} data-rank="{{ $ret['rank'] }}">
                                                         View Details
                                                     </button>
                                                 </td>
@@ -158,5 +189,35 @@
 
     <script type="text/javascript">
         document.getElementById("incoming").classList.add('active');
+    </script>
+@endsection
+
+
+@section('customjs')
+    <script>
+        function validateInput(event) {
+            const input = event.target;
+            let value = input.value;
+
+            // Remove commas from the input value
+            value = value.replace(/,/g, '');
+
+            // Regular expression to match non-numeric and non-decimal characters
+            const nonNumericDecimalRegex = /[^0-9.]/g;
+
+            if (nonNumericDecimalRegex.test(value)) {
+                // If non-numeric or non-decimal characters are found, remove them from the input value
+                value = value.replace(nonNumericDecimalRegex, '');
+            }
+
+            // Ensure there is only one decimal point in the value
+            const decimalCount = value.split('.').length - 1;
+            if (decimalCount > 1) {
+                value = value.replace(/\./g, '');
+            }
+
+            // Assign the cleaned value back to the input field
+            input.value = value;
+        }
     </script>
 @endsection

@@ -838,7 +838,7 @@ class AdminController extends Controller
      */
     public function incomingPensioners($workgroup)
     {
-        $year = request()->year ?? date("Y");
+        $year = request()->retirement_year ?? date("Y");
 
         $baseUrl = env("CS_BASE_URL") . "/" . $year;
 
