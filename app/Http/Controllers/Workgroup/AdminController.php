@@ -12,7 +12,6 @@ use App\Models\PaymentConfig;
 use App\Models\PaymentRecords;
 use App\Models\PensionInformation;
 use App\Models\PersonalInformation;
-use App\Models\RetiringOfficer;
 use App\Models\TempPensioners;
 use App\Models\UploadedDocuments;
 use App\Models\User;
@@ -839,19 +838,21 @@ class AdminController extends Controller
      */
     public function incomingPensioners($workgroup)
     {
-        $baseUrl = env("CS_BASE_URL") . "/2024";
-        dd($baseUrl);
-        $response = Http::accept('application/json')->get($baseUrl);
+        $year = request()->year ?? date("Y");
 
-        dd(json_decode($response));
+        $baseUrl = env("CS_BASE_URL") . "/" . $year;
 
-        $employees = $response->collect("data");
+        $response = Http::accept('application/json')->withHeaders([
+            'Authorization' => "Bearer " . env('CS_BEARER'),
+        ])->get($baseUrl);
 
-        dd($employees);
+        $retiringOfficers = $response->collect("data");
 
-        $year             = request()->year ?? date("Y");
-        $retiringOfficers = RetiringOfficer::where("workgroup_id", $workgroup)->whereYear("retirement_date", $year)->get();
-        return view("workgroup.retiring_officers", compact("retiringOfficers"));
+        // foreach ($retiringOfficers as $ret) {
+        //     dd($ret);
+        // }
+        // $retiringOfficers = RetiringOfficer::where("workgroup_id", $workgroup)->whereYear("retirement_date", $year)->get();
+        return view("workgroup.retiring_officers", compact("retiringOfficers", "year"));
     }
 
     /**

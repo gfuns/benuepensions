@@ -212,3 +212,37 @@ $('#viewAuditDetails').on('show.bs.modal', function(event) {
     document.getElementById("voldvalues").innerHTML = oldvalues;
     document.getElementById("vnewvalues").innerHTML = newvalues;
 })
+
+
+
+$('#viewRetiree').on('show.bs.modal', function(event) {
+    var button = $(event.relatedTarget) // Button that triggered the modal
+    var surname = button.data('surname') // Extract info from data-* attributes
+    var firstname = button.data('firstname') // Extract info from data-* attributes
+    // var othernames = button.data('othernames') // Extract info from data-* attributes
+    var subhead = button.data('subhead') // Extract info from data-* attributes
+    var dob = button.data('dob') // Extract info from data-* attributes
+    var appointmentdate = button.data('appointmentdate') // Extract info from data-* attributes
+    var confirmationdate = button.data('confirmationdate') // Extract info from data-* attributes
+    var retirementdate = button.data('retirementdate') // Extract info from data-* attributes
+    var mda = button.data('mda') // Extract info from data-* attributes
+    var step = button.data('step') // Extract info from data-* attributes
+    var rank = button.data('rank') // Extract info from data-* attributes
+    var photo = button.data('photo') // Extract info from data-* attributes
+    // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+    // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+
+    var modal = $(this)
+    document.getElementById("vsubhead").innerHTML = subhead;
+    document.getElementById("vsurname").innerHTML = surname;
+    document.getElementById("vfirstname").innerHTML = firstname;
+    // document.getElementById("vothernames").innerHTML = othernames;
+    document.getElementById("vdob").innerHTML = dob;
+    document.getElementById("vappointmentdate").innerHTML = appointmentdate;
+    document.getElementById("vconfirmationdate").innerHTML = confirmationdate;
+    document.getElementById("vretirementdate").innerHTML = retirementdate;
+    document.getElementById("vmda").innerHTML = mda;
+    document.getElementById("vstep").innerHTML = step;
+    document.getElementById("vrank").innerHTML = rank;
+    document.getElementById("vphoto").src = photo;
+})

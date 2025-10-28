@@ -31,7 +31,9 @@ class CivilServiceController extends Controller
 
             $baseUrl = env("CS_BASE_URL") . "/" . $request->year;
 
-            $response = Http::accept('application/json')->get($baseUrl);
+            $response = Http::accept('application/json')->withHeaders([
+                'Authorization' => "Bearer " . env('CS_BEARER'),
+            ])->get($baseUrl);
 
             $employees = $response->collect("data");
 
