@@ -840,13 +840,27 @@ class AdminController extends Controller
     {
         $year = request()->retirement_year ?? date("Y");
 
-        $baseUrl = env("CS_BASE_URL") . "/" . $year;
+        if ($workgroup == 1) {
 
-        $response = Http::accept('application/json')->withHeaders([
-            'Authorization' => "Bearer " . env('CS_BEARER'),
-        ])->get($baseUrl);
+            //State Pension Commission
+            $baseUrl  = env("CS_BASE_URL") . "/" . $year;
+            $response = Http::accept('application/json')->withHeaders([
+                'Authorization' => "Bearer " . env('CS_BEARER'),
+            ])->get($baseUrl);
 
-        $retiringOfficers = $response->collect("data");
+            $retiringOfficers = $response->collect("data");
+
+        } else {
+
+            //Local Government Pension Commission
+            $baseUrl  = env("CS_BASE_URL") . "/" . $year;
+            $response = Http::accept('application/json')->withHeaders([
+                'Authorization' => "Bearer " . env('CS_BEARER'),
+            ])->get($baseUrl);
+
+            $retiringOfficers = $response->collect("data");
+
+        }
 
         // foreach ($retiringOfficers as $ret) {
         //     dd($ret);
