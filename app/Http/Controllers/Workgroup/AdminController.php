@@ -771,6 +771,55 @@ class AdminController extends Controller
     }
 
     /**
+     * updateGratuityDetails
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function updateGratuityDetails(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'pensioner_id'        => 'required',
+            'total_gratuity'      => 'required|numeric',
+            'pension_arrears'     => 'required|numeric',
+            'death_arrears'       => 'required|numeric',
+            'pension_arrears_30'  => 'required|numeric',
+            'pension_arrears_142' => 'required|numeric',
+            'pension_arrears_150' => 'required|numeric',
+            'federal_share'       => 'required|numeric',
+            'increment_arrears'   => 'required|numeric',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $grandTotal = ($request->total_gratuity + $request->pension_arrears + $request->death_arrears + $request->pension_arrears_30 + $request->pension_arrears_142 + $request->pension_arrears_150 + $request->federal_share + $request->increment_arrears);
+
+        $gratuityData                    = GratuityInformation::where("pensioner_id", $request->pensioner_id)->first();
+        $gratuityData->total_gratuity    = $request->total_gratuity;
+        $gratuityData->pension_arrears   = $request->pension_arrears;
+        $gratuityData->pa_5years         = $request->death_arrears;
+        $gratuityData->pa_30percent      = $request->pension_arrears_30;
+        $gratuityData->pa_142percent     = $request->pension_arrears_142;
+        $gratuityData->pa_150percent     = $request->pension_arrears_150;
+        $gratuityData->federal_share     = $request->federal_share;
+        $gratuityData->increment_arrears = $request->increment_arrears;
+        $gratuityData->grand_total       = $grandTotal;
+        if ($gratuityData->save()) {
+            toast('Pensioner Gratuity Information Updated Successfully.', 'success');
+            return back();
+        } else {
+            toast('Something Went Wrong. Please Try Again Later.', 'error');
+            return back();
+        }
+    }
+
+    /**
      * payroll
      *
      * @return void

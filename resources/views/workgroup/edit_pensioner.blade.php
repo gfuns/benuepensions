@@ -534,7 +534,8 @@
                                             <input type="text" name="total_gratuity" class="form-control"
                                                 id="totalGratuity" placeholder="Total Gratuity"
                                                 value="{{ $gratuityData->total_gratuity }}"
-                                                oninput="validateInput(event)" required />
+                                                onchange="getTotalGratuity(this.value)" oninput="validateInput(event)"
+                                                required />
 
                                             @error('total_gratuity')
                                                 <span class="" role="alert">
@@ -552,7 +553,8 @@
                                             <input type="text" name="pension_arrears" class="form-control"
                                                 id="pensionArrears" placeholder="Pension Arrears"
                                                 value="{{ $gratuityData->pension_arrears }}"
-                                                oninput="validateInput(event)" required />
+                                                onchange="getTotalGratuity(this.value)" oninput="validateInput(event)"
+                                                required />
 
                                             @error('pension_arrears')
                                                 <span class="" role="alert">
@@ -570,7 +572,7 @@
                                             <input type="text" name="death_arrears" class="form-control"
                                                 id="deathArrears" placeholder="5 Years Death Pension Arrears"
                                                 value="{{ $gratuityData->pa_5years }}" oninput="validateInput(event)"
-                                                required />
+                                                onchange="getTotalGratuity(this.value)" required />
 
                                             @error('death_arrears')
                                                 <span class="" role="alert">
@@ -588,7 +590,7 @@
                                             <input type="text" name="pension_arrears_30" class="form-control"
                                                 id="pensionArrears30" placeholder="Total 30% Pension Arrears"
                                                 value="{{ $gratuityData->pa_30percent }}" oninput="validateInput(event)"
-                                                required />
+                                                onchange="getTotalGratuity(this.value)" required />
 
                                             @error('pension_arrears_30')
                                                 <span class="" role="alert">
@@ -606,7 +608,7 @@
                                             <input type="text" name="pension_arrears_142" class="form-control"
                                                 id="pensionArrears142" placeholder="Total 142% Pension Arrears"
                                                 value="{{ $gratuityData->pa_142percent }}" oninput="validateInput(event)"
-                                                required />
+                                                onchange="getTotalGratuity(this.value)" required />
 
                                             @error('pension_arrears_142')
                                                 <span class="" role="alert">
@@ -624,7 +626,7 @@
                                             <input type="text" name="pension_arrears_150" class="form-control"
                                                 id="pensionArrears150" placeholder="Total 150% Pension Arrears"
                                                 value="{{ $gratuityData->pa_150percent }}" oninput="validateInput(event)"
-                                                required />
+                                                onchange="getTotalGratuity(this.value)" required />
 
                                             @error('pension_arrears_150')
                                                 <span class="" role="alert">
@@ -641,7 +643,7 @@
                                             <input type="text" name="federal_share" class="form-control"
                                                 id="federalShare" placeholder="Federal Share"
                                                 value="{{ $gratuityData->federal_share }}" oninput="validateInput(event)"
-                                                required />
+                                                onchange="getTotalGratuity(this.value)" required />
 
                                             @error('federal_share')
                                                 <span class="" role="alert">
@@ -659,7 +661,8 @@
                                             <input type="text" name="increment_arrears" class="form-control"
                                                 id="incrementArrears" placeholder="Total Of Any Other Increment Arrears"
                                                 value="{{ $gratuityData->increment_arrears }}"
-                                                oninput="validateInput(event)" required />
+                                                oninput="validateInput(event)" onchange="getTotalGratuity(this.value)"
+                                                required />
 
                                             @error('increment_arrears')
                                                 <span class="" role="alert">
@@ -676,7 +679,7 @@
                                             <input type="text" name="grand_total" class="form-control"
                                                 id="grandTotal" placeholder="Grand Total"
                                                 value="{{ $gratuityData->grand_total }}" oninput="validateInput(event)"
-                                                required readonly />
+                                                onchange="getTotalGratuity(this.value)" required readonly />
 
                                             @error('grand_total')
                                                 <span class="" role="alert">
@@ -711,6 +714,51 @@
 
 @section('customjs')
     <script>
+        function getTotalGratuity(a) {
+
+            var tag, dpa, pa, pa150, pa30, fes, pa142, tia;
+
+            tag = document.getElementById("totalGratuity").value;
+            tag = tag.replace(/\,/g, '');
+            tag = Number(tag);
+
+            dpa = document.getElementById("deathArrears").value;
+            dpa = dpa.replace(/\,/g, '');
+            dpa = Number(dpa);
+
+            pa = document.getElementById("pensionArrears").value;
+            pa = pa.replace(/\,/g, '');
+            pa = Number(pa);
+
+            pa150 = document.getElementById("pensionArrears150").value;
+            pa150 = pa150.replace(/\,/g, '');
+            pa150 = Number(pa150);
+
+            pa30 = document.getElementById("pensionArrears30").value;
+            pa30 = pa30.replace(/\,/g, '');
+            pa30 = Number(pa30);
+
+            fes = document.getElementById("federalShare").value;
+            fes = fes.replace(/\,/g, '');
+            fes = Number(fes);
+
+            pa142 = document.getElementById("pensionArrears142").value;
+            pa142 = pa142.replace(/\,/g, '');
+            pa142 = Number(pa142);
+
+            tia = document.getElementById("incrementArrears").value;
+            tia = tia.replace(/\,/g, '');
+            tia = Number(tia);
+
+
+            var sum = tag + dpa + pa + pa150 + pa30 + fes + pa142 + tia;
+            var fact = Math.pow(10, 2);
+            var gt = Math.floor(sum * fact) / fact;
+            // gt = gt.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+            // document.getElementById('gt').readOnly = true;
+            document.getElementById("grandTotal").value = gt;
+        }
+
         function validateInput(event) {
             const input = event.target;
             let value = input.value;
