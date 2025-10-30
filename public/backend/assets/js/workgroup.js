@@ -226,6 +226,7 @@ $('#viewRetiree').on('show.bs.modal', function(event) {
     var confirmationdate = button.data('confirmationdate') // Extract info from data-* attributes
     var retirementdate = button.data('retirementdate') // Extract info from data-* attributes
     var mda = button.data('mda') // Extract info from data-* attributes
+    var level = button.data('level') // Extract info from data-* attributes
     var step = button.data('step') // Extract info from data-* attributes
     var rank = button.data('rank') // Extract info from data-* attributes
     var photo = button.data('photo') // Extract info from data-* attributes
@@ -243,6 +244,7 @@ $('#viewRetiree').on('show.bs.modal', function(event) {
     document.getElementById("vretirementdate").innerHTML = retirementdate;
     document.getElementById("vmda").innerHTML = mda;
     document.getElementById("vstep").innerHTML = step;
+    document.getElementById("vlevel").innerHTML = level;
     document.getElementById("vrank").innerHTML = rank;
     document.getElementById("vphoto").src = photo;
 })

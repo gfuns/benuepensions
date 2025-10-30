@@ -80,10 +80,11 @@
                                                         data-appointmentdate="{{ date_format(new DateTime($ret['first_appointment_date']), 'jS F, Y') }}"
                                                         data-confirmationdate="{{ date_format(new DateTime($ret['confirmation_date']), 'jS F, Y') }}"
                                                         data-retirementdate="{{ date_format(new DateTime($ret['retirement_date']), 'jS F, Y') }}"
-                                                        data-mda="{{ $ret['mda'] }}" {{-- data-level="Level {{ $ret['level'] }}" --}}
+                                                        data-mda="{{ $ret['mda'] }}"
+                                                        data-level="Level {{ $ret['grade_level'] }}"
                                                         data-step="Step {{ $ret['step'] }}"
-                                                        data-photo="{{ asset('backend/assets/img/profile.jpg') }}"
-                                                        {{-- data-photo="{{ $ret['passport'] == null ? asset('backend/assets/img/profile.jpg') : $ret['passport'] }}" --}} data-rank="{{ $ret['rank'] }}">
+                                                        data-photo="{{ $ret['passport'] == null ? asset('backend/assets/img/profile.jpg') : $ret['passport'] }}"
+                                                        data-rank="{{ $ret['rank'] }}">
                                                         View Details
                                                     </button>
                                                 </td>
@@ -163,10 +164,10 @@
                                 <td class="" colspan="2"><span id="vmda"></span></td>
                             </tr>
 
-                            {{-- <tr>
+                            <tr>
                                 <td class="">Current Level</td>
                                 <td class="" colspan="2"><span id="vlevel"></span></td>
-                            </tr> --}}
+                            </tr>
 
                             <tr>
                                 <td class="">Current Step</td>
