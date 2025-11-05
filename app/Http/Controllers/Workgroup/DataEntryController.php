@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Workgroup;
 
 use App\Http\Controllers\Controller;
@@ -23,6 +22,15 @@ use Illuminate\Support\Facades\Validator;
 
 class DataEntryController extends Controller
 {
+    /**
+     * Create a new controller instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
 
     /**
      * dashboard
@@ -33,10 +41,10 @@ class DataEntryController extends Controller
     {
 
         $workGroup = app('WorkGroup')->getWorkGroup();
-        $params = [
-            "awaitingCapture" => IncomingPensioners::whereNull("user_id")->where("capture_status", "pending")->count(),
+        $params    = [
+            "awaitingCapture"   => IncomingPensioners::whereNull("user_id")->where("capture_status", "pending")->count(),
             "incompleteCapture" => IncomingPensioners::where("user_id", Auth::user()->id)->where("capture_status", "pending")->count(),
-            "captured" => PersonalInformation::where("user_id", Auth::user()->id)->where("capture_status", 'completed')->count(),
+            "captured"          => PersonalInformation::where("user_id", Auth::user()->id)->where("capture_status", 'completed')->count(),
         ];
         return view("entrystaff.dashboard", compact("params", "workGroup"));
 
@@ -73,7 +81,7 @@ class DataEntryController extends Controller
     public function initiateDataCapture(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'file_number' => 'required',
+            'file_number'  => 'required',
             'workgroup_id' => 'required',
         ]);
 
@@ -87,7 +95,7 @@ class DataEntryController extends Controller
         $pensioner = IncomingPensioners::withTrashed()->where("file_number", $request->file_number)->where("workgroup_id", $request->workgroup_id)->first();
         if (isset($pensioner)) {
             if ($pensioner->capture_status == "pending") {
-                if (!isset($pensioner->user_id)) {
+                if (! isset($pensioner->user_id)) {
                     $workgroup = $request->workgroup_id;
                     return view("entrystaff.new_capture", compact("pensioner", "workgroup"));
 
@@ -116,7 +124,7 @@ class DataEntryController extends Controller
     public function personalInformation($workgroup, $id)
     {
         $pensioner = IncomingPensioners::find($id);
-        $lgas = Lga::all();
+        $lgas      = Lga::all();
         return view("entrystaff.personal_information", compact("workgroup", "pensioner", "lgas"));
     }
 
@@ -130,17 +138,17 @@ class DataEntryController extends Controller
     public function storePersonalInfo(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'upload_id' => 'required',
+            'upload_id'         => 'required',
             'permanent_address' => 'required',
-            'nok_surname' => 'required',
-            'nok_first_name' => 'required',
-            'gender' => 'required',
-            'life_status' => 'required',
-            'nok_relationship' => 'required',
-            'payroll_status' => 'required',
-            'nok_address' => 'required',
-            'dob' => 'required',
-            'lga_origin' => 'required',
+            'nok_surname'       => 'required',
+            'nok_first_name'    => 'required',
+            'gender'            => 'required',
+            'life_status'       => 'required',
+            'nok_relationship'  => 'required',
+            'payroll_status'    => 'required',
+            'nok_address'       => 'required',
+            'dob'               => 'required',
+            'lga_origin'        => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -155,35 +163,35 @@ class DataEntryController extends Controller
 
             $pensioner = IncomingPensioners::find($request->upload_id);
             if (isset($pensioner)) {
-                $personalInfo = new PersonalInformation;
-                $personalInfo->workgroup_id = $pensioner->workgroup_id;
-                $personalInfo->user_id = Auth::user()->id;
-                $personalInfo->file_number = $pensioner->file_number;
-                $personalInfo->bippiis_number = $pensioner->bippiis_number;
-                $personalInfo->surname = $pensioner->surname;
-                $personalInfo->first_name = $pensioner->first_name;
-                $personalInfo->other_names = isset($request->other_names) ? $request->other_names : $pensioner->other_names;
-                $personalInfo->dob = $this->formatDate($request->dob);
-                $personalInfo->lga = $request->lga_origin;
-                $personalInfo->phone_number = $request->phone_number;
-                $personalInfo->gender = $request->gender;
+                $personalInfo                    = new PersonalInformation;
+                $personalInfo->workgroup_id      = $pensioner->workgroup_id;
+                $personalInfo->user_id           = Auth::user()->id;
+                $personalInfo->file_number       = $pensioner->file_number;
+                $personalInfo->bippiis_number    = $pensioner->bippiis_number;
+                $personalInfo->surname           = $pensioner->surname;
+                $personalInfo->first_name        = $pensioner->first_name;
+                $personalInfo->other_names       = isset($request->other_names) ? $request->other_names : $pensioner->other_names;
+                $personalInfo->dob               = $this->formatDate($request->dob);
+                $personalInfo->lga               = $request->lga_origin;
+                $personalInfo->phone_number      = $request->phone_number;
+                $personalInfo->gender            = $request->gender;
                 $personalInfo->permanent_address = $request->permanent_address;
-                $personalInfo->category = $request->life_status;
-                $personalInfo->payroll_status = $request->payroll_status;
-                $personalInfo->capture_location = Auth::user()->location_assigned;
+                $personalInfo->category          = $request->life_status;
+                $personalInfo->payroll_status    = $request->payroll_status;
+                $personalInfo->capture_location  = Auth::user()->location_assigned;
                 $personalInfo->save();
 
-                $nokInfo = new NextofKin;
-                $nokInfo->pensioner_id = $personalInfo->id;
-                $nokInfo->surname = $request->nok_surname;
-                $nokInfo->first_name = $request->nok_first_name;
-                $nokInfo->other_names = $request->nok_other_names;
-                $nokInfo->phone_number = $request->nok_phone;
+                $nokInfo                  = new NextofKin;
+                $nokInfo->pensioner_id    = $personalInfo->id;
+                $nokInfo->surname         = $request->nok_surname;
+                $nokInfo->first_name      = $request->nok_first_name;
+                $nokInfo->other_names     = $request->nok_other_names;
+                $nokInfo->phone_number    = $request->nok_phone;
                 $nokInfo->contact_address = $request->nok_address;
-                $nokInfo->relationship = $request->nok_relationship;
+                $nokInfo->relationship    = $request->nok_relationship;
                 $nokInfo->save();
 
-                $pensioner->user_id = Auth::user()->id;
+                $pensioner->user_id         = Auth::user()->id;
                 $pensioner->capture_tracker = "employment info";
                 $pensioner->save();
 
@@ -214,7 +222,7 @@ class DataEntryController extends Controller
     public function employmentInformation($workgroup, $id)
     {
         $pensioner = PersonalInformation::find($id);
-        $lgas = Lga::all();
+        $lgas      = Lga::all();
         return view("entrystaff.employment_information", compact("workgroup", "pensioner", "lgas"));
     }
 
@@ -229,17 +237,17 @@ class DataEntryController extends Controller
     public function storeEmploymentInfo(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'pensioner_id' => 'required',
+            'pensioner_id'     => 'required',
             'appointment_date' => 'required',
-            'years' => 'required',
-            'month' => 'required',
-            'last_promotion' => 'required',
-            'classification' => 'required',
-            'retirement_date' => 'required',
-            'rank' => 'required',
-            'lga_retired' => 'required',
-            'grade_level' => 'required',
-            'step' => 'required',
+            'years'            => 'required',
+            'month'            => 'required',
+            'last_promotion'   => 'required',
+            'classification'   => 'required',
+            'retirement_date'  => 'required',
+            'rank'             => 'required',
+            'lga_retired'      => 'required',
+            'grade_level'      => 'required',
+            'step'             => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -254,21 +262,21 @@ class DataEntryController extends Controller
 
             $pensioner = PersonalInformation::find($request->pensioner_id);
             if (isset($pensioner)) {
-                $employmentInfo = new EmploymentInformation;
-                $employmentInfo->pensioner_id = $pensioner->id;
+                $employmentInfo                   = new EmploymentInformation;
+                $employmentInfo->pensioner_id     = $pensioner->id;
                 $employmentInfo->appointment_date = $this->formatDate($request->appointment_date);
-                $employmentInfo->retirement_date = $this->formatDate($request->retirement_date);
-                $employmentInfo->promotion_date = $this->formatDate($request->last_promotion);
-                $employmentInfo->lga_retired = $request->lga_retired;
-                $employmentInfo->grade_level = $request->grade_level;
-                $employmentInfo->step = $request->step;
-                $employmentInfo->classification = $request->classification;
-                $employmentInfo->years_served = $request->years;
-                $employmentInfo->months_served = $request->month;
-                $employmentInfo->rank = $request->rank;
+                $employmentInfo->retirement_date  = $this->formatDate($request->retirement_date);
+                $employmentInfo->promotion_date   = $this->formatDate($request->last_promotion);
+                $employmentInfo->lga_retired      = $request->lga_retired;
+                $employmentInfo->grade_level      = $request->grade_level;
+                $employmentInfo->step             = $request->step;
+                $employmentInfo->classification   = $request->classification;
+                $employmentInfo->years_served     = $request->years;
+                $employmentInfo->months_served    = $request->month;
+                $employmentInfo->rank             = $request->rank;
                 $employmentInfo->save();
 
-                $data = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
+                $data                  = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
                 $data->capture_tracker = "pension info";
                 $data->save();
 
@@ -299,7 +307,7 @@ class DataEntryController extends Controller
     public function pensionInformation($workgroup, $id)
     {
         $pensioner = PersonalInformation::find($id);
-        $banks = Banks::all();
+        $banks     = Banks::all();
         return view("entrystaff.pension_information", compact("workgroup", "pensioner", "banks"));
     }
 
@@ -313,13 +321,13 @@ class DataEntryController extends Controller
     public function storePensionInfo(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'pensioner_id' => 'required',
-            'annual_pension' => 'required',
+            'pensioner_id'            => 'required',
+            'annual_pension'          => 'required',
             'initial_monthly_pension' => 'required',
             'current_monthly_pension' => 'required',
-            'bank' => 'required',
-            'account_number' => 'required',
-            'bvn' => 'required',
+            'bank'                    => 'required',
+            'account_number'          => 'required',
+            'bvn'                     => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -334,19 +342,19 @@ class DataEntryController extends Controller
 
             $pensioner = PersonalInformation::find($request->pensioner_id);
             if (isset($pensioner)) {
-                $pensionInfo = new PensionInformation;
-                $pensionInfo->pensioner_id = $pensioner->id;
-                $pensionInfo->annual_pension = $request->annual_pension;
+                $pensionInfo                          = new PensionInformation;
+                $pensionInfo->pensioner_id            = $pensioner->id;
+                $pensionInfo->annual_pension          = $request->annual_pension;
                 $pensionInfo->initial_monthly_pension = $request->initial_monthly_pension;
                 $pensionInfo->current_monthly_pension = $request->current_monthly_pension;
                 $pensionInfo->save();
 
-                $pensioner->bank = $request->bank;
+                $pensioner->bank           = $request->bank;
                 $pensioner->account_number = $request->account_number;
-                $pensioner->bvn = $request->bvn;
+                $pensioner->bvn            = $request->bvn;
                 $pensioner->save();
 
-                $data = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
+                $data                  = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
                 $data->capture_tracker = "gratuity info";
                 $data->save();
 
@@ -390,16 +398,16 @@ class DataEntryController extends Controller
     public function storeGratuityInfo(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'pensioner_id' => 'required',
-            'total_gratuity' => 'required',
-            'pension_arrears5' => 'required',
-            'pension_arrears' => 'required',
-            'pension_arrears150' => 'required',
-            'pension_arrears30' => 'required',
-            'federal_share' => 'required',
-            'pension_arrears142' => 'required',
+            'pensioner_id'            => 'required',
+            'total_gratuity'          => 'required',
+            'pension_arrears5'        => 'required',
+            'pension_arrears'         => 'required',
+            'pension_arrears150'      => 'required',
+            'pension_arrears30'       => 'required',
+            'federal_share'           => 'required',
+            'pension_arrears142'      => 'required',
             'other_increment_arrears' => 'required',
-            'grand_total' => 'required',
+            'grand_total'             => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -414,20 +422,20 @@ class DataEntryController extends Controller
 
             $pensioner = PersonalInformation::find($request->pensioner_id);
             if (isset($pensioner)) {
-                $gratuityInfo = new GratuityInformation;
-                $gratuityInfo->pensioner_id = $pensioner->id;
-                $gratuityInfo->total_gratuity = $request->total_gratuity;
-                $gratuityInfo->pension_arrears = $request->pension_arrears;
-                $gratuityInfo->pa_5years = $request->pension_arrears5;
-                $gratuityInfo->pa_30percent = $request->pension_arrears30;
-                $gratuityInfo->pa_150percent = $request->pension_arrears150;
-                $gratuityInfo->pa_142percent = $request->pension_arrears142;
-                $gratuityInfo->federal_share = $request->federal_share;
+                $gratuityInfo                    = new GratuityInformation;
+                $gratuityInfo->pensioner_id      = $pensioner->id;
+                $gratuityInfo->total_gratuity    = $request->total_gratuity;
+                $gratuityInfo->pension_arrears   = $request->pension_arrears;
+                $gratuityInfo->pa_5years         = $request->pension_arrears5;
+                $gratuityInfo->pa_30percent      = $request->pension_arrears30;
+                $gratuityInfo->pa_150percent     = $request->pension_arrears150;
+                $gratuityInfo->pa_142percent     = $request->pension_arrears142;
+                $gratuityInfo->federal_share     = $request->federal_share;
                 $gratuityInfo->increment_arrears = $request->other_increment_arrears;
-                $gratuityInfo->grand_total = preg_replace("/,/", "", $request->grand_total);
+                $gratuityInfo->grand_total       = preg_replace("/,/", "", $request->grand_total);
                 $gratuityInfo->save();
 
-                $data = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
+                $data                  = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
                 $data->capture_tracker = "document upload";
                 $data->save();
 
@@ -465,9 +473,9 @@ class DataEntryController extends Controller
     public function storeDocument(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'pensioner_id' => 'required',
+            'pensioner_id'   => 'required',
             'document_title' => 'required',
-            'document' => 'image|mimes:jpeg,png,jpg|max:200',
+            'document'       => 'image|mimes:jpeg,png,jpg|max:200',
         ]);
 
         if ($validator->fails()) {
@@ -482,20 +490,20 @@ class DataEntryController extends Controller
 
             $pensioner = PersonalInformation::find($request->pensioner_id);
             if (isset($pensioner)) {
-                $document = new UploadedDocuments;
-                $document->pensioner_id = $pensioner->id;
-                $document->user_id = Auth::user()->id;
+                $document                 = new UploadedDocuments;
+                $document->pensioner_id   = $pensioner->id;
+                $document->user_id        = Auth::user()->id;
                 $document->document_title = $request->document_title;
                 if ($request->has('document')) {
-                    $image = $request->file('document');
+                    $image    = $request->file('document');
                     $filename = "/images/pensionerdocs/" . time() . "." . $image->getClientOriginalName();
-                    $path = public_path('/images/pensionerdocs/');
+                    $path     = public_path('/images/pensionerdocs/');
                     $image->move($path, $filename);
                 }
                 $document->document = $filename;
                 $document->save();
 
-                $data = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
+                $data                  = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
                 $data->capture_tracker = "preview";
                 $data->save();
 
@@ -577,8 +585,8 @@ class DataEntryController extends Controller
         DB::beginTransaction();
         try {
 
-            $pensioner = PersonalInformation::find($request->pensioner_id);
-            $data = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
+            $pensioner            = PersonalInformation::find($request->pensioner_id);
+            $data                 = IncomingPensioners::where("file_number", $pensioner->file_number)->first();
             $data->capture_status = "captured";
             $data->save();
 
@@ -619,7 +627,7 @@ class DataEntryController extends Controller
     public function trackDataCapture(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'file_number' => 'required',
+            'file_number'  => 'required',
             'workgroup_id' => 'required',
         ]);
 
@@ -712,7 +720,7 @@ class DataEntryController extends Controller
     public function searchPensioner(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'file_number' => 'required',
+            'file_number'  => 'required',
             'workgroup_id' => 'required',
         ]);
 
@@ -760,7 +768,7 @@ class DataEntryController extends Controller
     public function retrievePensionerConfig(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'file_number' => 'required',
+            'file_number'  => 'required',
             'workgroup_id' => 'required',
         ]);
 
@@ -817,9 +825,9 @@ class DataEntryController extends Controller
     public function storePaymentConfiguration(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'pensioner_id' => 'required',
-            'gratuity_owed' => 'required', // Total Gratuity Owed
-            'arrears_owed' => 'required', //Total Pension Arrears Owed
+            'pensioner_id'     => 'required',
+            'gratuity_owed'    => 'required', // Total Gratuity Owed
+            'arrears_owed'     => 'required', //Total Pension Arrears Owed
             'amount_collected' => 'required', // Amount Collected After Retirement
         ]);
 
@@ -830,9 +838,9 @@ class DataEntryController extends Controller
             return back();
         }
 
-        $status = null;
-        $gratuityOwed = preg_replace("/,/", "", $request->gratuity_owed);
-        $arrearsOwed = preg_replace("/,/", "", $request->arrears_owed);
+        $status          = null;
+        $gratuityOwed    = preg_replace("/,/", "", $request->gratuity_owed);
+        $arrearsOwed     = preg_replace("/,/", "", $request->arrears_owed);
         $amountCollected = preg_replace("/,/", "", $request->amount_collected);
 
         //We Get The Total Amount Arrears Pensioner is Owed
@@ -843,40 +851,40 @@ class DataEntryController extends Controller
 
         //If Total Gratuity Owed is Less Than The Overtime
         if ($balance < 0) {
-            $gratuityBalance = 0; // Total Gratuity Owed is Exhausted and Control Moves to Pension Arrears
+            $gratuityBalance = 0;                              // Total Gratuity Owed is Exhausted and Control Moves to Pension Arrears
             $computedArrears = ($arrearsOwed - abs($balance)); //We Subtract d rem overtime from Pension Arrears
 
             //If Pension Arrears is Less than the remaining Overtime
             if ($computedArrears < 0) {
-                $arrearsBalance = 0; //Pension Arrears is Exhausted
-                $overpayment = abs($computedArrears); // We Keep Record of the Overtime Balance
-                $status = "blocked";
+                $arrearsBalance = 0;                     //Pension Arrears is Exhausted
+                $overpayment    = abs($computedArrears); // We Keep Record of the Overtime Balance
+                $status         = "blocked";
             } else {
                 $arrearsBalance = $computedArrears;
-                $overpayment = 0;
-                $status = "active";
+                $overpayment    = 0;
+                $status         = "active";
             }
 
         } else {
-            $gratuityBalance = $balance; //Gratuity balance is (Total Grtuity Owed - Overtime )
-            $arrearsBalance = $arrearsOwed; //Total Pension Arrears Remains Unchanged
-            $overpayment = 0;
-            $status = "active"; //Amount Collected After Retirement Has Been Totally Deducted
+            $gratuityBalance = $balance;     //Gratuity balance is (Total Grtuity Owed - Overtime )
+            $arrearsBalance  = $arrearsOwed; //Total Pension Arrears Remains Unchanged
+            $overpayment     = 0;
+            $status          = "active"; //Amount Collected After Retirement Has Been Totally Deducted
         }
 
-        $pensioner = PersonalInformation::find($request->pensioner_id);
-        $config = new PaymentConfig;
-        $config->pensioner_id = $pensioner->id;
-        $config->user_id = Auth::user()->id;
-        $config->gratuity_owed = $gratuityBalance;
-        $config->arrears_owed = $arrearsBalance;
+        $pensioner                = PersonalInformation::find($request->pensioner_id);
+        $config                   = new PaymentConfig;
+        $config->pensioner_id     = $pensioner->id;
+        $config->user_id          = Auth::user()->id;
+        $config->gratuity_owed    = $gratuityBalance;
+        $config->arrears_owed     = $arrearsBalance;
         $config->gratuity_running = $gratuityBalance;
-        $config->arrears_running = $arrearsBalance;
-        $config->total_running = ($gratuityBalance + $arrearsBalance);
-        $config->total = $totalAmountOwed;
+        $config->arrears_running  = $arrearsBalance;
+        $config->total_running    = ($gratuityBalance + $arrearsBalance);
+        $config->total            = $totalAmountOwed;
         $config->amount_collected = $amountCollected;
-        $config->overpayment = $overpayment;
-        $config->status = $status;
+        $config->overpayment      = $overpayment;
+        $config->status           = $status;
         if ($config->save()) {
             return redirect()->route("de.documentPensionerPayment", [$pensioner->workgroup_id, $pensioner->id]);
         } else {
@@ -884,24 +892,24 @@ class DataEntryController extends Controller
             return back();
         }
 
-        if ($overpay < 0) { //If Total Gratuity Owed is Less Than The Overtime
-            $bal_tgo = 0; // Total Gratuity Owed is Exhausted and Control Moves to Pension Arrears
+        if ($overpay < 0) {                //If Total Gratuity Owed is Less Than The Overtime
+            $bal_tgo      = 0;                 // Total Gratuity Owed is Exhausted and Control Moves to Pension Arrears
             $bal_tpa_calc = $overpay + $t_p_a; //We Subtract d rem overtime from Pension Arrears
 
-            if ($bal_tpa_calc < 0) { //If Pension Arrears is Less than the remaining Overtime
-                $bal_tpa = 0; //Pension Arrears is Exhausted
+            if ($bal_tpa_calc < 0) {  //If Pension Arrears is Less than the remaining Overtime
+                $bal_tpa = 0;             //Pension Arrears is Exhausted
                 $bal_acr = $bal_tpa_calc; // We Keep Record of the Overtime Balance
-                $status = "Blocked";
+                $status  = "Blocked";
             } else {
                 $bal_tpa = $bal_tpa_calc;
                 $bal_acr = 0;
-                $status = "Active";
+                $status  = "Active";
             }
         } else {
             $bal_tgo = $overpay; //Gratuity balance is (Total Grtuity Owed - Overtime )
-            $bal_tpa = $t_p_a; //Total Pension Arrears Remains Unchanged
+            $bal_tpa = $t_p_a;   //Total Pension Arrears Remains Unchanged
             $bal_acr = 0;
-            $status = "Active"; //Amount Collected After Retirement Has Been Totally Deducted
+            $status  = "Active"; //Amount Collected After Retirement Has Been Totally Deducted
         }
 
     }
@@ -917,18 +925,18 @@ class DataEntryController extends Controller
     public function documentPensionerPayment($workgroup, $id)
     {
         $pensioner = PersonalInformation::find($id);
-        $config = PaymentConfig::where("pensioner_id", $pensioner->id)->first();
-        $banks = Banks::all();
+        $config    = PaymentConfig::where("pensioner_id", $pensioner->id)->first();
+        $banks     = Banks::all();
         if ($config->status == "active") {
             return view("entrystaff.document_payment", compact("pensioner", "banks"));
         } else if ($config->status == "blocked") {
-            $totals = (float) ($pensioner->gratuity->total_gratuity + $pensioner->gratuity->pension_arrears);
+            $totals  = (float) ($pensioner->gratuity->total_gratuity + $pensioner->gratuity->pension_arrears);
             $balance = (float) ($totals - $config->amount_collected);
             return view("entrystaff.blocked_file", compact("pensioner", "totals", "balance"));
         } else {
             $paymentHistory = PaymentRecords::where("pensioner_id", $pensioner->id)->get();
-            $totalGratuity = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
-            $totalArrears = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
+            $totalGratuity  = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
+            $totalArrears   = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
             return view("entrystaff.closed_file", compact("paymentHistory", "pensioner", "totalGratuity", "totalArrears"));
         }
 
@@ -947,8 +955,8 @@ class DataEntryController extends Controller
             'pensioner_id' => 'required',
             'payment_date' => 'required',
             'payment_type' => 'required',
-            'pv_number' => 'required',
-            'amount_paid' => 'required',
+            'pv_number'    => 'required',
+            'amount_paid'  => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -958,7 +966,7 @@ class DataEntryController extends Controller
             return back();
         }
 
-        $amount = $request->amount_paid;
+        $amount    = $request->amount_paid;
         $pensioner = PersonalInformation::find($request->pensioner_id);
         if (isset($pensioner)) {
             try {
@@ -967,15 +975,15 @@ class DataEntryController extends Controller
                 $config = PaymentConfig::where("pensioner_id", $pensioner->id)->first();
 
                 if ($request->payment_type == "gratuity") {
-                    $arrearsBalance = $config->arrears_running;
+                    $arrearsBalance  = $config->arrears_running;
                     $previousBalance = $config->gratuity_running;
                     if ($previousBalance <= 0) {
                         toast('Gratuity Owed This Pensioner Is 0. Request Failed', 'error');
                         return back();
                     } else {
-                        $gratuityBalance = (float) ($config->gratuity_running - $amount);
+                        $gratuityBalance          = (float) ($config->gratuity_running - $amount);
                         $config->gratuity_running = $gratuityBalance;
-                        $config->total_running = ($gratuityBalance + $arrearsBalance);
+                        $config->total_running    = ($gratuityBalance + $arrearsBalance);
                         $config->save();
                     }
 
@@ -986,9 +994,9 @@ class DataEntryController extends Controller
                         toast('Pension Arrears Owed This Pensioner Is 0. Request Failed', 'error');
                         return back();
                     } else {
-                        $arrearsBalance = (float) ($config->arrears_running - $amount);
+                        $arrearsBalance          = (float) ($config->arrears_running - $amount);
                         $config->arrears_running = $arrearsBalance;
-                        $config->total_running = ($gratuityBalance + $arrearsBalance);
+                        $config->total_running   = ($gratuityBalance + $arrearsBalance);
                         $config->save();
                     }
 
@@ -1005,19 +1013,19 @@ class DataEntryController extends Controller
                     $config->save();
                 }
 
-                $payment = new PaymentRecords;
-                $payment->pensioner_id = $pensioner->id;
-                $payment->workgroup_id = $pensioner->workgroup_id;
-                $payment->user_id = Auth::user()->id;
-                $payment->payment_date = $this->formatDate($request->payment_date);
-                $payment->payment_type = $request->payment_type;
-                $payment->pv_number = $request->pv_number;
-                $payment->bank = $pensioner->bank;
-                $payment->account_number = $pensioner->account_number;
-                $payment->amount = $request->amount_paid;
+                $payment                   = new PaymentRecords;
+                $payment->pensioner_id     = $pensioner->id;
+                $payment->workgroup_id     = $pensioner->workgroup_id;
+                $payment->user_id          = Auth::user()->id;
+                $payment->payment_date     = $this->formatDate($request->payment_date);
+                $payment->payment_type     = $request->payment_type;
+                $payment->pv_number        = $request->pv_number;
+                $payment->bank             = $pensioner->bank;
+                $payment->account_number   = $pensioner->account_number;
+                $payment->amount           = $request->amount_paid;
                 $payment->gratuity_balance = $gratuityBalance;
-                $payment->arrears_balance = $arrearsBalance;
-                $payment->net_balance = ($gratuityBalance + $arrearsBalance);
+                $payment->arrears_balance  = $arrearsBalance;
+                $payment->net_balance      = ($gratuityBalance + $arrearsBalance);
                 $payment->save();
 
                 DB::commit();
@@ -1062,7 +1070,7 @@ class DataEntryController extends Controller
     public function retrievePensionerPayments(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'file_number' => 'required',
+            'file_number'  => 'required',
             'workgroup_id' => 'required',
         ]);
 
@@ -1105,17 +1113,17 @@ class DataEntryController extends Controller
             if (isset($config)) {
                 if ($config->status == "active") {
                     $paymentHistory = PaymentRecords::where("pensioner_id", $pensioner->id)->get();
-                    $totalGratuity = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
-                    $totalArrears = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
+                    $totalGratuity  = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
+                    $totalArrears   = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
                     return view("entrystaff.pensioner_payments", compact("paymentHistory", "pensioner", "totalGratuity", "totalArrears"));
                 } else if ($config->status == "blocked") {
-                    $totals = (float) ($pensioner->gratuity->total_gratuity + $pensioner->gratuity->pension_arrears);
+                    $totals  = (float) ($pensioner->gratuity->total_gratuity + $pensioner->gratuity->pension_arrears);
                     $balance = (float) ($totals - $config->amount_collected);
                     return view("entrystaff.blocked_file", compact("pensioner", "totals", "balance"));
                 } else {
                     $paymentHistory = PaymentRecords::where("pensioner_id", $pensioner->id)->get();
-                    $totalGratuity = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
-                    $totalArrears = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
+                    $totalGratuity  = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "gratuity")->sum("amount");
+                    $totalArrears   = PaymentRecords::where("pensioner_id", $pensioner->id)->where("payment_type", "pension arrears")->sum("amount");
                     return view("entrystaff.closed_file", compact("paymentHistory", "pensioner", "totalGratuity", "totalArrears"));
                 }
             } else {
@@ -1166,11 +1174,11 @@ class DataEntryController extends Controller
     public function updatePensionerDetails(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'pensioner_id' => 'required',
-            'phone_number' => 'required',
+            'pensioner_id'      => 'required',
+            'phone_number'      => 'required',
             'permanent_address' => 'required',
-            'nok_phone_number' => 'required',
-            'nok_address' => 'required',
+            'nok_phone_number'  => 'required',
+            'nok_address'       => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -1185,13 +1193,13 @@ class DataEntryController extends Controller
             $pensioner = PersonalInformation::find($request->pensioner_id);
             if (isset($pensioner)) {
 
-                $pensioner->phone_number = $request->phone_number;
+                $pensioner->phone_number      = $request->phone_number;
                 $pensioner->permanent_address = $request->permanent_address;
                 $pensioner->save();
 
                 $nok = NextofKin::where("pensioner_id", $pensioner->id)->first();
                 if (isset($nok)) {
-                    $nok->phone_number = $request->nok_phone_number;
+                    $nok->phone_number    = $request->nok_phone_number;
                     $nok->contact_address = $request->nok_address;
                     $nok->save();
                 }
@@ -1223,8 +1231,8 @@ class DataEntryController extends Controller
      */
     public function formatDate($date)
     {
-        $date = str_replace('/', '-', $date);
-        $newDate = date('Y-m-d', strtotime($date));
+        $date          = str_replace('/', '-', $date);
+        $newDate       = date('Y-m-d', strtotime($date));
         $formattedDate = new DateTime($newDate);
         return $formattedDate;
     }

@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
@@ -17,6 +16,16 @@ use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
+
+    /**
+     * Create a new controller instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
 
     /**
      * dashboard
@@ -50,8 +59,8 @@ class AdminController extends Controller
     {
 
         $validator = Validator::make($request->all(), [
-            'current_password' => 'required',
-            'new_password' => 'required',
+            'current_password'      => 'required',
+            'new_password'          => 'required',
             'password_confirmation' => 'required',
         ]);
 
@@ -64,7 +73,7 @@ class AdminController extends Controller
 
         $user = Auth::user();
 
-        if (!Hash::check($request->current_password, $user->password)) {
+        if (! Hash::check($request->current_password, $user->password)) {
             toast('Invalid Current Password Provided.', 'error');
             return back();
         } else {
@@ -129,7 +138,7 @@ class AdminController extends Controller
             return back();
         }
 
-        $role = new UserRoles;
+        $role       = new UserRoles;
         $role->role = $request->role;
         if ($role->save()) {
             toast('User Role Created Successfully', 'success');
@@ -151,7 +160,7 @@ class AdminController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'role_id' => 'required|numeric',
-            'role' => 'required',
+            'role'    => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -167,7 +176,7 @@ class AdminController extends Controller
             return back();
         }
 
-        $role = UserRoles::find($request->role_id);
+        $role       = UserRoles::find($request->role_id);
         $role->role = $request->role;
         if ($role->save()) {
             toast('User Role Updated Successfully', 'success');
@@ -187,7 +196,7 @@ class AdminController extends Controller
      */
     public function managePermissions($id)
     {
-        $role = UserRoles::find($id);
+        $role             = UserRoles::find($id);
         $platformFeatures = PlatformFeatures::all();
         return view('admin.manage_permissions', compact('role', 'platformFeatures'));
     }
@@ -202,8 +211,8 @@ class AdminController extends Controller
      */
     public function grantFeaturePermission($role, $feature)
     {
-        $permission = new UserPermissions;
-        $permission->role_id = $role;
+        $permission             = new UserPermissions;
+        $permission->role_id    = $role;
         $permission->feature_id = $feature;
         if ($permission->save()) {
             toast('Feature Permission Granted', 'success');
@@ -244,7 +253,7 @@ class AdminController extends Controller
      */
     public function grantCreatePermission($role, $feature)
     {
-        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission             = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         $permission->can_create = 1;
         if ($permission->save()) {
             toast('Can Create Permission Granted', 'success');
@@ -265,7 +274,7 @@ class AdminController extends Controller
      */
     public function revokeCreatePermission($role, $feature)
     {
-        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission             = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         $permission->can_create = 0;
         if ($permission->save()) {
             toast('Can Create Permission Revoked', 'success');
@@ -286,7 +295,7 @@ class AdminController extends Controller
      */
     public function grantEditPermission($role, $feature)
     {
-        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission           = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         $permission->can_edit = 1;
         if ($permission->save()) {
             toast('Can Edit Permission Granted', 'success');
@@ -307,7 +316,7 @@ class AdminController extends Controller
      */
     public function revokeEditPermission($role, $feature)
     {
-        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission           = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         $permission->can_edit = 0;
         if ($permission->save()) {
             toast('Can Edit Permission Revoked', 'success');
@@ -328,7 +337,7 @@ class AdminController extends Controller
      */
     public function grantDeletePermission($role, $feature)
     {
-        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission             = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         $permission->can_delete = 1;
         if ($permission->save()) {
             toast('Can Delete Permission Granted', 'success');
@@ -349,7 +358,7 @@ class AdminController extends Controller
      */
     public function revokeDeletePermission($role, $feature)
     {
-        $permission = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
+        $permission             = UserPermissions::where("role_id", $role)->where("feature_id", $feature)->first();
         $permission->can_delete = 0;
         if ($permission->save()) {
             toast('Can Delete Permission Revoked', 'success');
@@ -368,18 +377,18 @@ class AdminController extends Controller
     public function administrators()
     {
         $administrators = User::all();
-        $userRoles = UserRoles::all();
-        $workgroups = WorkGroup::all();
+        $userRoles      = UserRoles::all();
+        $workgroups     = WorkGroup::all();
         return view("admin.administrators", compact("administrators", "userRoles", "workgroups"));
     }
 
     public function storeAdmin(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'surname' => 'required',
-            'first_name' => 'required',
-            'email' => 'required|unique:users',
-            'workgroup' => 'required',
+            'surname'       => 'required',
+            'first_name'    => 'required',
+            'email'         => 'required|unique:users',
+            'workgroup'     => 'required',
             'assigned_role' => 'required',
         ]);
 
@@ -392,16 +401,16 @@ class AdminController extends Controller
 
         $password = $request->first_name . "1#";
 
-        $admin = new User;
-        $admin->surname = $request->surname;
-        $admin->first_name = $request->first_name;
-        $admin->other_names = $request->other_names;
-        $admin->email = $request->email;
-        $admin->phone = $request->phone_number;
+        $admin               = new User;
+        $admin->surname      = $request->surname;
+        $admin->first_name   = $request->first_name;
+        $admin->other_names  = $request->other_names;
+        $admin->email        = $request->email;
+        $admin->phone        = $request->phone_number;
         $admin->workgroup_id = $request->workgroup;
-        $admin->role_id = $request->assigned_role;
-        $admin->password = Hash::make($password);
-        $admin->token = Str::random(16);
+        $admin->role_id      = $request->assigned_role;
+        $admin->password     = Hash::make($password);
+        $admin->token        = Str::random(16);
         if ($admin->save()) {
             toast('Administrator Added Successfully', 'success');
             return back();
@@ -420,10 +429,10 @@ class AdminController extends Controller
     public function updateAdmin(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'admin_id' => 'required|numeric',
-            'surname' => 'required',
-            'first_name' => 'required',
-            'email' => 'required',
+            'admin_id'      => 'required|numeric',
+            'surname'       => 'required',
+            'first_name'    => 'required',
+            'email'         => 'required',
             'assigned_role' => 'required',
         ]);
 
@@ -434,13 +443,13 @@ class AdminController extends Controller
             return back();
         }
 
-        $admin = User::find($request->admin_id);
-        $admin->surname = $request->surname;
-        $admin->first_name = $request->first_name;
+        $admin              = User::find($request->admin_id);
+        $admin->surname     = $request->surname;
+        $admin->first_name  = $request->first_name;
         $admin->other_names = $request->other_names;
-        $admin->email = $request->email;
-        $admin->phone = $request->phone_number;
-        $admin->role_id = $request->assigned_role;
+        $admin->email       = $request->email;
+        $admin->phone       = $request->phone_number;
+        $admin->role_id     = $request->assigned_role;
         if ($admin->save()) {
             toast('Administrator Updated Successfully', 'success');
             return back();
@@ -460,7 +469,7 @@ class AdminController extends Controller
      */
     public function suspendAdmin($id)
     {
-        $admin = User::find($id);
+        $admin         = User::find($id);
         $admin->status = "suspended";
         if ($admin->save()) {
             toast('Administrator Account Suspended', 'success');
@@ -481,7 +490,7 @@ class AdminController extends Controller
      */
     public function activateAdmin($id)
     {
-        $admin = User::find($id);
+        $admin         = User::find($id);
         $admin->status = "active";
         if ($admin->save()) {
             toast('Administrator Account Activated', 'success');
@@ -516,7 +525,7 @@ class AdminController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'workgroup' => 'required',
-            'code' => 'required',
+            'code'      => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -526,9 +535,9 @@ class AdminController extends Controller
             return back();
         }
 
-        $wg = new WorkGroup;
+        $wg            = new WorkGroup;
         $wg->workgroup = $request->workgroup;
-        $wg->code = $request->code;
+        $wg->code      = $request->code;
         if ($wg->save()) {
             toast('Work Group Created Successfully', 'success');
             return back();
@@ -549,8 +558,8 @@ class AdminController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'workgroup_id' => 'required',
-            'workgroup' => 'required',
-            'code' => 'required',
+            'workgroup'    => 'required',
+            'code'         => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -560,9 +569,9 @@ class AdminController extends Controller
             return back();
         }
 
-        $wg = WorkGroup::find($request->workgroup_id);
+        $wg            = WorkGroup::find($request->workgroup_id);
         $wg->workgroup = $request->workgroup;
-        $wg->code = $request->code;
+        $wg->code      = $request->code;
         if ($wg->save()) {
             toast('Work Group Updated Successfully', 'success');
             return back();

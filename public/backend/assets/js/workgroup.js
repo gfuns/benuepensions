@@ -248,3 +248,5 @@ $('#viewRetiree').on('show.bs.modal', function(event) {
     document.getElementById("vrank").innerHTML = rank;
     document.getElementById("vphoto").src = photo;
 })
+
+

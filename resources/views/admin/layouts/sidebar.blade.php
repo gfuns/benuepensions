@@ -51,6 +51,13 @@
                     </a>
                 </li>
 
+                <li id="paychart" class="nav-item mb-3">
+                    <a href="{{ route('admin.paychartConfig') }}">
+                        <i class="fas fa-network-wired"></i>
+                        <p>Paychart Configuration</p>
+                    </a>
+                </li>
+
                 <li id="roles" class="nav-item mb-3">
                     <a href="{{ route('admin.manageRoles') }}">
                         <i class="fas fa-key"></i>

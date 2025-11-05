@@ -96,3 +96,4 @@ Route::get('/master/dashboard', [App\Http\Controllers\HomeController::class, 'in
 require __DIR__ . '/workgroup.php';
 require __DIR__ . '/dataentry.php';
 require __DIR__ . '/reports.php';
+require __DIR__ . '/payroll.php';

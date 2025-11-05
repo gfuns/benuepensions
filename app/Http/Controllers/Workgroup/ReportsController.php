@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Workgroup;
 
 use App\Http\Controllers\Controller;
@@ -16,6 +15,16 @@ use \Carbon\Carbon;
 
 class ReportsController extends Controller
 {
+    /**
+     * Create a new controller instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
+
     /**
      * allPensioners
      *
@@ -87,7 +96,7 @@ class ReportsController extends Controller
      */
     public function pensionerByCategory($workgroup, $category)
     {
-        $category = $category == 1 ? "life pensioner" : "deceased";
+        $category   = $category == 1 ? "life pensioner" : "deceased";
         $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")->where("category", $category)->get();
         return view("workgroup.reports.categorized_pensioners", compact("pensioners", "category"));
     }
@@ -103,7 +112,7 @@ class ReportsController extends Controller
     public function pensionerByClassification($workgroup, $classification)
     {
         $classification = $classification == 1 ? "Local Government Staff" : "Primary School Teacher";
-        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+        $pensioners     = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
             ->whereHas('employment', function ($query) use ($classification) {
                 $query->where('classification', $classification);
             })->get();
@@ -121,8 +130,8 @@ class ReportsController extends Controller
      */
     public function pensionerByCatPay($workgroup, $category, $payroll)
     {
-        $category = $category == 1 ? "life pensioner" : "deceased";
-        $payroll = $payroll == 1 ? "on payroll" : "not on payroll";
+        $category   = $category == 1 ? "life pensioner" : "deceased";
+        $payroll    = $payroll == 1 ? "on payroll" : "not on payroll";
         $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")->where("category", $category)->where("payroll_status", $payroll)->get();
         return view("workgroup.reports.pensioners_by_catpay", compact("pensioners", "category", "payroll"));
     }
@@ -138,9 +147,9 @@ class ReportsController extends Controller
      */
     public function pensionerByCatClass($workgroup, $category, $classification)
     {
-        $category = $category == 1 ? "life pensioner" : "deceased";
+        $category       = $category == 1 ? "life pensioner" : "deceased";
         $classification = $classification == 1 ? "Local Government Staff" : "Primary School Teacher";
-        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+        $pensioners     = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
             ->where("category", $category)
             ->whereHas('employment', function ($query) use ($classification) {
                 $query->where('classification', $classification);
@@ -191,8 +200,8 @@ class ReportsController extends Controller
      */
     public function pensionerByVeriPay($workgroup, $verification, $payroll)
     {
-        $verStatus = $verification == 1 ? "Verified" : "Unverified";
-        $payroll = $payroll == 1 ? "on payroll" : "not on payroll";
+        $verStatus  = $verification == 1 ? "Verified" : "Unverified";
+        $payroll    = $payroll == 1 ? "on payroll" : "not on payroll";
         $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
             ->where("verified", $verification)
             ->where("payroll_status", $payroll)
@@ -211,9 +220,9 @@ class ReportsController extends Controller
      */
     public function pensionerByVeriClass($workgroup, $verification, $classification)
     {
-        $verStatus = $verification == 1 ? "Verified" : "Unverified";
+        $verStatus      = $verification == 1 ? "Verified" : "Unverified";
         $classification = $classification == 1 ? "Local Government Staff" : "Primary School Teacher";
-        $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
+        $pensioners     = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
             ->where("verified", $verification)
             ->whereHas('employment', function ($query) use ($classification) {
                 $query->where('classification', $classification);
@@ -231,7 +240,7 @@ class ReportsController extends Controller
      */
     public function pensionerByPayroll($workgroup, $payroll)
     {
-        $payroll = $payroll == 1 ? "on payroll" : "not on payroll";
+        $payroll    = $payroll == 1 ? "on payroll" : "not on payroll";
         $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
             ->where("payroll_status", $payroll)
             ->get();
@@ -254,7 +263,7 @@ class ReportsController extends Controller
     public function searchByLgaOrigin(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'lga_origin' => 'required',
+            'lga_origin'   => 'required',
             'workgroup_id' => 'required',
         ]);
 
@@ -309,7 +318,7 @@ class ReportsController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'lga_retirement' => 'required',
-            'workgroup_id' => 'required',
+            'workgroup_id'   => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -362,7 +371,7 @@ class ReportsController extends Controller
     public function searchByGender(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'gender' => 'required',
+            'gender'       => 'required',
             'workgroup_id' => 'required',
         ]);
 
@@ -414,8 +423,8 @@ class ReportsController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'workgroup_id' => 'required',
-            'start_date' => 'required',
-            'end_date' => 'required',
+            'start_date'   => 'required',
+            'end_date'     => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -426,7 +435,7 @@ class ReportsController extends Controller
         }
 
         $startDate = $this->cleanDate($request->start_date);
-        $endDate = $this->cleanDate($request->end_date);
+        $endDate   = $this->cleanDate($request->end_date);
 
         return redirect()->route("report.fetchByRetirementDate", [$request->workgroup_id, $startDate, $endDate]);
     }
@@ -441,8 +450,8 @@ class ReportsController extends Controller
      */
     public function fetchByRetirementDate($workgroup, $startDate, $endDate)
     {
-        $startDate = $this->purifyDate($startDate);
-        $endDate = $this->purifyDate($endDate);
+        $startDate  = $this->purifyDate($startDate);
+        $endDate    = $this->purifyDate($endDate);
         $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
             ->whereHas('employment', function ($query) use ($startDate, $endDate) {
                 $query->whereBetween('retirement_date', [$startDate, $endDate]);
@@ -477,7 +486,7 @@ class ReportsController extends Controller
 
         if (isset($request->minimum_balance) || isset($request->maximum_balance)) {
             $validator = Validator::make($request->all(), [
-                'workgroup_id' => 'required',
+                'workgroup_id'    => 'required',
                 'minimum_balance' => 'required|numeric',
                 'maximum_balance' => 'required|numeric',
             ]);
@@ -490,7 +499,7 @@ class ReportsController extends Controller
             return back();
         }
 
-        $paymentType = $request->payment_type;
+        $paymentType    = $request->payment_type;
         $minimumBalance = $request->minimum_balance;
         $maximumBalance = $request->maximum_balance;
 
@@ -519,20 +528,20 @@ class ReportsController extends Controller
         $paymentType = $paymentType == "null" ? null : $paymentType;
 
         if (isset($paymentType) && isset($minBalance) && isset($maxBalance)) {
-            $payType = $paymentType == "gratuity" ? "gratuity_running" : "arrears_running";
+            $payType    = $paymentType == "gratuity" ? "gratuity_running" : "arrears_running";
             $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
                 ->whereHas('config', function ($query) use ($payType, $minBalance, $maxBalance) {
                     $query->whereBetween($payType, [$minBalance, $maxBalance]);
                 })->get();
 
-        } else if (isset($paymentType) && !isset($minBalance) && !isset($maxBalance)) {
-            $payType = $paymentType == "gratuity" ? "gratuity_running" : "arrears_running";
+        } else if (isset($paymentType) && ! isset($minBalance) && ! isset($maxBalance)) {
+            $payType    = $paymentType == "gratuity" ? "gratuity_running" : "arrears_running";
             $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
                 ->whereHas('config', function ($query) use ($payType, $minBalance, $maxBalance) {
                     $query->where($payType, '>', 0);
                 })->get();
 
-        } elseif (!isset($paymentType) && isset($minBalance) && isset($maxBalance)) {
+        } elseif (! isset($paymentType) && isset($minBalance) && isset($maxBalance)) {
             $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where("capture_status", "completed")
                 ->whereHas('config', function ($query) use ($minBalance, $maxBalance) {
                     $query->whereBetween("total_running", [$minBalance, $maxBalance]);
@@ -577,8 +586,8 @@ class ReportsController extends Controller
         if (isset($request->start_date) || isset($request->end_date)) {
             $validator = Validator::make($request->all(), [
                 'workgroup_id' => 'required',
-                'start_date' => 'required',
-                'end_date' => 'required',
+                'start_date'   => 'required',
+                'end_date'     => 'required',
             ]);
         }
 
@@ -590,8 +599,8 @@ class ReportsController extends Controller
         }
 
         $paymentType = $request->payment_type;
-        $startDate = isset($request->start_date) ? $this->cleanDate($request->start_date) : $request->start_date;
-        $endDate = isset($request->end_date) ? $this->cleanDate($request->end_date) : $request->end_date;
+        $startDate   = isset($request->start_date) ? $this->cleanDate($request->start_date) : $request->start_date;
+        $endDate     = isset($request->end_date) ? $this->cleanDate($request->end_date) : $request->end_date;
 
         if ($startDate > $endDate) {
             toast('End Date must be a date after Start Date.', 'error');
@@ -615,22 +624,22 @@ class ReportsController extends Controller
     {
 
         $paymentType = $paymentType == "null" ? null : $paymentType;
-        $startDate = isset($startDate) ? $this->purifyDate($startDate) : $startDate;
-        $endDate = isset($endDate) ? $this->purifyDate($endDate) : $endDate;
+        $startDate   = isset($startDate) ? $this->purifyDate($startDate) : $startDate;
+        $endDate     = isset($endDate) ? $this->purifyDate($endDate) : $endDate;
 
         if (isset($paymentType) && isset($startDate) && isset($endDate)) {
             $pensioners = PaymentRecords::where("workgroup_id", $workgroup)->where("payment_type", $paymentType)->whereBetween('created_at', [$startDate, $endDate])->get();
 
-        } else if (isset($paymentType) && !isset($startDate) && !isset($endDate)) {
-            $startDate = Carbon::today()->startOfMonth();
-            $endDate = Carbon::today()->endOfMonth();
+        } else if (isset($paymentType) && ! isset($startDate) && ! isset($endDate)) {
+            $startDate  = Carbon::today()->startOfMonth();
+            $endDate    = Carbon::today()->endOfMonth();
             $pensioners = PaymentRecords::where("workgroup_id", $workgroup)->where("payment_type", $paymentType)->whereBetween('created_at', [$startDate, $endDate])->get();
 
-        } elseif (!isset($paymentType) && isset($startDate) && isset($endDate)) {
+        } elseif (! isset($paymentType) && isset($startDate) && isset($endDate)) {
             $pensioners = PaymentRecords::where("workgroup_id", $workgroup)->whereBetween('created_at', [$startDate, $endDate])->get();
         } else {
-            $startDate = Carbon::today()->startOfMonth();
-            $endDate = Carbon::today()->endOfMonth();
+            $startDate  = Carbon::today()->startOfMonth();
+            $endDate    = Carbon::today()->endOfMonth();
             $pensioners = PaymentRecords::where("workgroup_id", $workgroup)->whereBetween('created_at', [$startDate, $endDate])->get();
 
         }
@@ -666,8 +675,8 @@ class ReportsController extends Controller
         if (isset($request->start_date) || isset($request->end_date)) {
             $validator = Validator::make($request->all(), [
                 'workgroup_id' => 'required',
-                'start_date' => 'required',
-                'end_date' => 'required',
+                'start_date'   => 'required',
+                'end_date'     => 'required',
             ]);
         }
 
@@ -680,7 +689,7 @@ class ReportsController extends Controller
 
         $eventType = $request->event_type;
         $startDate = isset($request->start_date) ? $this->cleanDate($request->start_date) : $request->start_date;
-        $endDate = isset($request->end_date) ? $this->cleanDate($request->end_date) : $request->end_date;
+        $endDate   = isset($request->end_date) ? $this->cleanDate($request->end_date) : $request->end_date;
 
         if ($startDate > $endDate) {
             toast('End Date must be a date after Start Date.', 'error');
@@ -705,21 +714,21 @@ class ReportsController extends Controller
 
         $eventType = $eventType == "null" ? null : $eventType;
         $startDate = isset($startDate) ? $this->purifyDate($startDate) : $startDate;
-        $endDate = isset($endDate) ? $this->purifyDate($endDate) : $endDate;
+        $endDate   = isset($endDate) ? $this->purifyDate($endDate) : $endDate;
 
         if (isset($eventType) && isset($startDate) && isset($endDate)) {
             $activities = AuthenticationLogs::where("workgroup_id", $workgroup)->where("event", $eventType)->whereBetween('created_at', [$startDate, $endDate])->get();
 
-        } else if (isset($eventType) && !isset($startDate) && !isset($endDate)) {
-            $startDate = Carbon::today()->startOfMonth();
-            $endDate = Carbon::today()->endOfMonth();
+        } else if (isset($eventType) && ! isset($startDate) && ! isset($endDate)) {
+            $startDate  = Carbon::today()->startOfMonth();
+            $endDate    = Carbon::today()->endOfMonth();
             $activities = AuthenticationLogs::where("workgroup_id", $workgroup)->where("event", $eventType)->whereBetween('created_at', [$startDate, $endDate])->get();
 
-        } elseif (!isset($eventType) && isset($startDate) && isset($endDate)) {
+        } elseif (! isset($eventType) && isset($startDate) && isset($endDate)) {
             $activities = AuthenticationLogs::where("workgroup_id", $workgroup)->whereBetween('created_at', [$startDate, $endDate])->get();
         } else {
-            $startDate = Carbon::today()->startOfMonth();
-            $endDate = Carbon::today()->endOfMonth();
+            $startDate  = Carbon::today()->startOfMonth();
+            $endDate    = Carbon::today()->endOfMonth();
             $activities = AuthenticationLogs::where("workgroup_id", $workgroup)->whereBetween('created_at', [$startDate, $endDate])->get();
 
         }
@@ -755,8 +764,8 @@ class ReportsController extends Controller
         if (isset($request->start_date) || isset($request->end_date)) {
             $validator = Validator::make($request->all(), [
                 'workgroup_id' => 'required',
-                'start_date' => 'required',
-                'end_date' => 'required',
+                'start_date'   => 'required',
+                'end_date'     => 'required',
             ]);
         }
 
@@ -769,7 +778,7 @@ class ReportsController extends Controller
 
         $eventType = $request->event_type;
         $startDate = isset($request->start_date) ? $this->cleanDate($request->start_date) : $request->start_date;
-        $endDate = isset($request->end_date) ? $this->cleanDate($request->end_date) : $request->end_date;
+        $endDate   = isset($request->end_date) ? $this->cleanDate($request->end_date) : $request->end_date;
 
         if ($startDate > $endDate) {
             toast('End Date must be a date after Start Date.', 'error');
@@ -794,21 +803,21 @@ class ReportsController extends Controller
 
         $eventType = $eventType == "null" ? null : $eventType;
         $startDate = isset($startDate) ? $this->purifyDate($startDate) : $startDate;
-        $endDate = isset($endDate) ? $this->purifyDate($endDate) : $endDate;
+        $endDate   = isset($endDate) ? $this->purifyDate($endDate) : $endDate;
 
         if (isset($eventType) && isset($startDate) && isset($endDate)) {
             $activities = AuditTrails::where("tags", $workgroup)->where("event", $eventType)->whereBetween('created_at', [$startDate, $endDate])->get();
 
-        } else if (isset($eventType) && !isset($startDate) && !isset($endDate)) {
-            $startDate = Carbon::today()->startOfMonth();
-            $endDate = Carbon::today()->endOfMonth();
+        } else if (isset($eventType) && ! isset($startDate) && ! isset($endDate)) {
+            $startDate  = Carbon::today()->startOfMonth();
+            $endDate    = Carbon::today()->endOfMonth();
             $activities = AuditTrails::where("tags", $workgroup)->where("event", $eventType)->whereBetween('created_at', [$startDate, $endDate])->get();
 
-        } elseif (!isset($eventType) && isset($startDate) && isset($endDate)) {
+        } elseif (! isset($eventType) && isset($startDate) && isset($endDate)) {
             $activities = AuditTrails::where("tags", $workgroup)->whereBetween('created_at', [$startDate, $endDate])->get();
         } else {
-            $startDate = Carbon::today()->startOfMonth();
-            $endDate = Carbon::today()->endOfMonth();
+            $startDate  = Carbon::today()->startOfMonth();
+            $endDate    = Carbon::today()->endOfMonth();
             $activities = AuditTrails::where("tags", $workgroup)->whereBetween('created_at', [$startDate, $endDate])->get();
 
         }
@@ -850,7 +859,7 @@ class ReportsController extends Controller
      */
     public function purifyDate($date)
     {
-        $date = preg_replace("|-|", "/", $date);
+        $date    = preg_replace("|-|", "/", $date);
         $newDate = $this->formatDate($date);
         return $newDate;
     }
@@ -864,8 +873,8 @@ class ReportsController extends Controller
      */
     public function formatDate($date)
     {
-        $date = str_replace('/', '-', $date);
-        $newDate = date('Y-m-d', strtotime($date));
+        $date          = str_replace('/', '-', $date);
+        $newDate       = date('Y-m-d', strtotime($date));
         $formattedDate = new DateTime($newDate);
         return $formattedDate;
     }

@@ -57,6 +57,19 @@
                                     </a>
                                 </li>
 
+                                @if (app('Menu')->allowAccess(Auth::user()->role_id, 7) == true)
+                                    <li id="screening">
+                                        <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
+                                            <span class="sub-item">Allowances Configuration</span>
+                                        </a>
+                                    </li>
+
+                                    <li id="screening">
+                                        <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
+                                            <span class="sub-item">Deductions Configuration</span>
+                                        </a>
+                                    </li>
+                                @endif
 
                             </ul>
                         </div>
@@ -116,11 +129,48 @@
                 @endif
 
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 7) == true)
-                    <li id="payroll" class="nav-item mb-3">
-                        <a href="{{ route('wg.payroll', [$navWG->id]) }}">
+                    <li id="payrollNav" class="nav-item mb-3">
+                        <a data-bs-toggle="collapse" href="#payroll" class="collapsed" aria-expanded="false">
                             <i class="fas fa-fax"></i>
                             <p>Payroll</p>
+                            <span class="caret"></span>
                         </a>
+                        <div class="collapse" id="payroll" style="">
+                            <ul class="nav nav-collapse">
+
+                                <li id="screening">
+                                    <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
+                                        <span class="sub-item">Payroll Preparation</span>
+                                    </a>
+                                </li>
+
+                                <li id="screening">
+                                    <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
+                                        <span class="sub-item">Payroll Review</span>
+                                    </a>
+                                </li>
+
+                                <li id="screening">
+                                    <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
+                                        <span class="sub-item">Payroll Approval</span>
+                                    </a>
+                                </li>
+
+                                <li id="screening">
+                                    <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
+                                        <span class="sub-item">Payroll Authorization</span>
+                                    </a>
+                                </li>
+
+                                <li id="screening">
+                                    <a href="{{ route('wg.payroll', [$navWG->id]) }}">
+                                        <span class="sub-item">Payroll Summaries</span>
+                                    </a>
+                                </li>
+
+
+                            </ul>
+                        </div>
                     </li>
                 @endif
 
