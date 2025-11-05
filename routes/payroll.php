@@ -13,7 +13,7 @@ Route::group([
 
     Route::get('/{wg}/prepare-payroll', [PayrollController::class, 'preparePayroll'])->name('wg.preparePayroll');
 
-    Route::get('/finalize-payroll-prep/{id}', [PayrollController::class, 'finalizePayrollPreparation'])->name('wg.finalizePayrolPreparation');
+    Route::get('/finalize-payroll-prep/{id}', [PayrollController::class, 'finalizePayrollPreparation'])->name('wg.finalizePayrollPreparation');
 
     Route::get('/{wg}/payroll-details/{id}', [PayrollController::class, 'payrollPrepDetails'])->name('wg.payrollPrepDetails');
 

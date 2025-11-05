@@ -2,16 +2,18 @@
 namespace App\Services;
 
 use App\Jobs\PaystackInitiation;
-use App\Models\AllowancesBreakdown;
-use App\Models\DeductionsBreakdown;
-use App\Models\DefaultAllowances;
+use App\Models\AllowanceBreakdown;
+use App\Models\DeductionBreakdown;
 use App\Models\ExtraAllowances;
 use App\Models\PaymentBreakdown;
 use App\Models\PaymentFiles;
 use App\Models\PaymentHistory;
 use App\Models\PayrollDisapprovals;
-use App\Models\PayrollSummary;
+use App\Models\PayrollSummaries;
+use App\Models\PensionInformation;
+use App\Models\PersonalInformation;
 use App\Models\User;
+use App\Models\WorkgroupAllowance;
 use App\Services\AppliedDeductionService;
 use App\Services\ServiceFee;
 use Auth;
@@ -38,14 +40,18 @@ class PayrollServices
             $headCount  = null;
             $pensioners = null;
 
-            $pensioners = PersonalInformation::where("workgroup_id", $workgroup)
-                ->where("payroll_status", "on payroll")->get();
+            $pensioners = PersonalInformation::where("workgroup_id", $workgroup)->where('payroll_status', 'on payroll')
+                ->whereHas('config', function ($query) {
+                    $query->where('status', 'active');
+                })
+                ->get();
+
             $headCount = count($pensioners);
 
-            $payrollSummary                   = new PayrollSummary;
+            $payrollSummary                   = new PayrollSummaries;
             $payrollSummary->workgroup_id     = $workgroup;
             $payrollSummary->period           = $month . ", " . $year;
-            $payrollSummary->employee_count   = $headCount;
+            $payrollSummary->head_count       = $headCount;
             $payrollSummary->gross_pay        = $grossPay;
             $payrollSummary->total_deductions = $totalDeductions;
             $payrollSummary->net_pay          = $netPay;
@@ -96,7 +102,7 @@ class PayrollServices
 
             }
 
-            PayrollSummary::where('id', $payrollSummary->id)->update([
+            PayrollSummaries::where('id', $payrollSummary->id)->update([
                 "gross_pay"        => $grossPay,
                 "total_deductions" => $totalDeductions,
                 "net_pay"          => $netPay,
@@ -146,16 +152,18 @@ class PayrollServices
             foreach ($pensioners as $pensioner) {
 
                 $emp               = PersonalInformation::find($pensioner->pensioner_id);
-                $defaultAllowances = DefaultAllowances::where("workgroup_id", $emp->workgroup_id)->where("paygroup_id", $emp->paygroup_id)->where("level_id", $emp->level_id)->where("step_id", $emp->step_id)->get();
-                $extraAllowances   = ExtraAllowances::where("employee_id", $emp->id)->where("status", "running")->get();
+                $defaultAllowances = WorkgroupAllowance::where("workgroup_id", $emp->workgroup_id)->where("is_default", 1)->get();
+                $extraAllowances   = ExtraAllowances::where("pensioner_id", $emp->id)->where("status", "running")->get();
+
+                $defaultAllowance = PensionInformation::where('pensioner_id', $emp->id)
+                    ->value('current_monthly_pension') ?? 0;
 
                 // Merge Allowances
-                $allAllowances = collect($defaultAllowances)->map(function ($allowance) {
+                $allAllowances = collect($defaultAllowances)->map(function ($allowance) use ($defaultAllowance) {
                     return [
-                        'allowance_id' => $allowance->allowance_id,
-                        'allowance'    => $allowance->allowance->allowance_name,
-                        'sql_label'    => $allowance->allowance->sql_label,
-                        'amount'       => $allowance->amount,
+                        'allowance_id' => $allowance->id,
+                        'allowance'    => $allowance->allowance_name,
+                        'amount'       => $defaultAllowance,
                         'type'         => 'default', // Mark it as a default allowance
                     ];
                 })->merge(
@@ -163,7 +171,6 @@ class PayrollServices
                         return [
                             'allowance_id' => $allowance->allowance_id,
                             'allowance'    => $allowance->allowance->allowance_name,
-                            'sql_label'    => $allowance->allowance->sql_label,
                             'amount'       => $allowance->amount,
                             'type'         => 'extra', // Mark it as an extra allowance
                         ];
@@ -179,17 +186,17 @@ class PayrollServices
                     $totalDeductions = $appliedDeductions->sum('amount');
 
                     $pb                   = new PaymentBreakdown;
-                    $pb->pensioner_id     = $pensioner->id;
+                    $pb->pensioner_id     = $emp->id;
                     $pb->file_id          = $file->id;
-                    $pb->workgroup_id     = $pensioner->workgroup_id;
+                    $pb->workgroup_id     = $emp->workgroup_id;
                     $pb->period           = $file->period;
-                    $pb->file_number      = $pensioner->file_number;
-                    $pb->full_name        = $pensioner->surname . ", " . $pensioner->first_name . "" . $pensioner->other_names;
-                    $pb->workgroup        = $pensioner->workgroup;
-                    $pb->bank             = $pensioner->bank;
-                    $pb->bank_code        = $pensioner->bank_code;
-                    $pb->bvn              = $pensioner->bvn;
-                    $pb->account_number   = $pensioner->account_number;
+                    $pb->file_number      = $emp->file_number;
+                    $pb->full_name        = $emp->surname . ", " . $emp->first_name . "" . $emp->other_names;
+                    $pb->workgroup        = $emp->workgroup->workgroup;
+                    $pb->bank             = $emp->bank;
+                    $pb->bank_code        = $emp->bank_code;
+                    $pb->bvn              = $emp->bvn;
+                    $pb->account_number   = $emp->account_number;
                     $pb->narration        = $file->file_name;
                     $pb->gross_pay        = $grossPay;
                     $pb->total_deductions = $totalDeductions;
@@ -197,7 +204,7 @@ class PayrollServices
                     $pb->save();
 
                     foreach ($allAllowances as $da) {
-                        $ab                       = new AllowancesBreakdown;
+                        $ab                       = new AllowanceBreakdown;
                         $ab->payment_breakdown_id = $pb->id;
                         $ab->pensioner_id         = $pb->pensioner_id;
                         $ab->period               = $pb->period;
@@ -207,7 +214,7 @@ class PayrollServices
                     }
 
                     foreach ($appliedDeductions as $dd) {
-                        $db                       = new DeductionsBreakdown;
+                        $db                       = new DeductionBreakdown;
                         $db->payment_breakdown_id = $pb->id;
                         $db->pensioner_id         = $pb->pensioner_id;
                         $db->period               = $pb->period;

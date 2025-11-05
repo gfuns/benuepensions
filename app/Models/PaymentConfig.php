@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,4 +19,5 @@ class PaymentConfig extends Model implements Auditable
             $this->workgroup_id,
         ];
     }
+
 }

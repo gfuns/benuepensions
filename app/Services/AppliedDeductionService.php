@@ -5,7 +5,6 @@ use App\Models\ExtraAllowances;
 use App\Models\ExtraDeductions;
 use App\Models\PensionInformation;
 use App\Models\PersonalInformation;
-use App\Models\WorkgroupAllowance;
 use App\Models\WorkgroupDeduction;
 
 class AppliedDeductionService
@@ -20,11 +19,9 @@ class AppliedDeductionService
     {
 
         // 1. Calculate Gross Pay
-        $defaultAllowances = 0;
-        $monthlyPension    = PensionInformation::where("pensioner_id", $pensioner->id)->first();
-        if (isset($monthlyPension)) {
-            $defaultAllowances = $monthlyPension->current_monthly_pension;
-        }
+        $defaultAllowances = PensionInformation::where('pensioner_id', $pensioner->id)
+            ->value('current_monthly_pension') ?? 0;
+
         $extraAllowances = ExtraAllowances::where("pensioner_id", $pensioner->id)->where("status", "running")->sum("amount");
         $grossPay        = ($defaultAllowances + $extraAllowances);
 
@@ -41,11 +38,9 @@ class AppliedDeductionService
 
         if (isset($defaultDeductions)) {
 
-            if ($defaultDeduction->config_type == "Fixed") {
-                $totalDefaultDeductions = $defaultDeduction->amount;
-            } else {
-                $totalDefaultDeductions = (($defaultDeduction->percentage_computation / 100) * $monthlyPension->current_monthly_pension);
-            }
+            $totalDefaultDeductions = $defaultDeduction->config_type === 'Fixed'
+                ? $defaultDeduction->amount
+                : (($defaultDeduction->percentage_computation / 100) * $defaultAllowances);
 
             if ($totalDefaultDeductions > $maxAllowedDeduction) {
                 // CRITICAL EDGE CASE: Default deductions alone exceed the 30% limit.
@@ -89,20 +84,22 @@ class AppliedDeductionService
     public static function getAppliedDeductions(float $grossPay, PersonalInformation $pensioner)
     {
 
-        $defaultDeductions = WorkgroupAllowance::where("workgroup_id", $pensioner->workgroup_id)->where("is_default", 1)->get();
+        $defaultDeductions = WorkgroupDeduction::where("workgroup_id", $pensioner->workgroup_id)->where("is_default", 1)->get();
         $extraDeductions   = ExtraDeductions::where("pensioner_id", $pensioner->id)->where("status", "running")->get();
 
-        $defaultAllowance = 0;
-        $monthlyPension   = PensionInformation::where("pensioner_id", $pensioner->id)->first();
-        if (isset($monthlyPension)) {
-            $defaultAllowance = $monthlyPension->current_monthly_pension;
-        }
+        $defaultAllowance = PensionInformation::where('pensioner_id', $pensioner->id)
+            ->value('current_monthly_pension') ?? 0;
 
         $standardizedDefaults = collect($defaultDeductions)->map(function ($deduction) use ($defaultAllowance) {
+
+            $defaultDeduction = $deduction->config_type === 'Fixed'
+                ? $deduction->amount
+                : (($deduction->percentage_computation / 100) * $defaultAllowance);
+
             return [
                 'deduction_id' => $deduction->id,
                 'deduction'    => $deduction->deduction_name,
-                'amount'       => $defaultAllowance,
+                'amount'       => $defaultDeduction,
                 'type'         => 'default', // Mark it as a default deduction
             ];
         });

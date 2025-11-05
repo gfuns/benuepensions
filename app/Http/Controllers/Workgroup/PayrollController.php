@@ -8,6 +8,8 @@ use App\Models\WorkGroup;
 use App\Models\WorkgroupAllowance;
 use App\Models\WorkgroupDeduction;
 use App\Services\PayrollServices;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class PayrollController extends Controller
 {
