@@ -21,6 +21,8 @@ function allowOnlyNumbersAndDecimal(event) {
     }
 }
 
+$('#bank').select2({});
+
 $("#wgId").select2({
     dropdownParent: $("#offcanvasRight"),
 });

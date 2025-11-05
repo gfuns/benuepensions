@@ -20,12 +20,24 @@ class PayrollController extends Controller
         $this->middleware('auth');
     }
 
+    /**
+     * paychartConfiguration
+     *
+     * @return void
+     */
     public function paychartConfiguration()
     {
         $workgroups = WorkGroup::all();
         return view("admin.paychart_config", compact("workgroups"));
     }
 
+    /**
+     * workgroupAllowances
+     *
+     * @param mixed id
+     *
+     * @return void
+     */
     public function workgroupAllowances($id)
     {
         $workGroup  = WorkGroup::find($id);
@@ -33,6 +45,13 @@ class PayrollController extends Controller
         return view("admin.workgroup_allowances", compact("workGroup", "allowances"));
     }
 
+    /**
+     * storeWorkgroupAllowance
+     *
+     * @param Request request
+     *
+     * @return void
+     */
     public function storeWorkgroupAllowance(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -77,6 +96,13 @@ class PayrollController extends Controller
         }
     }
 
+    /**
+     * updateWorkgroupAllowance
+     *
+     * @param Request request
+     *
+     * @return void
+     */
     public function updateWorkgroupAllowance(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -110,6 +136,13 @@ class PayrollController extends Controller
         }
     }
 
+    /**
+     * WorkgroupDeductions
+     *
+     * @param mixed id
+     *
+     * @return void
+     */
     public function WorkgroupDeductions($id)
     {
         $workGroup  = WorkGroup::find($id);
@@ -117,6 +150,13 @@ class PayrollController extends Controller
         return view("admin.workgroup_deductions", compact("workGroup", "deductions"));
     }
 
+    /**
+     * storeWorkgroupDeduction
+     *
+     * @param Request request
+     *
+     * @return void
+     */
     public function storeWorkgroupDeduction(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -167,6 +207,13 @@ class PayrollController extends Controller
         }
     }
 
+    /**
+     * updateWorkgroupDeduction
+     *
+     * @param Request request
+     *
+     * @return void
+     */
     public function updateWorkgroupDeduction(Request $request)
     {
         $validator = Validator::make($request->all(), [

@@ -25,6 +25,14 @@ $('#wgId').select2({
     dropdownParent: $('#offcanvasRight')
 });
 
+$('#month').select2({
+    dropdownParent: $('#offcanvasRight')
+});
+
+$('#year').select2({
+    dropdownParent: $('#offcanvasRight')
+});
+
 $('#role').select2({});
 
 $('#location').select2({});
@@ -52,6 +60,18 @@ $('#nokRelationship').select2({});
 $('#pensionerCategory').select2({});
 
 $('#payrollStatus').select2({});
+
+$("#statutory").select2({
+    dropdownParent: $("#offcanvasRight"),
+});
+
+$("#union").select2({
+    dropdownParent: $("#offcanvasRight"),
+});
+
+$("#nlc").select2({
+    dropdownParent: $("#offcanvasRight"),
+});
 
 
 $(document).ready(function() {
@@ -250,3 +270,84 @@ $('#viewRetiree').on('show.bs.modal', function(event) {
 })
 
 
+$("#updateAllowance").on("show.bs.offcanvas", function (event) {
+    var button = $(event.relatedTarget); // Button that triggered the modal
+    var myid = button.data("myid"); // Extract info from data-* attributes
+    var allowance = button.data("allowance"); // Extract info from data-* attributes
+    var code = button.data("code"); // Extract info from data-* attributes
+    // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+    // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+    var offcanvas = $(this);
+    offcanvas.find(".offcanvas-body #myid").val(myid);
+    offcanvas.find(".offcanvas-body #allowance").val(allowance);
+    offcanvas.find(".offcanvas-body #code").val(code);
+});
+
+$("#updateDeduction").on("show.bs.offcanvas", function (event) {
+    var button = $(event.relatedTarget); // Button that triggered the modal
+    var myid = button.data("myid"); // Extract info from data-* attributes
+    var deductionname = button.data("deductionname"); // Extract info from data-* attributes
+    var deductioncode = button.data("deductioncode"); // Extract info from data-* attributes
+    var statutory = button.data("statutory"); // Extract info from data-* attributes
+    var union = button.data("union"); // Extract info from data-* attributes
+    var contributenlc = button.data("contributenlc"); // Extract info from data-* attributes
+    var bank = button.data("bank"); // Extract info from data-* attributes
+    var accountname = button.data("accountname"); // Extract info from data-* attributes
+    var accountnumber = button.data("accountnumber"); // Extract info from data-* attributes
+    // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+    // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+
+    var offcanvas = $(this);
+    offcanvas.find(".offcanvas-body #myid").val(myid);
+    offcanvas.find(".offcanvas-body #deduction").val(deductionname);
+    offcanvas.find(".offcanvas-body #code").val(deductioncode);
+    offcanvas.find(".offcanvas-body #bank").val(bank);
+    offcanvas.find(".offcanvas-body #accountname").val(accountname);
+    offcanvas.find(".offcanvas-body #accountno").val(accountnumber);
+    $("#dstatutory")
+        .select2({
+            dropdownParent: $("#updateDeduction"),
+        })
+        .val(statutory)
+        .trigger("change");
+    $("#dunion")
+        .select2({
+            dropdownParent: $("#updateDeduction"),
+        })
+        .val(union)
+        .trigger("change");
+    $("#dnlc")
+        .select2({
+            dropdownParent: $("#updateDeduction"),
+        })
+        .val(contributenlc)
+        .trigger("change");
+});
+
+$("#updateSchedule").on("show.bs.offcanvas", function (event) {
+    var button = $(event.relatedTarget); // Button that triggered the modal
+    var myid = button.data("myid"); // Extract info from data-* attributes
+    var schmonth = button.data("schmonth"); // Extract info from data-* attributes
+    var schyear = button.data("schyear"); // Extract info from data-* attributes
+    var startdate = button.data("startdate"); // Extract info from data-* attributes
+    var closingdate = button.data("closingdate"); // Extract info from data-* attributes
+    // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+    // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+
+    var offcanvas = $(this);
+    offcanvas.find(".offcanvas-body #myid").val(myid);
+    offcanvas.find(".offcanvas-body #startdate").val(startdate);
+    offcanvas.find(".offcanvas-body #closingdate").val(closingdate);
+    $("#schmonth")
+        .select2({
+            dropdownParent: $("#updateSchedule"),
+        })
+        .val(schmonth)
+        .trigger("change");
+    $("#schyear")
+        .select2({
+            dropdownParent: $("#updateSchedule"),
+        })
+        .val(schyear)
+        .trigger("change");
+});

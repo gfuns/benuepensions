@@ -51,21 +51,21 @@
                         <div class="collapse" id="config" style="">
                             <ul class="nav nav-collapse">
 
-                                <li id="screening">
+                                <li id="schedules">
                                     <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
-                                        <span class="sub-item">Verification Configuration</span>
+                                        <span class="sub-item">Verification Schedules</span>
                                     </a>
                                 </li>
 
                                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 7) == true)
-                                    <li id="screening">
-                                        <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
+                                    <li id="allowances">
+                                        <a href="{{ route('wg.allowances', [$navWG->id]) }}">
                                             <span class="sub-item">Allowances Configuration</span>
                                         </a>
                                     </li>
 
-                                    <li id="screening">
-                                        <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
+                                    <li id="deductions">
+                                        <a href="{{ route('wg.deductions', [$navWG->id]) }}">
                                             <span class="sub-item">Deductions Configuration</span>
                                         </a>
                                     </li>

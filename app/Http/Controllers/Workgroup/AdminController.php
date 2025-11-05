@@ -16,6 +16,7 @@ use App\Models\TempPensioners;
 use App\Models\UploadedDocuments;
 use App\Models\User;
 use App\Models\UserRoles;
+use App\Models\VerificationSchedule;
 use App\Models\WorkGroup;
 use Auth;
 use Excel;
@@ -600,10 +601,93 @@ class AdminController extends Controller
      *
      * @return void
      */
-    public function verificationConfig()
+    public function verificationConfig($id)
     {
-        alert()->info("This Feature will be live soon.");
-        return back();
+        $schedules = VerificationSchedule::orderBy("id", "desc")->get();
+        return view("workgroup.verification_schedule", compact("schedules", "id"));
+    }
+
+    /**
+     * storeVerificationSchedule
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function storeVerificationSchedule(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'month'             => 'required',
+            'year'              => 'required',
+            'commencement_date' => 'required',
+            'closing_date'      => 'required',
+            'workgroup_id'      => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        try {
+
+            DB::beginTransaction();
+
+            $closePrevious = VerificationSchedule::whereIn("status", ["scheduled", "on going"])->update(["status" => "closed"]);
+
+            $schedule                    = new VerificationSchedule;
+            $schedule->workgroup_id      = $request->workgroup_id;
+            $schedule->period            = $request->month . ", " . $request->year;
+            $schedule->month             = $request->month;
+            $schedule->year              = $request->year;
+            $schedule->commencement_date = $request->commencement_date;
+            $schedule->closing_date      = $request->closing_date;
+            $schedule->save();
+
+            DB::commit();
+            toast('Schedule Created Successfully.', 'success');
+            return back();
+
+        } catch (\Throwable $e) {
+            DB::rollback();
+            report($e);
+            toast('Something Went Wrong. Please Try Again', 'error');
+            return back();
+        }
+    }
+
+    public function updateVerificationSchedule(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'month'             => 'required',
+            'year'              => 'required',
+            'commencement_date' => 'required',
+            'closing_date'      => 'required',
+            'schedule_id'       => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $schedule                    = VerificationSchedule::find($request->schedule_id);
+        $schedule->period            = $request->month . ", " . $request->year;
+        $schedule->month             = $request->month;
+        $schedule->year              = $request->year;
+        $schedule->commencement_date = $request->commencement_date;
+        $schedule->closing_date      = $request->closing_date;
+        if ($schedule->save()) {
+            toast('Schedule Updated Successfully.', 'success');
+            return back();
+        } else {
+            toast('Something Went Wrong. Please Try Again.', 'error');
+            return back();
+        }
     }
 
     /**

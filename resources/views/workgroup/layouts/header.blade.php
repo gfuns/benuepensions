@@ -133,14 +133,18 @@
             font-weight: bold;
         }
 
-        .th{
+        .th {
             font-weight: bolder;
             white-space: nowrap;
             padding-left: 22px !important;
         }
 
-        .filterButton{
+        .filterButton {
             padding-top: 35px;
+        }
+
+        #pay a:not(.collapsed) p {
+            color: #fff !important;
         }
     </style>
 </head>

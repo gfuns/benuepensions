@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Workgroup\AdminController;
+use App\Http\Controllers\Workgroup\PayrollController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
@@ -11,6 +12,14 @@ Route::group([
     Route::get('/dashboard/{wg}', [AdminController::class, 'dashboard'])->name('wg.dashboard');
 
     Route::get('/verification/configuration/{wg}', [AdminController::class, 'verificationConfig'])->name('wg.verificationConfig');
+
+    Route::post('/storeVerificationSchedule', [AdminController::class, 'storeVerificationSchedule'])->name('wg.storeVerificationSchedule');
+
+    Route::post('/updateVerificationSchedule', [AdminController::class, 'updateVerificationSchedule'])->name('wg.updateVerificationSchedule');
+
+    Route::get('/allowances/{wg}', [PayrollController::class, 'allowances'])->name('wg.allowances');
+
+    Route::get('/deductions/{wg}', [PayrollController::class, 'deductions'])->name('wg.deductions');
 
     Route::get('/change-password', [AdminController::class, 'changePassword'])->name('wg.changePassword');
 
