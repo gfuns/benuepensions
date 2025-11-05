@@ -33,12 +33,12 @@
  <script src="{{ asset('backend/assets/js/kaiadmin.min.js') }}"></script>
 
  <!-- Kaiadmin DEMO methods, don't include it in your project! -->
-{{-- <script src="{{ asset('backend/assets/js/setting-demo.js') }}"></script>
+ {{-- <script src="{{ asset('backend/assets/js/setting-demo.js') }}"></script>
 <script src="{{ asset('backend/assets/js/demo.js') }}"></script> --}}
 
-<script src="{{ asset('backend/assets/select2/js/select2.min.js') }}"></script>
+ <script src="{{ asset('backend/assets/select2/js/select2.min.js') }}"></script>
 
-<script src="{{ asset('backend/assets/js/workgroup.js') }}"></script>
+ <script src="{{ asset('backend/assets/js/workgroup.js') }}"></script>
 
 
  @include('sweetalert::alert')
@@ -71,5 +71,8 @@
          fillColor: "rgba(255, 165, 52, .14)",
      });
 
-
+     $('#example2').DataTable({
+         lengthChange: false, // hides the page length dropdown
+          ordering: false
+     });
  </script>

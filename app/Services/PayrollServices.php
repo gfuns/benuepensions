@@ -117,7 +117,7 @@ class PayrollServices
                 return [
                     "status"    => "successfull",
                     "message"   => "Payroll Preparion Successful",
-                    "payrollId" => $paymentFile->id,
+                    "payrollId" => $paymentFile->payroll_id,
                 ];
 
             } else {

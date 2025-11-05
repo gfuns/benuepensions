@@ -33,6 +33,10 @@ $('#year').select2({
     dropdownParent: $('#offcanvasRight')
 });
 
+$('#group').select2({
+    dropdownParent: $('#offcanvasRight')
+});
+
 $('#role').select2({});
 
 $('#paygroup').select2({});
@@ -78,6 +82,8 @@ $("#union").select2({
 $("#nlc").select2({
     dropdownParent: $("#offcanvasRight"),
 });
+
+
 
 
 $(document).ready(function() {

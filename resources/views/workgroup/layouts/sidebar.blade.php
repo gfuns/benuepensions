@@ -148,7 +148,7 @@
 
                                 @if (Auth::user()->payroll_rights == 'review')
                                     <li id="review">
-                                        <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
+                                        <a href="{{ route('wg.payrollReviews', [$navWG->id]) }}">
                                             <span class="sub-item">Payroll Review</span>
                                         </a>
                                     </li>

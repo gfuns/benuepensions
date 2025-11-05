@@ -2,14 +2,21 @@
 namespace App\Http\Controllers\Workgroup;
 
 use App\Http\Controllers\Controller;
+use App\Mail\PayrollApprovalRequest as PayrollApprovalRequest;
+use App\Mail\PayrollPreparationMail as PayrollPreparationMail;
+use App\Mail\PayrollReviewRejection as PayrollReviewRejection;
+use App\Mail\PayrollReviewRequest as PayrollReviewRequest;
 use App\Models\Banks;
+use App\Models\PaymentHistory;
 use App\Models\PayrollSummaries;
 use App\Models\WorkGroup;
 use App\Models\WorkgroupAllowance;
 use App\Models\WorkgroupDeduction;
 use App\Services\PayrollServices;
+use Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Mail;
 
 class PayrollController extends Controller
 {
@@ -77,7 +84,7 @@ class PayrollController extends Controller
 
     public function preparePayroll($workgroupId)
     {
-        $pendingPayroll = PayrollSummaries::where("workgroup_id", $workgroupId)->whereNotIn("approval_flow", ["initiated", "authorized"])->get();
+        $pendingPayroll = PayrollSummaries::orderBy("id", "desc")->where("workgroup_id", $workgroupId)->whereNotIn("approval_flow", ["authorized"])->get();
         return view("workgroup.payroll.preparation", compact("workgroupId", "pendingPayroll"));
     }
 
@@ -119,9 +126,9 @@ class PayrollController extends Controller
      */
     public function finalizePayrollPreparation($id)
     {
-        $payrol        = PaymentFiles::find($id);
-        $beneficiaries = PaymentHistory::where("file_id", $payrol->id)->get();
-        return view("workgroup.payroll.finalize_payrol", compact("payrol", "beneficiaries"));
+        $payroll       = PayrollSummaries::find($id);
+        $beneficiaries = PaymentHistory::where("file_id", $payroll->id)->get();
+        return view("workgroup.payroll.finalize", compact("payroll", "beneficiaries"));
     }
 
     /**
@@ -134,8 +141,8 @@ class PayrollController extends Controller
     public function submitPayroll(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'file_id'   => 'required',
-            'workgroup' => 'required',
+            'payroll_id' => 'required',
+            'workgroup'  => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -146,26 +153,22 @@ class PayrollController extends Controller
         }
 
         try {
-            $paymentFile         = PaymentFiles::find($request->file_id);
-            $paymentFile->status = "awaiting inspection";
-            $paymentFile->save();
+            $payroll                = PayrollSummaries::find($request->payroll_id);
+            $payroll->approval_flow = "awaiting review";
+            $payroll->save();
 
             $user = Auth::user();
-            Mail::to($user)->send(new PayrollInitiationMail($user, $paymentFile));
+            Mail::to($user)->send(new PayrollPreparationMail($user, $payroll));
 
-            $user = User::where('payrol_rights', 'inspection')
-                ->whereHas('workgroupTasks', function ($query) use ($workgroup) {
-                    $query->where('workgroup_id', $workgroup);
-                })
-                ->first();
+            $user = User::where('workgroup_id', $request->workgroup)->where('payroll_rights', 'review')->first();
             if (isset($user)) {
-                Mail::to($user)->send(new PayrollInspectionMail($user, $paymentFile));
+                Mail::to($user)->send(new PayrollReviewRequest($user, $payroll));
             }
 
         } catch (\Throwable $e) {
             report($e);
         } finally {
-            return redirect()->route("payrol.preparePayrol", [$request->workgroup])->with([
+            return redirect()->route("wg.preparePayroll", [$request->workgroup])->with([
                 "success" => "Payroll Submitted Successfully.",
             ]);
         }
@@ -181,12 +184,114 @@ class PayrollController extends Controller
      */
     public function payrollPrepDetails($workgroupId, $id)
     {
-        $payrol = PaymentFiles::find($id);
-
-        $beneficiaries = PaymentHistory::where("file_id", $payrol->id)->get();
-        return view("workgroup.payroll.preparation_details", compact("payrol", "beneficiaries"));
+        $payroll       = PayrollSummaries::find($id);
+        $beneficiaries = PaymentHistory::where("file_id", $payroll->id)->get();
+        return view("workgroup.payroll.preparation_details", compact("payroll", "beneficiaries"));
     }
 
     // Payroll Preparation Functions Ends Here
+
+    // Payroll Reviews Functions Starts Here
+    public function payrollReviews($workgroupId)
+    {
+        $pendingPayroll = PayrollSummaries::orderBy("id", "desc")->where("workgroup_id", $workgroupId)->whereIn("approval_flow", ["awaiting review", "awaiting approval", "awaiting authorization", "rejected during review", "rejected during approval", "authorization denied"])->get();
+        return view("workgroup.payroll.reviews", compact("pendingPayroll"));
+    }
+
+    /**
+     * reviewerApprovePayroll
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function reviewerApprovePayroll(Request $request)
+    {
+
+        $validator = Validator::make($request->all(), [
+            'payroll_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $payroll                  = PayrollSummaries::find($request->payroll_id);
+        $payroll->status          = "awaiting approval";
+        $payroll->inspection_date = now();
+        $payroll->inspected_by    = Auth::user()->id;
+        if ($payroll->save()) {
+            try {
+
+                $user = User::where('workgroup_id', $payroll->workgroup_id)->where('payroll_rights', 'approval')->first();
+
+                if (isset($user)) {
+                    Mail::to($user)->send(new PayrollApprovalRequest($user, $payroll));
+                }
+
+            } catch (\Exception $e) {
+                report($e);
+            } finally {
+                toast('Payroll Reviewed and Accepted Successfully.', 'success');
+                return redirect()->route("wg.payrollReviews", [$payroll->workgroup_id]);
+            }
+        } else {
+            toast('Something went wrong please try again.', 'error');
+            return back();
+        }
+    }
+
+    /**
+     * reviewerDenyApproval
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function reviewerDenyApproval(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'workgroup_id' => 'required',
+            'payroll_id'   => 'required',
+            'reason'       => 'required',
+            'comment'      => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $status = "rejected during review";
+        $role   = "reviewer";
+
+        $payroll = PayrollServices::payrollRejection($request->payroll_id, $request->reason, $request->comment, $status, $role);
+
+        if ($payroll["status"] == "successfull") {
+            try {
+                $user = User::where('workgroup_id', $request->workgroup_id)->where('payroll_rights', 'preparation')->first();
+
+                if (isset($user)) {
+                    Mail::to($user)->send(new PayrollReviewRejection($user, $payrol));
+                }
+
+            } catch (\Exception $e) {
+                report($e);
+            } finally {
+                toast('Payroll Rejected Successfully.', 'success');
+                return redirect()->route("wg.payrollReviews", [$request->workgroup_id]);
+            }
+        } else {
+            toast('Something Went Wrong.', 'error');
+            return back();
+        }
+    }
+
+    // Payroll Reviews Functions Ends Here
 
 }
