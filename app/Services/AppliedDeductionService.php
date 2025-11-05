@@ -1,12 +1,11 @@
 <?php
 namespace App\Services;
 
-use App\Models\DefaultDeductions;
-use App\Models\EmployeeLoan;
 use App\Models\ExtraAllowances;
 use App\Models\ExtraDeductions;
 use App\Models\PensionInformation;
 use App\Models\PersonalInformation;
+use App\Models\WorkgroupAllowance;
 use App\Models\WorkgroupDeduction;
 
 class AppliedDeductionService
@@ -87,19 +86,23 @@ class AppliedDeductionService
 
     }
 
-    public static function getAppliedDeductions(float $grossPay, Employees $employee)
+    public static function getAppliedDeductions(float $grossPay, PersonalInformation $pensioner)
     {
 
-        $defaultDeductions = DefaultDeductions::where("workgroup_id", $employee->workgroup_id)->where("paygroup_id", $employee->paygroup_id)->where("level_id", $employee->level_id)->where("step_id", $employee->step_id)->get();
-        $extraDeductions   = ExtraDeductions::where("employee_id", $employee->id)->where("status", "running")->get();
-        $employeeLoans     = EmployeeLoan::where("employee_id", $employee->id)->where("status", "running")->get();
+        $defaultDeductions = WorkgroupAllowance::where("workgroup_id", $pensioner->workgroup_id)->where("is_default", 1)->get();
+        $extraDeductions   = ExtraDeductions::where("pensioner_id", $pensioner->id)->where("status", "running")->get();
 
-        $standardizedDefaults = collect($defaultDeductions)->map(function ($deduction) {
+        $defaultAllowance = 0;
+        $monthlyPension   = PensionInformation::where("pensioner_id", $pensioner->id)->first();
+        if (isset($monthlyPension)) {
+            $defaultAllowance = $monthlyPension->current_monthly_pension;
+        }
+
+        $standardizedDefaults = collect($defaultDeductions)->map(function ($deduction) use ($defaultAllowance) {
             return [
-                'deduction_id' => $deduction->deduction_id,
-                'deduction'    => $deduction->deduction->deduction_name,
-                'sql_label'    => $deduction->deduction->sql_label,
-                'amount'       => $deduction->amount,
+                'deduction_id' => $deduction->id,
+                'deduction'    => $deduction->deduction_name,
+                'amount'       => $defaultAllowance,
                 'type'         => 'default', // Mark it as a default deduction
             ];
         });
@@ -108,19 +111,8 @@ class AppliedDeductionService
             return [
                 'deduction_id' => $deduction->deduction_id,
                 'deduction'    => $deduction->deduction->deduction_name,
-                'sql_label'    => $deduction->deduction->sql_label,
                 'amount'       => $deduction->amount,
                 'type'         => 'extra', // Mark it as an extra deduction
-            ];
-        });
-
-        $standardizedLoans = collect($employeeLoans)->map(function ($loan) {
-            return [
-                'deduction_id' => $loan->deduction_id,
-                'deduction'    => $loan->deduction->deduction_name,
-                'sql_label'    => $loan->deduction->sql_label,
-                'amount'       => $loan->monthly_payment,
-                'type'         => 'loan', // Mark it as a loan
             ];
         });
 
@@ -143,16 +135,6 @@ class AppliedDeductionService
                 $currentDeductionTotal += $deduction['amount'];
             }
             // If it doesn't fit, we do nothing and move to the next item.
-        }
-
-        // --- Priority 3: Loans (Take if space still remains) ---
-        foreach ($standardizedLoans as $loan) {
-            // Check if there is still space left within the 30% cap
-            if ($currentDeductionTotal + $loan['monthly_payment'] <= $maxAllowedDeduction) {
-                // It fits, so add it to our list.
-                $appliedDeductions->push($loan);
-                $currentDeductionTotal += $loan['monthly_payment'];
-            }
         }
 
         // Return the final list as a simple array.

@@ -38,11 +38,9 @@ class PayrollServices
             $headCount  = null;
             $pensioners = null;
 
-            if ($paygroup == "All") {
-                $pensioners = PersonalInformation::where("workgroup_id", $workgroup)
-                    ->where("payroll_status", "on payroll")->get();
-                $headCount = count($pensioners);
-            }
+            $pensioners = PersonalInformation::where("workgroup_id", $workgroup)
+                ->where("payroll_status", "on payroll")->get();
+            $headCount = count($pensioners);
 
             $payrollSummary                   = new PayrollSummary;
             $payrollSummary->workgroup_id     = $workgroup;

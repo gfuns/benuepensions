@@ -24,6 +24,9 @@ return new class extends Migration
             $table->string("account_number")->nullable();
             $table->enum("status", ["active", "inactive"])->default("active");
             $table->integer("is_default")->default(0);
+            $table->enum("config_type", ['Fixed', 'Percentage'])->default("Fixed");
+            $table->double("percentage_computation", 12, 2)->default(0.00);
+            $table->double("amount", 12, 2)->nullable();
             $table->timestamps();
             $table->foreign('workgroup_id')->references('id')->on('work_groups')->onDelete('cascade');
         });
