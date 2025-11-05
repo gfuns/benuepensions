@@ -20,12 +20,12 @@
                                 <table id="add-row" class="display table table-hover">
                                     <thead>
                                         <tr>
-                                            <th>S/No.</th>
-                                            <th>Deduction Name</th>
-                                            <th>Deduction Code</th>
-                                            <th>Statutory?</th>
-                                            <th>Status</th>
-                                            <th>Action</th>
+                                            <td class="th">S/No.</td>
+                                            <td class="th">Deduction Name</td>
+                                            <td class="th">Deduction Code</td>
+                                            <td class="th">Statutory?</td>
+                                            <td class="th">Status</td>
+                                            <td class="th">Action</td>
                                         </tr>
                                     </thead>
 

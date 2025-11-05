@@ -35,6 +35,12 @@ $('#year').select2({
 
 $('#role').select2({});
 
+$('#paygroup').select2({});
+
+$('#paymonth').select2({});
+
+$('#payyear').select2({});
+
 $('#location').select2({});
 
 $('#documentTitle').select2({});

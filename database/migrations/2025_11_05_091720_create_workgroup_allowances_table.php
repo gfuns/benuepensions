@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string("allowance_name");
             $table->string("allowance_code");
             $table->enum("status", ['active', 'deactivated'])->default('active');
-            $table->integer("is_basic")->default(0);
+            $table->integer("is_default")->default(0);
             $table->timestamps();
             $table->foreign('workgroup_id')->references('id')->on('work_groups')->onDelete('cascade');
         });

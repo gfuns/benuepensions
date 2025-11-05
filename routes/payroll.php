@@ -1,24 +1,24 @@
 <?php
 
-use App\Http\Controllers\Admin\PayrollController;
+use App\Http\Controllers\Workgroup\PayrollController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
-    'prefix' => 'admin',
+    'prefix' => 'portal',
 ], function ($router) {
 
-    Route::get('/paychart-config', [PayrollController::class, 'paychartConfiguration'])->name('admin.paychartConfig');
+    Route::get('{wg}/payroll-summaries', [PayrollController::class, 'payrollSummaries'])->name('wg.payrollSummaries');
 
-    Route::get('/workgroup-allowances/{id}', [PayrollController::class, 'workgroupAllowances'])->name('admin.workgroupAllowances');
+    //Payroll Preparation Routes Starts Here
 
-    Route::post('/store-workgroup-allowance', [PayrollController::class, 'storeWorkgroupAllowance'])->name('admin.storeWorkgroupAllowance');
+    Route::get('/{wg}/prepare-payroll', [PayrollController::class, 'preparePayroll'])->name('wg.preparePayroll');
 
-    Route::post('/update-workgroup-allowance', [PayrollController::class, 'updateWorkgroupAllowance'])->name('admin.updateWorkgroupAllowance');
+    Route::get('/finalize-payroll-prep/{id}', [PayrollController::class, 'finalizePayrollPreparation'])->name('wg.finalizePayrolPreparation');
 
-    Route::get('/workgroup-deductions/{id}', [PayrollController::class, 'workgroupDeductions'])->name('admin.workgroupDeductions');
+    Route::get('/{wg}/payroll-details/{id}', [PayrollController::class, 'payrollPrepDetails'])->name('wg.payrollPrepDetails');
 
-    Route::post('/store-workgroup-dedction', [PayrollController::class, 'storeWorkgroupDeduction'])->name('admin.storeWorkgroupDeduction');
+    Route::post('/configure-payroll', [PayrollController::class, 'configurePayroll'])->name('wg.configurePayroll');
 
-    Route::post('/update-workgroup-deduction', [PayrollController::class, 'updateWorkgroupDeduction'])->name('admin.updateWorkgroupDeduction');
+    Route::post('/submit-payroll', [PayrollController::class, 'submitPayroll'])->name('wg.submitPayroll');
 
 });

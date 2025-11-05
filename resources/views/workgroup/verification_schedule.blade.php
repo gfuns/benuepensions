@@ -17,15 +17,15 @@
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
-                                <table id="add-row" class="display table table-hover">
+                                <table id="example" class="display table table-hover">
                                     <thead>
                                         <tr>
-                                            <th>S/No.</th>
-                                            <th>Verification Schedule</th>
-                                            <th>Commencement Date</th>
-                                            <th>Closing Date</th>
-                                            <th>Status</th>
-                                            <th>Action</th>
+                                            <td class="th">S/No.</td>
+                                            <td class="th">Verification Schedule</td>
+                                            <td class="th">Commencement Date</td>
+                                            <td class="th">Closing Date</td>
+                                            <td class="th">Status</td>
+                                            <td class="th">Action</td>
                                         </tr>
                                     </thead>
 

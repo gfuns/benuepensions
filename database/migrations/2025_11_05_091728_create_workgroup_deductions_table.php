@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string("account_name")->nullable();
             $table->string("account_number")->nullable();
             $table->enum("status", ["active", "inactive"])->default("active");
+            $table->integer("is_default")->default(0);
             $table->timestamps();
             $table->foreign('workgroup_id')->references('id')->on('work_groups')->onDelete('cascade');
         });

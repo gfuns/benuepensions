@@ -15,11 +15,12 @@ return new class extends Migration
             $table->increments('id');
             $table->integer("workgroup_id")->unsigned();
             $table->string("period");
-            $table->integer("employee_count");
+            $table->integer("head_count");
             $table->double("gross_pay", 12, 2);
             $table->double("total_deductions", 12, 2);
             $table->double("net_pay", 12, 2);
             $table->enum("status", ['awaiting approval', 'awaiting payment', 'payments in progress', 'completed', 'failed', 'rejected'])->default("awaiting approval");
+            $table->enum("approval_flow", ['initiated', 'awaiting review', 'awaiting approval', 'awaiting authorization', 'authorized', 'rejected during review', 'rejected during approval', 'authorization denied'])->default("initiated");
             $table->integer("created_by")->unsigned()->nullable();
             $table->integer("inspected_by")->unsigned()->nullable();
             $table->integer("reviewed_by")->unsigned()->nullable();

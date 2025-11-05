@@ -29,6 +29,7 @@ return new class extends Migration
             $table->enum("payroll_status", ["on payroll", "not on payroll"]);
             $table->longText("permanent_address");
             $table->longText("lga");
+            $table->string("bank_code")->nullable();
             $table->string("bank")->nullable();
             $table->string("account_number")->nullable();
             $table->string("bvn")->nullable();

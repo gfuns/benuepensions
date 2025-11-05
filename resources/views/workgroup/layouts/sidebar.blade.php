@@ -138,15 +138,15 @@
                         <div class="collapse" id="payroll" style="">
                             <ul class="nav nav-collapse">
 
-                                @if (Auth::user()->payrol_rights == 'preparation')
+                                @if (Auth::user()->payroll_rights == 'preparation')
                                     <li id="preparation">
-                                        <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
+                                        <a href="{{ route('wg.preparePayroll', [$navWG->id]) }}">
                                             <span class="sub-item">Payroll Preparation</span>
                                         </a>
                                     </li>
                                 @endif
 
-                                @if (Auth::user()->payrol_rights == 'review')
+                                @if (Auth::user()->payroll_rights == 'review')
                                     <li id="review">
                                         <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
                                             <span class="sub-item">Payroll Review</span>
@@ -154,7 +154,7 @@
                                     </li>
                                 @endif
 
-                                @if (Auth::user()->payrol_rights == 'approval')
+                                @if (Auth::user()->payroll_rights == 'approval')
                                     <li id="approval">
                                         <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
                                             <span class="sub-item">Payroll Approval</span>
@@ -162,7 +162,7 @@
                                     </li>
                                 @endif
 
-                                @if (Auth::user()->payrol_rights == 'authorization')
+                                @if (Auth::user()->payroll_rights == 'authorization')
                                     <li id="authorization">
                                         <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
                                             <span class="sub-item">Payroll Authorization</span>
@@ -171,7 +171,7 @@
                                 @endif
 
                                 <li id="summary">
-                                    <a href="{{ route('wg.payroll', [$navWG->id]) }}">
+                                    <a href="{{ route('wg.payrollSummaries', [$navWG->id]) }}">
                                         <span class="sub-item">Payroll Summaries</span>
                                     </a>
                                 </li>
