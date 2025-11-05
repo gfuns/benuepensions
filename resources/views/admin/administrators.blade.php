@@ -26,6 +26,7 @@
                                             <th>Email</th>
                                             @if (Auth::user()->role_id == 1)
                                                 <th>Work Group</th>
+                                                <th>Payroll Rights</th>
                                             @endif
                                             <th>Assigned Role</th>
                                             <th>Status</th>
@@ -42,6 +43,7 @@
                                                 <td>{{ $admin->email }}</td>
                                                 @if (Auth::user()->role_id == 1)
                                                     <td>{{ isset($admin->workGroup) ? $admin->workGroup->code : '' }}</td>
+                                                    <td>{{ ucwords( isset($admin->payroll_rights) ? "Payroll ".$admin->payroll_rights : 'Nil')  }}</td>
                                                 @endif
                                                 <td>{{ $admin->userRole->role }}</td>
                                                 <td>
@@ -73,6 +75,7 @@
                                                                         data-email="{{ $admin->email }}"
                                                                         data-phone="{{ $admin->phone }}"
                                                                         data-workgroup="{{ $admin->workGroup->workgroup }}"
+                                                                        data-payrollrights="{{ ucwords( isset($admin->payroll_rights) ? "Payroll ".$admin->payroll_rights : 'Nil')  }}"
                                                                         data-role="{{ $admin->userRole->role }}"
                                                                         data-datecreated="{{ date_format($admin->created_at, 'jS F, Y g:ia') }}"
                                                                         data-photo="{{ $admin->photo == null ? asset('backend/assets/img/profile.jpg') : $admin->photo }}"
@@ -89,6 +92,7 @@
                                                                         data-email="{{ $admin->email }}"
                                                                         data-phone="{{ $admin->phone }}"
                                                                         data-workgroup="{{ $admin->workgroup_id }}"
+                                                                        data-payrollrights="{{ $admin->payroll_rights }}"
                                                                         data-role="{{ $admin->role_id }}"><i
                                                                             class="fe fe-eye dropdown-item-icon"></i>Edit
                                                                         Details</a>
@@ -191,6 +195,17 @@
                                 @endforeach
                             </select>
                         </div>
+                        <div class="mb-4 col-12">
+                            <label class="form-label"><strong>Payroll Rights</strong></label>
+                            <select id="payrights" name="payroll_rights" class="form-select" data-width="100%" required>
+                                <option value="">Select Payroll Rights</option>
+                                <option value="">No Rights</option>
+                                <option value="preparation">Payroll Preparation Rights</option>
+                                <option value="review">Payroll Review Rights</option>
+                                <option value="approval">Payroll Approval Rights</option>
+                                <option value="authorization">Payroll Authorization Rights</option>
+                            </select>
+                        </div>
 
 
                         <div class="col-md-12 border-bottom"></div>
@@ -255,6 +270,11 @@
                             <tr>
                                 <td class="">Assigned Work Group</td>
                                 <td class=""><span id="vWorkgroup"></span></td>
+                            </tr>
+
+                            <tr>
+                                <td class="">Payroll Rights</td>
+                                <td class=""><span id="vPayrollrights"></span></td>
                             </tr>
 
                             <tr>
@@ -343,6 +363,18 @@
                                 @foreach ($userRoles as $ur)
                                     <option value="{{ $ur->id }}">{{ $ur->role }}</option>
                                 @endforeach
+                            </select>
+                        </div>
+
+                        <div class="mb-4 col-12">
+                            <label class="form-label"><strong>Payroll Rights</strong></label>
+                            <select id="payrollrights" name="payroll_rights" class="form-select" data-width="100%" required>
+                                <option value="">Select Payroll Rights</option>
+                                <option value="">No Rights</option>
+                                <option value="preparation">Payroll Preparation Rights</option>
+                                <option value="review">Payroll Review Rights</option>
+                                <option value="approval">Payroll Approval Rights</option>
+                                <option value="authorization">Payroll Authorization Rights</option>
                             </select>
                         </div>
 

@@ -94,6 +94,7 @@ $('#viewAdmin').on('show.bs.modal', function(event) {
     var location = button.data('location') // Extract info from data-* attributes
     var datecreated = button.data('datecreated') // Extract info from data-* attributes
     var photo = button.data('photo') // Extract info from data-* attributes
+    var payrollrights = button.data("payrollrights"); // Extract info from data-* attributes
     // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
     // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
 
@@ -106,6 +107,7 @@ $('#viewAdmin').on('show.bs.modal', function(event) {
     document.getElementById("vrole").innerHTML = role;
     document.getElementById("vlocation").innerHTML = location;
     document.getElementById("vdatecreated").innerHTML = datecreated;
+    document.getElementById("vPayrollrights").innerHTML = payrollrights;
     document.getElementById("vphoto").src = photo;
 })
 

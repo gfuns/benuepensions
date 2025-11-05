@@ -25,7 +25,7 @@
                                             <td class="th">First Name</td>
                                             <td class="th">Email</td>
                                             @if (Auth::user()->role_id == 1)
-                                                <td class="th">Work Group</td>
+                                                <td class="th">Payroll Rights</td>
                                             @endif
                                             <td class="th">Assigned Role</td>
                                             <td class="th">Status</td>
@@ -41,7 +41,7 @@
                                                 <td>{{ $admin->first_name }}</td>
                                                 <td>{{ $admin->email }}</td>
                                                 @if (Auth::user()->role_id == 1)
-                                                    <td>{{ isset($admin->workGroup) ? $admin->workGroup->code : '' }}</td>
+                                                    <td>{{ ucwords( isset($admin->payroll_rights) ? "Payroll ".$admin->payroll_rights : 'Nil')  }}</td>
                                                 @endif
                                                 <td>{{ $admin->userRole->role }}</td>
                                                 <td>
@@ -74,6 +74,7 @@
                                                                         data-phone="{{ $admin->phone }}"
                                                                         data-role="{{ $admin->userRole->role }}"
                                                                         data-location="{{ $admin->location_assigned }}"
+                                                                        data-payrollrights="{{ ucwords( isset($admin->payroll_rights) ? "Payroll ".$admin->payroll_rights : 'Nil')  }}"
                                                                         data-datecreated="{{ date_format($admin->created_at, 'jS F, Y g:ia') }}"
                                                                         data-photo="{{ $admin->photo == null ? asset('backend/assets/img/profile.jpg') : $admin->photo }}"
                                                                         class="fe fe-eye dropdown-item-icon"></i>View
@@ -257,6 +258,11 @@
                             <tr>
                                 <td class="">Assigned Role</td>
                                 <td class=""><span id="vrole"></span></td>
+                            </tr>
+
+                            <tr>
+                                <td class="">Payroll Rights</td>
+                                <td class=""><span id="vPayrollrights"></span></td>
                             </tr>
 
                             <tr>

@@ -385,11 +385,12 @@ class AdminController extends Controller
     public function storeAdmin(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'surname'       => 'required',
-            'first_name'    => 'required',
-            'email'         => 'required|unique:users',
-            'workgroup'     => 'required',
-            'assigned_role' => 'required',
+            'surname'        => 'required',
+            'first_name'     => 'required',
+            'email'          => 'required|unique:users',
+            'workgroup'      => 'required',
+            'assigned_role'  => 'required',
+            'payroll_rights' => 'nullable',
         ]);
 
         if ($validator->fails()) {
@@ -401,16 +402,17 @@ class AdminController extends Controller
 
         $password = $request->first_name . "1#";
 
-        $admin               = new User;
-        $admin->surname      = $request->surname;
-        $admin->first_name   = $request->first_name;
-        $admin->other_names  = $request->other_names;
-        $admin->email        = $request->email;
-        $admin->phone        = $request->phone_number;
-        $admin->workgroup_id = $request->workgroup;
-        $admin->role_id      = $request->assigned_role;
-        $admin->password     = Hash::make($password);
-        $admin->token        = Str::random(16);
+        $admin                 = new User;
+        $admin->surname        = $request->surname;
+        $admin->first_name     = $request->first_name;
+        $admin->other_names    = $request->other_names;
+        $admin->email          = $request->email;
+        $admin->phone          = $request->phone_number;
+        $admin->workgroup_id   = $request->workgroup;
+        $admin->payroll_rights = $request->payroll_rights;
+        $admin->role_id        = $request->assigned_role;
+        $admin->password       = Hash::make($password);
+        $admin->token          = Str::random(16);
         if ($admin->save()) {
             toast('Administrator Added Successfully', 'success');
             return back();
@@ -429,11 +431,12 @@ class AdminController extends Controller
     public function updateAdmin(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'admin_id'      => 'required|numeric',
-            'surname'       => 'required',
-            'first_name'    => 'required',
-            'email'         => 'required',
-            'assigned_role' => 'required',
+            'admin_id'       => 'required|numeric',
+            'surname'        => 'required',
+            'first_name'     => 'required',
+            'email'          => 'required',
+            'assigned_role'  => 'required',
+            'payroll_rights' => 'nullable',
         ]);
 
         if ($validator->fails()) {
@@ -443,13 +446,14 @@ class AdminController extends Controller
             return back();
         }
 
-        $admin              = User::find($request->admin_id);
-        $admin->surname     = $request->surname;
-        $admin->first_name  = $request->first_name;
-        $admin->other_names = $request->other_names;
-        $admin->email       = $request->email;
-        $admin->phone       = $request->phone_number;
-        $admin->role_id     = $request->assigned_role;
+        $admin                 = User::find($request->admin_id);
+        $admin->surname        = $request->surname;
+        $admin->first_name     = $request->first_name;
+        $admin->other_names    = $request->other_names;
+        $admin->email          = $request->email;
+        $admin->phone          = $request->phone_number;
+        $admin->payroll_rights = $request->payroll_rights;
+        $admin->role_id        = $request->assigned_role;
         if ($admin->save()) {
             toast('Administrator Updated Successfully', 'success');
             return back();

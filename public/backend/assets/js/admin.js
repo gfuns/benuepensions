@@ -47,6 +47,10 @@ $("#state").select2({
     dropdownParent: $("#offcanvasRight"),
 });
 
+$("#payrights").select2({
+    dropdownParent: $("#offcanvasRight"),
+});
+
 $("#statutory").select2({
     dropdownParent: $("#offcanvasRight"),
 });
@@ -272,6 +276,7 @@ $("#viewAdmin").on("show.bs.modal", function (event) {
     var email = button.data("email"); // Extract info from data-* attributes
     var phone = button.data("phone"); // Extract info from data-* attributes
     var workgroup = button.data("workgroup"); // Extract info from data-* attributes
+    var payrollrights = button.data("payrollrights"); // Extract info from data-* attributes
     var role = button.data("role"); // Extract info from data-* attributes
     var datecreated = button.data("datecreated"); // Extract info from data-* attributes
     var photo = button.data("photo"); // Extract info from data-* attributes
@@ -285,6 +290,7 @@ $("#viewAdmin").on("show.bs.modal", function (event) {
     document.getElementById("vemail").innerHTML = email;
     document.getElementById("vphone").innerHTML = phone;
     document.getElementById("vWorkgroup").innerHTML = workgroup;
+    document.getElementById("vPayrollrights").innerHTML = payrollrights;
     document.getElementById("vrole").innerHTML = role;
     document.getElementById("vdatecreated").innerHTML = datecreated;
     document.getElementById("vphoto").src = photo;
@@ -299,6 +305,7 @@ $("#editAdmin").on("show.bs.offcanvas", function (event) {
     var email = button.data("email"); // Extract info from data-* attributes
     var phone = button.data("phone"); // Extract info from data-* attributes
     var workgroup = button.data("workgroup"); // Extract info from data-* attributes
+    var payrollrights = button.data("payrollrights"); // Extract info from data-* attributes
     var role = button.data("role"); // Extract info from data-* attributes
     var datecreated = button.data("datecreated"); // Extract info from data-* attributes
 
@@ -324,6 +331,12 @@ $("#editAdmin").on("show.bs.offcanvas", function (event) {
             dropdownParent: $("#editAdmin"),
         })
         .val(workgroup)
+        .trigger("change");
+    $("#payrollrights")
+        .select2({
+            dropdownParent: $("#editAdmin"),
+        })
+        .val(payrollrights)
         .trigger("change");
 });
 

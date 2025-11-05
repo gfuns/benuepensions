@@ -138,31 +138,39 @@
                         <div class="collapse" id="payroll" style="">
                             <ul class="nav nav-collapse">
 
-                                <li id="screening">
-                                    <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
-                                        <span class="sub-item">Payroll Preparation</span>
-                                    </a>
-                                </li>
+                                @if (Auth::user()->payrol_rights == 'preparation')
+                                    <li id="preparation">
+                                        <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
+                                            <span class="sub-item">Payroll Preparation</span>
+                                        </a>
+                                    </li>
+                                @endif
 
-                                <li id="screening">
-                                    <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
-                                        <span class="sub-item">Payroll Review</span>
-                                    </a>
-                                </li>
+                                @if (Auth::user()->payrol_rights == 'review')
+                                    <li id="review">
+                                        <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
+                                            <span class="sub-item">Payroll Review</span>
+                                        </a>
+                                    </li>
+                                @endif
 
-                                <li id="screening">
-                                    <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
-                                        <span class="sub-item">Payroll Approval</span>
-                                    </a>
-                                </li>
+                                @if (Auth::user()->payrol_rights == 'approval')
+                                    <li id="approval">
+                                        <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
+                                            <span class="sub-item">Payroll Approval</span>
+                                        </a>
+                                    </li>
+                                @endif
 
-                                <li id="screening">
-                                    <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
-                                        <span class="sub-item">Payroll Authorization</span>
-                                    </a>
-                                </li>
+                                @if (Auth::user()->payrol_rights == 'authorization')
+                                    <li id="authorization">
+                                        <a href="{{ route('wg.verificationConfig', [$navWG->id]) }}">
+                                            <span class="sub-item">Payroll Authorization</span>
+                                        </a>
+                                    </li>
+                                @endif
 
-                                <li id="screening">
+                                <li id="summary">
                                     <a href="{{ route('wg.payroll', [$navWG->id]) }}">
                                         <span class="sub-item">Payroll Summaries</span>
                                     </a>

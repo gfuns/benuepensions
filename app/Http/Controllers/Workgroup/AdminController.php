@@ -157,6 +157,7 @@ class AdminController extends Controller
             'workgroup'         => 'required',
             'assigned_role'     => 'required',
             'location_assigned' => 'required',
+            'payroll_rights'    => 'nullable',
         ]);
 
         if ($validator->fails()) {
@@ -175,6 +176,7 @@ class AdminController extends Controller
         $admin->email             = $request->email;
         $admin->phone             = $request->phone_number;
         $admin->workgroup_id      = $request->workgroup;
+        $admin->payroll_rights    = $request->payroll_rights;
         $admin->role_id           = $request->assigned_role;
         $admin->location_assigned = $request->location_assigned;
         $admin->password          = Hash::make($password);
@@ -203,6 +205,7 @@ class AdminController extends Controller
             'email'             => 'required',
             'assigned_role'     => 'required',
             'location_assigned' => 'required',
+            'payroll_rights'    => 'nullable',
         ]);
 
         if ($validator->fails()) {
@@ -218,6 +221,7 @@ class AdminController extends Controller
         $admin->other_names       = $request->other_names;
         $admin->email             = $request->email;
         $admin->phone             = $request->phone_number;
+        $admin->payroll_rights    = $request->payroll_rights;
         $admin->role_id           = $request->assigned_role;
         $admin->location_assigned = $request->location_assigned;
         if ($admin->save()) {
