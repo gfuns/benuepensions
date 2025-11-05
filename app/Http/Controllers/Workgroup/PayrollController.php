@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Workgroup;
 use App\Http\Controllers\Controller;
 use App\Mail\PayrollApprovalRejection as PayrollApprovalRejection;
 use App\Mail\PayrollApprovalRequest as PayrollApprovalRequest;
+use App\Mail\PayrollAuthorizationRejection as PayrollAuthorizationRejection;
 use App\Mail\PayrollAuthorizationRequest as PayrollAuthorizationRequest;
 use App\Mail\PayrollPreparationMail as PayrollPreparationMail;
 use App\Mail\PayrollReviewRejection as PayrollReviewRejection;
@@ -400,5 +401,117 @@ class PayrollController extends Controller
     }
 
     // Payroll Approval Functions Ends Here
+
+    /**
+     * payrollAuthorization
+     *
+     * @param mixed workgroupId
+     *
+     * @return void
+     */
+    public function payrollAuthorization($workgroupId)
+    {
+        $pendingPayroll = PayrollSummaries::where("workgroup_id", $workgroupId)->whereIn("approval_flow", ["awaiting authorization", "authorization denied"])->get();
+        return view("workgroup.payroll.authorization", compact("pendingPayroll"));
+    }
+
+    public function getAccountBalance()
+    {
+        return 1000000;
+    }
+
+    /**
+     * authorizePayroll
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function authorizePayroll(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'payroll_id'   => 'required',
+            'workgroup_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $processor = PaymentProcessors::where("status", "active")->first();
+        $gateway   = $processor->gateway;
+
+        $payrollStatus = PayrollSummaries::find($request->payroll_id);
+
+        if (isset($payrollStatus) && $payrollStatus->approval_flow == "authorized") {
+
+            toast("Payment Details Passed To {$processor->processor} For Disbursements.", 'success');
+            return redirect()->route("wg.payrollSummaries", [$request->workgroup_id]);
+        } else {
+
+            $payroll = PayrollServices::authorizePayroll($request->payroll_id);
+            if ($payroll["status"] == "successfull") {
+
+                toast("Payment Details Passed To {$processor->processor} For Disbursements.", 'success');
+                return redirect()->route("wg.payrollSummaries", [$request->workgroup_id]);
+
+            } else {
+                toast($payroll["message"], 'error');
+                return back();
+            }
+
+        }
+    }
+
+    /**
+     * denyAuthorization
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function denyAuthorization(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'workgroup_id' => 'required',
+            'payroll_id'   => 'required',
+            'reason'       => 'required',
+            'comment'      => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $status = "authorization denied";
+        $role   = "authorizer";
+
+        $payroll = PayrollServices::payrollRejection($request->payroll_id, $request->reason, $request->comment, $status, $role);
+
+        if ($payroll["status"] == "successfull") {
+            try {
+                $user = User::where('workgroup_id', $request->workgroup_id)->where('payroll_rights', 'approval')->first();
+
+                if (isset($user)) {
+                    Mail::to($user)->send(new PayrollAuthorizationRejection($user, $payrol));
+                }
+
+            } catch (\Exception $e) {
+                report($e);
+            } finally {
+                toast('Payroll Rejected Successfully.', 'success');
+                return redirect()->route("wg.payrollAuthorization", [$request->workgroup_id]);
+            }
+        } else {
+            toast('Something Went Wrong.', 'error');
+            return back();
+        }
+    }
 
 }

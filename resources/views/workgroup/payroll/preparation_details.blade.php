@@ -198,7 +198,7 @@
                                     @if (Auth::user()->payroll_rights == 'authorization' && $payroll->approval_flow == 'awaiting authorization')
                                         <div class="row">
                                             <div class="col-6">
-                                                <form action="{{ route('wg.reviewerApprovePayroll') }}" method="POST">
+                                                <form action="{{ route('wg.authorizePayroll') }}" method="POST">
                                                     @csrf
                                                     <input type="hidden" name="payroll_id" value="{{ $payroll->id }}" />
 
@@ -209,8 +209,8 @@
                                             </div>
 
                                             <div class="col-6 text-end">
-                                                <button class="btn btn-danger" type="button" data-toggle="modal"
-                                                    data-target="#authorizerRejectPayroll" data-myid="{{ $payroll->id }}">
+                                                <button class="btn btn-danger" type="button" data-bs-toggle="modal"
+                                                    data-bs-target="#authorizerRejectPayroll" data-backdrop="static" data-myid="{{ $payroll->id }}">
                                                     Reject Payroll</button>
                                             </div>
                                         </div>
@@ -292,7 +292,8 @@
                                 </div>
 
                                 <div class="mb-3 col-12">
-                                    <label class="form-label"><strong>Administrative Comment:</strong></label>
+                                    <label class="form-label"><strong>Administrative Comment:</strong> <span
+                                            class="text-danger">*</span></label>
 
                                     <textarea class="form-control" name="comment" id="message-text" style="resize: none" rows="5" required></textarea>
                                 </div>
@@ -346,7 +347,63 @@
                                 </div>
 
                                 <div class="mb-3 col-12">
-                                    <label class="form-label"><strong>Administrative Comment:</strong></label>
+                                    <label class="form-label"><strong>Administrative Comment:</strong> <span
+                                            class="text-danger">*</span></label>
+
+                                    <textarea class="form-control" name="comment" id="message-text" style="resize: none" rows="5" required></textarea>
+                                </div>
+
+                                <input id="myid" type="hidden" name="payroll_id" value="" />
+                                <input type="hidden" name="workgroup_id"
+                                    value="{{ $payroll->workgroup_id }}" />
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-md btn-primary" type="submit">Reject Payroll</button>
+                                <button type="button" class="btn btn-outline-primary ms-2"
+                                    data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        @if (Auth::user()->payroll_rights == 'authorization' && $payroll->approval_flow == 'awaiting authorization')
+            <div class="modal fade" id="authorizerRejectPayroll" tabindex="-1" role="dialog"
+                aria-labelledby="newCatgoryLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title mb-0" id="newCatgoryLabel">
+                                Reject Payroll
+                            </h4>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+
+                            </button>
+                        </div>
+                        <form action="{{ route('wg.denyAuthorization') }}" method="POST"
+                            class="adduser-form validate-modern" autocomplete="false">
+                            @csrf
+                            <div class="modal-body">
+
+                                <div class="mb-4 col-12">
+                                    <label class="form-label"><strong>Reason For Rejection</strong> <span
+                                            class="text-danger">*</span></label>
+                                    <select id="rejecreason" name="reason" class="form-select" data-width="100%"
+                                        required>
+                                        <option value="">Select Reason</option>
+                                        <option value="Suspected Fraud">Suspected Fraud</option>
+                                        <option value="Pension Padding">Pension Padding</option>
+                                        <option value="Garnishees">Garnishees</option>
+                                        <option value="PNDs">PNDs</option>
+                                        <option value="Executive orders not to pay">Executive orders not to pay
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3 col-12">
+                                    <label class="form-label"><strong>Administrative Comment:</strong> <span
+                                            class="text-danger">*</span></label>
 
                                     <textarea class="form-control" name="comment" id="message-text" style="resize: none" rows="5" required></textarea>
                                 </div>

@@ -39,4 +39,18 @@ Route::group([
     Route::post('/approverDenyApproval', [PayrollController::class, 'approverDenyApproval'])->name('wg.approverDenyApproval');
     //Payroll Approval Routes Ends Here
 
+    //Payroll Authorization Routes Starts Here
+
+    Route::get('/{wg}/payroll-authorization', [PayrollController::class, 'payrollAuthorization'])->name('wg.payrollAuthorization');
+
+    Route::post('/authorize-payroll', [PayrollController::class, 'authorizePayroll'])->name('wg.authorizePayroll');
+
+    Route::post('/denyAuthorization', [PayrollController::class, 'denyAuthorization'])->name('wg.denyAuthorization');
+
+    //Payroll Authorization Routes Ends Here
+
+    Route::get('/payrol/process-payment/{wg}/{batch}', [PayrollController::class, 'addPaymentFile'])->name('payrol.processImmediatePayment');
+
+    Route::post('/authorize-payment-file', [PaymentController::class, 'authorizeFile'])->name('payment.authorizeFile');
+
 });

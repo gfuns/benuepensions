@@ -8,6 +8,7 @@ use App\Models\ExtraAllowances;
 use App\Models\PaymentBreakdown;
 use App\Models\PaymentFiles;
 use App\Models\PaymentHistory;
+use App\Models\PaymentProcessors;
 use App\Models\PayrollDisapprovals;
 use App\Models\PayrollSummaries;
 use App\Models\PensionInformation;
@@ -26,6 +27,9 @@ class PayrollServices
     {
 
         try {
+
+            $gateway = PaymentProcessors::where("status", "active")
+                ->value('gateway') ?? "etranzact";
 
             $tracker = strtotime(now()) . "{$workgroup}" . Str::random(10);
             $period  = $month . ", " . $year;
@@ -73,7 +77,7 @@ class PayrollServices
             $paymentFile->validation     = "pending";
             $paymentFile->processing     = "pending";
             $paymentFile->status         = "initiated";
-            $paymentFile->gateway        = "etranzact";
+            $paymentFile->gateway        = $gateway;
             $paymentFile->save();
 
             foreach ($pensioners as $pensioner) {
@@ -282,23 +286,23 @@ class PayrollServices
         }
     }
 
-    public static function authorizePayroll($fileId)
+    public static function authorizePayroll($payrollId)
     {
         try {
 
             DB::beginTransaction();
 
-            $file                     = PaymentFiles::find($fileId);
-            $file->status             = "in-progress";
-            $file->validation         = "in-progress";
-            $file->processing         = "in-progress";
-            $file->authorization_date = now();
-            $file->authorized_by      = Auth::user()->id;
-            $file->save();
+            $payroll                     = PayrollSummaries::find($payrollId);
+            $payroll->status             = "payments in progress";
+            $payroll->approval_flow      = "authorized";
+            $payroll->authorization_date = now();
+            $payroll->authorized_by      = Auth::user()->id;
+            $payroll->save();
 
-            $payrolSummary         = PayrolSummary::find($file->payrol_id);
-            $payrolSummary->status = "payments in progress";
-            $payrolSummary->save();
+            $file             = PaymentFiles::where("payroll_id", $payrollId)->first();
+            $file->status     = "validating";
+            $file->validation = "in-progress";
+            $file->save();
 
             //Add Payment Files
 
@@ -316,13 +320,13 @@ class PayrollServices
                 }
 
                 //Deduct BDIC Service Fee
-                $serviceFee = ServiceFee::deductServiceFee($file->workgroup_id, $file->id, $file->payroll->employee_count);
+                $serviceFee = ServiceFee::deductServiceFee($payroll->workgroup_id, $file->id, $payroll->head_count, $file->gateway);
 
                 if ($serviceFee["status"] == "successfull") {
 
                     //Handles Connection To Etranzact Gateway
                     // SoftPayInitiation::dispatchSync($pf->id);
-                    PaystackInitiation::dispatchSync($file->id);
+                    PaystackInitiation::dispatchSync($payroll->id);
 
                     DB::commit();
 
@@ -376,7 +380,7 @@ class PayrollServices
             foreach ($beneficiaries as $ben) {
                 if ($ben->allow_payment == 0) {
                     $ben->delete();
-                    PaymentBreakdown::where("file_id", $file->id)->where("employee_id", $ben->employee_id)->delete();
+                    PaymentBreakdown::where("file_id", $file->id)->where("pensioner_id", $ben->pensioner_id)->delete();
                 }
             }
 

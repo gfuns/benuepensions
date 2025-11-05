@@ -45,6 +45,10 @@ $("#rejecreason").select2({
     dropdownParent: $("#approverRejectPayroll"),
 });
 
+$("#rejecreason").select2({
+    dropdownParent: $("#authorizerRejectPayroll"),
+});
+
 
 $('#role').select2({});
 
@@ -401,7 +405,7 @@ $("#approverRejectPayroll").on("show.bs.modal", function (event) {
     modal.find(".modal-body #myid").val(myid);
 });
 
-$("#rejectAuthFile").on("show.bs.modal", function (event) {
+$("#authorizerRejectPayroll").on("show.bs.modal", function (event) {
     var button = $(event.relatedTarget); // Button that triggered the modal
     var myid = button.data("myid"); // Extract info from data-* attributes
 
@@ -410,5 +414,5 @@ $("#rejectAuthFile").on("show.bs.modal", function (event) {
 
     var modal = $(this);
     // modal.find('.modal-body #myid').val(myid)
-    modal.find(".popup-body #myid").val(myid);
+    modal.find(".modal-body #myid").val(myid);
 });
