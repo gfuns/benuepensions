@@ -36,18 +36,12 @@
                                                 <td>&#8358;{{ number_format($payroll->total_deductions, 2) }}</td>
                                                 <td>&#8358;{{ number_format($payroll->net_pay, 2) }}</td>
                                                 <td>
-                                                    @if ($payroll->status == 'completed')
-                                                        <span class="badge text-success bg-light-success">
-                                                            {{ ucwords($payroll->status) }}</span>
-                                                    @elseif($payroll->status == 'payments in progress')
-                                                        <span class="badge text-white bg-warning">
-                                                            {{ ucwords($payroll->status) }}</span>
-                                                    @elseif($payroll->status == 'rejected')
-                                                        <span class="badge text-white bg-danger">
-                                                            {{ ucwords($payroll->status) }}</span>
+                                                    @if (str_contains($payroll->approval_flow, 'awaiting'))
+                                                        <button type="button" class="btn btn-primary btn-xs">
+                                                            {{ ucwords($payroll->approval_flow) }}</button>
                                                     @else
-                                                        <span class="badge text-white bg-primary">
-                                                            {{ ucwords($payroll->status) }}</span>
+                                                        <button type="button" class="btn btn-danger btn-xs">
+                                                            {{ ucwords($payroll->approval_flow) }}</button>
                                                     @endif
                                                 </td>
                                                 <td class="align-middle">

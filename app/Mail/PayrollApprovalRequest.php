@@ -1,8 +1,11 @@
 <?php
 namespace App\Mail;
 
+use App\Models\PayrollSummaries;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -14,7 +17,7 @@ class PayrollApprovalRequest extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct()
+    public function __construct(protected User $user, protected PayrollSummaries $file)
     {
         //
     }
@@ -25,7 +28,8 @@ class PayrollApprovalRequest extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Payroll Approval Request Mail',
+            from: new Address(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME')),
+            subject: 'Request For Payroll Approval',
         );
     }
 
@@ -35,7 +39,11 @@ class PayrollApprovalRequest extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'view.name',
+            view: 'emails.payroll_approval_request',
+            with: [
+                'user' => $this->user,
+                'file' => $this->file,
+            ],
         );
     }
 

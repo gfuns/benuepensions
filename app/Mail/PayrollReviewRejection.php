@@ -1,10 +1,11 @@
 <?php
-
 namespace App\Mail;
 
+use App\Models\PayrollSummaries;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -16,7 +17,7 @@ class PayrollReviewRejection extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct()
+    public function __construct(protected User $user, protected PayrollSummaries $file)
     {
         //
     }
@@ -27,7 +28,8 @@ class PayrollReviewRejection extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Payroll Review Rejection',
+            from: new Address(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME')),
+            subject: 'Payroll Rejected By Reviewing Officer',
         );
     }
 
@@ -37,7 +39,11 @@ class PayrollReviewRejection extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'view.name',
+            view: 'emails.reviewer_payroll_rejection',
+            with: [
+                'user' => $this->user,
+                'file' => $this->file,
+            ],
         );
     }
 

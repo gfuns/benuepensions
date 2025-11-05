@@ -2,7 +2,9 @@
 namespace App\Http\Controllers\Workgroup;
 
 use App\Http\Controllers\Controller;
+use App\Mail\PayrollApprovalRejection as PayrollApprovalRejection;
 use App\Mail\PayrollApprovalRequest as PayrollApprovalRequest;
+use App\Mail\PayrollAuthorizationRequest as PayrollAuthorizationRequest;
 use App\Mail\PayrollPreparationMail as PayrollPreparationMail;
 use App\Mail\PayrollReviewRejection as PayrollReviewRejection;
 use App\Mail\PayrollReviewRequest as PayrollReviewRequest;
@@ -220,10 +222,11 @@ class PayrollController extends Controller
         }
 
         $payroll                  = PayrollSummaries::find($request->payroll_id);
-        $payroll->status          = "awaiting approval";
+        $payroll->approval_flow   = "awaiting approval";
         $payroll->inspection_date = now();
         $payroll->inspected_by    = Auth::user()->id;
         if ($payroll->save()) {
+
             try {
 
                 $user = User::where('workgroup_id', $payroll->workgroup_id)->where('payroll_rights', 'approval')->first();
@@ -293,5 +296,109 @@ class PayrollController extends Controller
     }
 
     // Payroll Reviews Functions Ends Here
+
+    // Payroll Approval Functions Starts Here
+
+    public function payrollApprovals($workgroupId)
+    {
+        $pendingPayroll = PayrollSummaries::where("workgroup_id", $workgroupId)->whereIn("approval_flow", ["awaiting approval", "awaiting authorization", "rejected during approval", "authorization denied"])->get();
+        return view("workgroup.payroll.approvals", compact("pendingPayroll"));
+    }
+
+    /**
+     * approverApprovePayroll
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function approverApprovePayroll(Request $request)
+    {
+
+        $validator = Validator::make($request->all(), [
+            'payroll_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $payroll                = PayrollSummaries::find($request->payroll_id);
+        $payroll->approval_flow = "awaiting authorization";
+        $payroll->review_date   = now();
+        $payroll->reviewed_by   = Auth::user()->id;
+        if ($payroll->save()) {
+            try {
+
+                $user = User::where('workgroup_id', $request->workgroup_id)->where('payrol_rights', 'authorization')->first();
+
+                if (isset($user)) {
+                    Mail::to($user)->send(new PayrollAuthorizationRequest($user, $payroll));
+                }
+
+            } catch (\Exception $e) {
+                report($e);
+            } finally {
+                toast('Payroll Accepted Successfully.', 'success');
+                return redirect()->route("wg.payrollApprovals", [$payroll->workgroup_id]);
+            }
+        } else {
+            toast('Something went wrong please try again.', 'error');
+            return back();
+        }
+    }
+
+    /**
+     * approverDenyApproval
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function approverDenyApproval(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'workgroup_id' => 'required',
+            'payroll_id'   => 'required',
+            'reason'       => 'required',
+            'comment'      => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $status = "rejected during approval";
+        $role   = "approver";
+
+        $payroll = PayrollServices::payrollRejection($request->payroll_id, $request->reason, $request->comment, $status, $role);
+
+        if ($payroll["status"] == "successfull") {
+            try {
+                $user = User::where('workgroup_id', $request->workgroup_id)->where('payrol_rights', 'inspection')->first();
+
+                if (isset($user)) {
+                    Mail::to($user)->send(new PayrollApprovalRejection($user, $payrol));
+                }
+
+            } catch (\Exception $e) {
+                report($e);
+            } finally {
+                toast('Payroll Rejected Successfully.', 'success');
+                return redirect()->route("wg.payrollApprovals", [$request->workgroup_id]);
+            }
+        } else {
+            toast('Something Went Wrong.', 'error');
+            return back();
+        }
+    }
+
+    // Payroll Approval Functions Ends Here
 
 }

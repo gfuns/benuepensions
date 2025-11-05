@@ -10,7 +10,6 @@ Route::group([
     Route::get('{wg}/payroll-summaries', [PayrollController::class, 'payrollSummaries'])->name('wg.payrollSummaries');
 
     //Payroll Preparation Routes Starts Here
-
     Route::get('/{wg}/prepare-payroll', [PayrollController::class, 'preparePayroll'])->name('wg.preparePayroll');
 
     Route::get('/finalize-payroll-prep/{id}', [PayrollController::class, 'finalizePayrollPreparation'])->name('wg.finalizePayrollPreparation');
@@ -20,11 +19,9 @@ Route::group([
     Route::post('/configure-payroll', [PayrollController::class, 'configurePayroll'])->name('wg.configurePayroll');
 
     Route::post('/submit-payroll', [PayrollController::class, 'submitPayroll'])->name('wg.submitPayroll');
-
     //Payroll Preparation Routes Ends Here
 
     //Payroll review Routes Starts Here
-
     Route::get('/{wg}/payroll-reviews', [PayrollController::class, 'payrollReviews'])->name('wg.payrollReviews');
 
     Route::get('/{wg}/payrol/inspection/details/{id}', [PayrollController::class, 'payrollInspectionDetails'])->name('wg.payrollInspectionDetails');
@@ -32,7 +29,14 @@ Route::group([
     Route::post('/inspectorateApprovePayroll', [PayrollController::class, 'reviewerApprovePayroll'])->name('wg.reviewerApprovePayroll');
 
     Route::post('/reviewerDenyApproval', [PayrollController::class, 'reviewerDenyApproval'])->name('wg.reviewerDenyApproval');
-
     //Payroll review Routes Ends Here
+
+    //Payroll Approval Routes Starts Here
+    Route::get('/{wg}/payrol-approvals', [PayrollController::class, 'payrollApprovals'])->name('wg.payrollApprovals');
+
+    Route::post('/approverApprovePayroll', [PayrollController::class, 'approverApprovePayroll'])->name('wg.approverApprovePayroll');
+
+    Route::post('/approverDenyApproval', [PayrollController::class, 'approverDenyApproval'])->name('wg.approverDenyApproval');
+    //Payroll Approval Routes Ends Here
 
 });

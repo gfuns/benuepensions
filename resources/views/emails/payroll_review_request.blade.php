@@ -79,9 +79,9 @@
                 alt="{{ env('APP_NAME') }} Logo" style="max-height: 70px">
         </div>
 
-        <h2>Payroll Inspection Request</h2>
+        <h2>Payroll Review Request</h2>
 
-        <p>Dear {{ $user->first_name . ' ' . $user->last_name }},</p>
+        <p>Dear {{ $user->first_name . ' ' . $user->surname }},</p>
 
         <p>This is to notify you that I have prepared payroll for the payment period: {{ $file->period }} which is
             currently awaiting your review. Details of the payroll include:</p>
@@ -128,7 +128,7 @@
 
         <div class="">
             <p>Best regards,<br>
-                {{ $file->creator->first_name . ' ' . $file->creator->last_name }}</p>
+                {{ $file->creator->first_name . ' ' . $file->creator->surname }}</p>
         </div>
 
 

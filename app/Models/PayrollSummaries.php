@@ -41,19 +41,19 @@ class PayrollSummaries extends Model
 
     public function inspRej()
     {
-        $data = PayrollDisapprovals::orderBY("id", "desc")->where("file_id", $this->id)->where("user_role", "inspectorate")->first();
+        $data = PayrollDisapprovals::orderBY("id", "desc")->where("payroll_id", $this->id)->where("user_role", "reviewer")->first();
         return $data;
     }
 
     public function revRej()
     {
-        $data = PayrollDisapprovals::orderBY("id", "desc")->where("file_id", $this->id)->where("user_role", "reviewer")->first();
+        $data = PayrollDisapprovals::orderBY("id", "desc")->where("payroll_id", $this->id)->where("user_role", "approver")->first();
         return $data;
     }
 
     public function authRej()
     {
-        $data = PayrollDisapprovals::orderBY("id", "desc")->where("file_id", $this->id)->where("user_role", "authorizer")->first();
+        $data = PayrollDisapprovals::orderBY("id", "desc")->where("payroll_id", $this->id)->where("user_role", "authorizer")->first();
         return $data;
     }
 }

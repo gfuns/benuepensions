@@ -239,33 +239,29 @@ class PayrollServices
 
             DB::beginTransaction();
 
-            $payrol         = PaymentFiles::find($payrollId);
-            $payrol->status = $status;
+            $payroll                = PayrollSummaries::find($payrollId);
+            $payroll->approval_flow = $status;
 
-            if ($role == "inspectorate") {
-                $payrol->inspection_date = now();
-                $payrol->inspected_by    = Auth::user()->id;
-            } else if ($role == "reviewer") {
-                $payrol->review_date = now();
-                $payrol->reviewed_by = Auth::user()->id;
+            if ($role == "reviewer") {
+                $payroll->inspection_date = now();
+                $payroll->inspected_by    = Auth::user()->id;
+            } else if ($role == "approver") {
+                $payroll->review_date = now();
+                $payroll->reviewed_by = Auth::user()->id;
             } else if ($role == "authorizer") {
-                $payrol->authorization_date = now();
-                $payrol->authorized_by      = Auth::user()->id;
+                $payroll->authorization_date = now();
+                $payroll->authorized_by      = Auth::user()->id;
             }
 
-            $payrol->save();
+            $payroll->save();
 
-            $logRejection            = new PayrollDisapprovals;
-            $logRejection->user_id   = Auth::user()->id;
-            $logRejection->file_id   = $payrol->id;
-            $logRejection->user_role = $role;
-            $logRejection->reason    = $reason;
-            $logRejection->comment   = $comment;
+            $logRejection             = new PayrollDisapprovals;
+            $logRejection->user_id    = Auth::user()->id;
+            $logRejection->payroll_id = $payroll->id;
+            $logRejection->user_role  = $role;
+            $logRejection->reason     = $reason;
+            $logRejection->comment    = $comment;
             $logRejection->save();
-
-            $payrollSummary         = PayrolSummary::find($payrol->payrol_id);
-            $payrollSummary->status = "rejected";
-            $payrollSummary->save();
 
             DB::commit();
 

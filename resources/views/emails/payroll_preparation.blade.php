@@ -81,7 +81,7 @@
 
         <h2>Payroll Submission Confirmation</h2>
 
-        <p>Dear {{ $file->creator->first_name . ' ' . $file->creator->last_name }},</p>
+        <p>Dear {{ $file->creator->first_name . ' ' . $file->creator->surname }},</p>
 
         <p>Your payroll submission for the payment period: {{ $file->period }} has been successfully recorded and is
             currently awaiting review and approval. Below are the details of your submission:</p>
