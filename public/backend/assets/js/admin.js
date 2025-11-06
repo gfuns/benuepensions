@@ -21,7 +21,15 @@ function allowOnlyNumbersAndDecimal(event) {
     }
 }
 
-$('#bank').select2({});
+$("#bank").select2({});
+
+$("#selBank").select2({
+    dropdownParent: $("#offcanvasRight"),
+});
+
+$("#configType").select2({
+    dropdownParent: $("#offcanvasRight"),
+});
 
 $("#wgId").select2({
     dropdownParent: $("#offcanvasRight"),
@@ -638,6 +646,9 @@ $("#updateDeduction").on("show.bs.offcanvas", function (event) {
     var statutory = button.data("statutory"); // Extract info from data-* attributes
     var union = button.data("union"); // Extract info from data-* attributes
     var contributenlc = button.data("contributenlc"); // Extract info from data-* attributes
+    var configtype = button.data("configtype"); // Extract info from data-* attributes
+    var amount = button.data("amount"); // Extract info from data-* attributes
+    var percentage = button.data("percentage"); // Extract info from data-* attributes
     var bank = button.data("bank"); // Extract info from data-* attributes
     var accountname = button.data("accountname"); // Extract info from data-* attributes
     var accountnumber = button.data("accountnumber"); // Extract info from data-* attributes
@@ -647,10 +658,18 @@ $("#updateDeduction").on("show.bs.offcanvas", function (event) {
     var offcanvas = $(this);
     offcanvas.find(".offcanvas-body #myid").val(myid);
     offcanvas.find(".offcanvas-body #deduction").val(deductionname);
+    offcanvas.find(".offcanvas-body #uamount").val(amount);
+    offcanvas.find(".offcanvas-body #upercentage").val(percentage);
     offcanvas.find(".offcanvas-body #code").val(deductioncode);
     offcanvas.find(".offcanvas-body #bank").val(bank);
     offcanvas.find(".offcanvas-body #accountname").val(accountname);
     offcanvas.find(".offcanvas-body #accountno").val(accountnumber);
+    $("#bank")
+        .select2({
+            dropdownParent: $("#updateDeduction"),
+        })
+        .val(bank)
+        .trigger("change");
     $("#dstatutory")
         .select2({
             dropdownParent: $("#updateDeduction"),
@@ -669,4 +688,50 @@ $("#updateDeduction").on("show.bs.offcanvas", function (event) {
         })
         .val(contributenlc)
         .trigger("change");
+    $("#uconfigType")
+        .select2({
+            dropdownParent: $("#updateDeduction"),
+        })
+        .val(configtype)
+        .trigger("change");
+});
+
+$("#configType").change(function () {
+    var configType = $(this).val();
+    if (configType == "Fixed") {
+        $("#camo").css("display", "block");
+        $("#amount").attr("required", true);
+        $("#cper").css("display", "none");
+        $("#percentage").removeAttr("required");
+    } else if (configType == "Percentage") {
+        $("#cper").css("display", "block");
+        $("#percentage").attr("required", true);
+        $("#camo").css("display", "none");
+        $("#amount").removeAttr("required");
+    } else {
+        $("#camo").css("display", "none");
+        $("#cper").css("display", "none");
+        $("#amount").removeAttr("required");
+        $("#percentage").removeAttr("required");
+    }
+});
+
+$("#uconfigType").change(function () {
+    var configType = $(this).val();
+    if (configType == "Fixed") {
+        $("#uamo").css("display", "block");
+        $("#amount").attr("required", true);
+        $("#uper").css("display", "none");
+        $("#percentage").removeAttr("required");
+    } else if (configType == "Percentage") {
+        $("#uper").css("display", "block");
+        $("#upercentage").attr("required", true);
+        $("#uamo").css("display", "none");
+        $("#uamount").removeAttr("required");
+    } else {
+        $("#uamo").css("display", "none");
+        $("#uper").css("display", "none");
+        $("#uamount").removeAttr("required");
+        $("#upercentage").removeAttr("required");
+    }
 });

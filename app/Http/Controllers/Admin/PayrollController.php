@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\banks;
 use App\Models\WorkGroup;
 use App\Models\WorkgroupAllowance;
 use App\Models\WorkgroupDeduction;
@@ -147,7 +148,8 @@ class PayrollController extends Controller
     {
         $workGroup  = WorkGroup::find($id);
         $deductions = WorkgroupDeduction::where("workgroup_id", $id)->get();
-        return view("admin.workgroup_deductions", compact("workGroup", "deductions"));
+        $banks      = Banks::all();
+        return view("admin.workgroup_deductions", compact("workGroup", "deductions", "banks"));
     }
 
     /**
@@ -166,6 +168,12 @@ class PayrollController extends Controller
             'union'              => 'required',
             'contributes_to_nlc' => 'required',
             'workgroup_id'       => 'required',
+            'config_type'        => 'required',
+            'amount'             => 'required_if:config_type,Fixed',
+            'percentage'         => 'required_if:exam_id,Percentage',
+            'bank'               => 'nullable',
+            'account_name'       => 'required_with:bank',
+            'account_number'     => 'required_with:bank',
         ]);
 
         if ($validator->fails()) {
@@ -182,16 +190,23 @@ class PayrollController extends Controller
         } else {
             try {
 
-                $deduction                  = new WorkgroupDeduction;
-                $deduction->workgroup_id    = $request->workgroup_id;
-                $deduction->deduction_name  = $request->deduction_name;
-                $deduction->deduction_code  = $request->deduction_code;
-                $deduction->statutory       = $request->statutory;
-                $deduction->union           = $request->union;
-                $deduction->contributes_nlc = $request->contributes_to_nlc;
-                $deduction->bank            = $request->bank;
-                $deduction->account_name    = $request->account_name;
-                $deduction->account_number  = $request->account_number;
+                $deduction                         = new WorkgroupDeduction;
+                $deduction->workgroup_id           = $request->workgroup_id;
+                $deduction->deduction_name         = $request->deduction_name;
+                $deduction->deduction_code         = $request->deduction_code;
+                $deduction->statutory              = $request->statutory;
+                $deduction->union                  = $request->union;
+                $deduction->contributes_nlc        = $request->contributes_to_nlc;
+                $deduction->config_type            = $request->config_type;
+                $deduction->amount                 = $request->config_type == "Fixed" ? $request->amount : 0;
+                $deduction->percentage_computation = $request->config_type == "Percentage" ? $request->percentage : 0;
+                if (isset($request->bank)) {
+                    $bank                      = Banks::find($request->bank);
+                    $deduction->bank_code      = $bank->bank_code;
+                    $deduction->bank           = $bank->bank_name;
+                    $deduction->account_name   = $request->account_name;
+                    $deduction->account_number = $request->account_number;
+                }
                 if ($deduction->save()) {
                     toast('Deduction Created Successfully.', 'success');
                     return back();
@@ -223,6 +238,12 @@ class PayrollController extends Controller
             'union'              => 'required',
             'contributes_to_nlc' => 'required',
             'deduction_id'       => 'required',
+            'config_type'        => 'required',
+            'amount'             => 'required_if:config_type,Fixed',
+            'percentage'         => 'required_if:exam_id,Percentage',
+            'bank'               => 'nullable',
+            'account_name'       => 'required_with:bank',
+            'account_number'     => 'required_with:bank',
         ]);
 
         if ($validator->fails()) {
@@ -239,14 +260,17 @@ class PayrollController extends Controller
             return back();
         }
 
-        $deduction->deduction_name  = $request->deduction_name;
-        $deduction->deduction_code  = $request->deduction_code;
-        $deduction->statutory       = $request->statutory;
-        $deduction->union           = $request->union;
-        $deduction->contributes_nlc = $request->contributes_to_nlc;
-        $deduction->bank            = $request->bank;
-        $deduction->account_name    = $request->account_name;
-        $deduction->account_number  = $request->account_number;
+        $deduction->deduction_name         = $request->deduction_name;
+        $deduction->deduction_code         = $request->deduction_code;
+        $deduction->statutory              = $request->statutory;
+        $deduction->union                  = $request->union;
+        $deduction->contributes_nlc        = $request->contributes_to_nlc;
+        $deduction->config_type            = $request->config_type;
+        $deduction->amount                 = $request->config_type == "Fixed" ? $request->amount : 0;
+        $deduction->percentage_computation = $request->config_type == "Percentage" ? $request->percentage : 0;
+        $deduction->bank                   = $request->bank;
+        $deduction->account_name           = $request->account_name;
+        $deduction->account_number         = $request->account_number;
         if ($deduction->save()) {
             toast('Deduction Updated Successfully.', 'success');
             return back();

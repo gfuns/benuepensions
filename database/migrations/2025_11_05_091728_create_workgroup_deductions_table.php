@@ -19,6 +19,7 @@ return new class extends Migration
             $table->integer("statutory")->default(0);
             $table->integer("union")->default(0);
             $table->integer("contributes_nlc")->default(0);
+            $table->string("bank_code")->nullable();
             $table->string("bank")->nullable();
             $table->string("account_name")->nullable();
             $table->string("account_number")->nullable();
