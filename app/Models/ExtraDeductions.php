@@ -20,7 +20,7 @@ class ExtraDeductions extends Model implements Auditable
         ];
     }
 
-    public function employee()
+    public function pensioner()
     {
         return $this->belongsTo('App\Models\PersonalInformation', "pensioner_id");
     }

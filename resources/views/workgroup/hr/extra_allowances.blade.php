@@ -44,7 +44,7 @@
                                                 <td>{{ $ea->pensioner->file_number }}</td>
                                                 <td>{{ $ea->pensioner->surname . ', ' . $ea->pensioner->first_name . ' ' . $ea->pensioner->other_names }}
                                                 </td>
-                                                <td>{{ $ea->allowance->allowance_name }}</td>
+                                                <td>{{ ucwords(strtolower($ea->allowance->allowance_name)) }}</td>
                                                 <td>&#8358;{{ number_format($ea->getAmount(), 2) }} </td>
 
                                                 <td>

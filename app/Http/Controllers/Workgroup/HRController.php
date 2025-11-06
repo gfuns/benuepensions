@@ -10,10 +10,11 @@ use App\Models\ExtraAllowances;
 use App\Models\ExtradeductionImport;
 use App\Models\ExtraDeductions;
 use App\Models\ExtrallowanceImport;
+use App\Models\PensionInformation;
 use App\Models\PersonalInformation;
 use App\Models\WorkGroup;
 use App\Models\WorkgroupAllowance;
-use App\Models\WorkgroupDeductions;
+use App\Models\WorkgroupDeduction;
 use Auth;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -94,6 +95,11 @@ class HRController extends Controller
                 $ea->save();
             } else {
                 $ea->pensioner_id = $pensioner->id;
+                if ($ea->percentage > 0) {
+                    $pension = PensionInformation::where('pensioner_id', $pensioner->id)
+                        ->value('current_monthly_pension') ?? 0;
+                    $ea->amount = (double) (($ea->percentage / 100) * $pension);
+                }
                 $ea->save();
             }
 
@@ -281,16 +287,21 @@ class HRController extends Controller
                 $ed->save();
             } else {
                 $ed->pensioner_id = $pensioner->id;
+                if ($ed->percentage > 0) {
+                    $pension = PensionInformation::where('pensioner_id', $pensioner->id)
+                        ->value('current_monthly_pension') ?? 0;
+                    $ed->amount = (double) (($ed->percentage / 100) * $pension);
+                }
                 $ed->save();
             }
 
-            $deduction = WorkgroupDeductions::find($ed->deduction_id);
+            $deduction = WorkgroupDeduction::where("workgroup_id", (int) $workgroupId)->where("id", (int) $ed->deduction_id)->first();
             if (! isset($deduction)) {
                 $ed->comment = "Deduction With the provided Deduction ID Does Not Exist.";
                 $ed->save();
             }
 
-            if (isset($employee) && isset($deduction)) {
+            if (isset($pensioner) && isset($deduction)) {
                 try {
                     $ed->imported = 1;
                     $ed->comment  = null;
@@ -322,6 +333,7 @@ class HRController extends Controller
             'file_number' => 'required',
             'deduction'   => 'required',
             'tenure'      => 'required',
+            'percentage'  => 'required',
             'amount'      => 'required',
             'workgroup'   => 'required',
         ]);
@@ -340,6 +352,7 @@ class HRController extends Controller
             $upload->file_number  = $request->file_number;
             $upload->deduction_id = $request->deduction;
             $upload->tenure       = $request->tenure;
+            $upload->percentage   = $request->percentage;
             $upload->amount       = $request->amount;
             if ($upload->save()) {
                 toast('Changes made successfully.', 'success');

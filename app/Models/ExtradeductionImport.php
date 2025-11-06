@@ -8,7 +8,7 @@ class ExtradeductionImport extends Model
 {
     use HasFactory;
 
-    public function employee()
+    public function pensioner()
     {
         return $this->belongsTo('App\Models\PersonalInformation', "pensioner_id");
     }

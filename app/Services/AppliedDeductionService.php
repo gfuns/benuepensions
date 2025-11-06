@@ -59,6 +59,7 @@ class AppliedDeductionService
 
         // Priority 2: Extra Deductions (Take if space remains)
         $extraDeductions = ExtraDeductions::where("pensioner_id", $pensioner->id)->where("status", "running")->get();
+
         foreach ($extraDeductions as $deduction) {
             if (($currentDeductionTotal + $deduction->amount) <= $maxAllowedDeduction) {
                 $currentDeductionTotal += $deduction->amount;

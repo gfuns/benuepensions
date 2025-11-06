@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AjaxController;
 use App\Http\Controllers\Workgroup\AdminController;
 use App\Http\Controllers\Workgroup\HRController;
 use App\Http\Controllers\Workgroup\PayrollController;
@@ -113,3 +114,5 @@ Route::group([
     Route::post('/upload-extra-deductions', [HRController::class, 'UploadExtraDeductions'])->name('wg.UploadExtraDeductions');
 
 });
+
+Route::get('/ajax/get-amount/{pensioner}/{percentage}', [AjaxController::class, 'getAmountByPercentage'])->name('ajax.getAmount');

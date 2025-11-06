@@ -70,8 +70,10 @@
                                                             <ul class="dropdown-menu" role="menu" style="">
                                                                 <li>
                                                                     <a class="dropdown-item mb-2" href="#"
-                                                                        data-bs-toggle="modal" data-bs-target="#uploadComment"
-                                                                        data-backdrop="static"  data-comment="{{ $up->comment }}"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#uploadComment"
+                                                                        data-backdrop="static"
+                                                                        data-comment="{{ $up->comment }}"
                                                                         class="fe fe-eye dropdown-item-icon"></i>View
                                                                         Comment</a>
 
@@ -84,7 +86,8 @@
                                                                         data-allowance="{{ $up->allowance_id }}"
                                                                         data-tenure="{{ $up->tenure }}"
                                                                         data-amount="{{ $up->amount }}"
-                                                                        data-percentage="{{ $up->percentage }}"><i
+                                                                        data-percentage="{{ $up->percentage }}"
+                                                                        data-pensionerid="{{ $up->pensioner_id }}"><i
                                                                             class="fe fe-eye dropdown-item-icon"></i>Resolve
                                                                         Issue</a>
                                                                 </li>
@@ -163,6 +166,8 @@
                         <input type="hidden" name="workgroup" value="{{ $workgroupId }}" class="form-control"
                             required>
 
+                        <input type="hidden" id="pensionerid" value="">
+
 
                         <div class="col-md-12 border-bottom"></div>
                         <!-- button -->
@@ -207,5 +212,31 @@
 
     <script type="text/javascript">
         document.getElementById("extrAll").classList.add('active');
+    </script>
+@endsection
+
+@section('customjs')
+    <script type="text/javascript">
+        $(document).ready(function() {
+            $('#percentage').on('keyup change', function() {
+                let percentage = $(this).val();
+                let pensionerId = $('#pensionerid').val();
+
+                // Only call if percentage is not empty and greater than 0
+                if (percentage !== '' && percentage > 0) {
+                    $.ajax({
+                        url: `/ajax/get-amount/${pensionerId}/${percentage}`,
+                        type: 'GET',
+                        success: function(response) {
+                            // response is the computed amount from controller
+                            $('#amount').val(response);
+                        },
+                        error: function(xhr) {
+                            $('#percentage').val(0.00);
+                        }
+                    });
+                }
+            });
+        });
     </script>
 @endsection

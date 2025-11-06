@@ -382,6 +382,7 @@ $("#resolveAUploadIssue").on("show.bs.offcanvas", function (event) {
     var amount = button.data("amount"); // Extract info from data-* attributes
     var percentage = button.data("percentage"); // Extract info from data-* attributes
     var allow = button.data("allowance"); // Extract info from data-* attributes
+    var pensionerid = button.data("pensionerid"); // Extract info from data-* attributes
 
     // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
     // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
@@ -393,6 +394,7 @@ $("#resolveAUploadIssue").on("show.bs.offcanvas", function (event) {
     offcanvas.find(".offcanvas-body #tenure").val(tenure);
     offcanvas.find(".offcanvas-body #amount").val(amount);
     offcanvas.find(".offcanvas-body #percentage").val(percentage);
+    offcanvas.find(".offcanvas-body #pensionerid").val(pensionerid);
     $("#allowance")
         .select2({
             dropdownParent: $("#resolveAUploadIssue"),
@@ -504,3 +506,29 @@ $("#uconfigType").change(function () {
         $("#upercentage").removeAttr("required");
     }
 });
+
+
+function validateInput(event) {
+    const input = event.target;
+    let value = input.value;
+
+    // Remove commas from the input value
+    value = value.replace(/,/g, "");
+
+    // Regular expression to match non-numeric and non-decimal characters
+    const nonNumericDecimalRegex = /[^0-9.]/g;
+
+    if (nonNumericDecimalRegex.test(value)) {
+        // If non-numeric or non-decimal characters are found, remove them from the input value
+        value = value.replace(nonNumericDecimalRegex, "");
+    }
+
+    // Ensure there is only one decimal point in the value
+    const decimalCount = value.split(".").length - 1;
+    if (decimalCount > 1) {
+        value = value.replace(/\./g, "");
+    }
+
+    // Assign the cleaned value back to the input field
+    input.value = value;
+}

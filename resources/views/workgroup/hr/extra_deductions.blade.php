@@ -44,7 +44,7 @@
                                                 <td>{{ $ed->pensioner->file_number }}</td>
                                                 <td>{{ $ed->pensioner->surname . ', ' . $ed->pensioner->first_name . ' ' . $ed->pensioner->other_names }}
                                                 </td>
-                                                <td>{{ $ed->deduction->deduction_name }}</td>
+                                                <td>{{ ucwords(strtolower($ed->deduction->deduction_name)) }}</td>
                                                 <td>&#8358;{{ number_format($ed->getAmount(), 2) }} </td>
 
                                                 <td>
@@ -125,7 +125,7 @@
                             <div class="col-md-12 border-bottom"></div>
                             <!-- button -->
                             <div class="col-12 mt-4">
-                                <button class="btn btn-primary" type="submit">Upload Extra Allowances</button>
+                                <button class="btn btn-primary" type="submit">Upload Extra Deductions</button>
                                 <button type="button" class="btn btn-outline-primary ms-2" data-bs-dismiss="offcanvas"
                                     aria-label="Close">Close</button>
                             </div>
