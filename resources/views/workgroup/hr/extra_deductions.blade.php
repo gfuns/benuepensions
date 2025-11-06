@@ -89,33 +89,33 @@
         <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRight" style="width: 600px;">
             <div class="offcanvas-body" data-simplebar>
                 <div class="offcanvas-header px-2 pt-0">
-                    <h3 class="offcanvas-title" id="offcanvasExampleLabel">Upload Extra Allowances</h3>
+                    <h3 class="offcanvas-title" id="offcanvasExampleLabel">Upload Extra Deductions</h3>
                     <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"
                         aria-label="Close"></button>
                 </div>
                 <!-- card body -->
                 <div class="container">
                     <!-- form -->
-                    <form method="post" action="{{ route('wg.UploadExtraAllowances') }}" enctype="multipart/form-data">
+                    <form method="post" action="{{ route('wg.UploadExtraDeductions') }}" enctype="multipart/form-data">
                         @csrf
                         <div class="row">
                             <!-- form group -->
                             <div class="mb-3 mt-3 col-12">
                                 <label class="form-label"><strong>Select File To Upload </strong><span
                                         class="text-danger">*</span></label>
-                                <input type="file" name="extra_allowances" class="form-control"
+                                <input type="file" name="extra_deductions" class="form-control"
                                     placeholder="Select File To Upload" required>
                             </div>
 
                             <div class="mb-3 mt-3 col-12">
                                 <label class="form-label"><strong>File Template:</strong></label>
-                                <a href="{{ asset('Extra_Allowance_Template.xls') }}">[Download Template]</a>
+                                <a href="{{ asset('Extra_Deduction_Template.xls') }}">[Download Template]</a>
                             </div>
 
                             <div class="mb-3 col-12">
-                                <label class="form-label"><strong>Allowance Chart:</strong></label>
-                                <a href="{{ route('wg.downloadAllowanceChart', [app('WorkGroup')->getWorkGroup()->id]) }}">[Download
-                                    Allowance Chart]</a>
+                                <label class="form-label"><strong>Deduction Chart:</strong></label>
+                                <a href="{{ route('wg.downloadDeductionChart', [app('WorkGroup')->getWorkGroup()->id]) }}">[Download
+                                    Deduction Chart]</a>
                             </div>
 
                             <input type="hidden" name="workgroup" value="{{ $workGroupId }}" />

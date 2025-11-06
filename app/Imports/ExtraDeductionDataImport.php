@@ -24,14 +24,14 @@ class ExtraDeductionDataImport implements ToModel, WithHeadingRow, WithValidatio
     {
         try {
             return new ExtradeductionImport([
-                'workgroup_id'    => $this->workgroup,
-                'employee_number' => $row['employee_number'],
-                'deduction_id'    => $row['deduction_id'],
-                'config_type'     => $row['config_type'],
-                'amount'          => $row['amount'],
-                'percentage'      => $row['percentage'],
-                'tenure'          => $row['tenure'],
-                'tracking_code'   => $this->trackingcode,
+                'workgroup_id'  => $this->workgroup,
+                'file_number'   => $row['file_number'],
+                'deduction_id'  => $row['deduction_id'],
+                'config_type'   => $row['config_type'],
+                'amount'        => $row['amount'],
+                'percentage'    => $row['percentage'],
+                'tenure'        => $row['tenure'],
+                'tracking_code' => $this->trackingcode,
             ]);
         } catch (\QueryException $e) {
             $this->error = "An error occured during upload with the following message: " . $e->getMessage();
@@ -54,24 +54,24 @@ class ExtraDeductionDataImport implements ToModel, WithHeadingRow, WithValidatio
     public function rules(): array
     {
         return [
-            '*.employee_number' => 'required',
-            '*.deduction_id'    => 'required',
-            '*.config_type'     => 'required',
-            '*.amount'          => 'required',
-            '*.tenure'          => 'required',
-            '*.percentage'      => 'required',
+            '*.file_number'  => 'required',
+            '*.deduction_id' => 'required',
+            '*.config_type'  => 'required',
+            '*.amount'       => 'required',
+            '*.tenure'       => 'required',
+            '*.percentage'   => 'required',
         ];
     }
 
     public function customValidationMessages()
     {
         return [
-            'employee_number.required' => 'The Employee Number Field is Mandatory for all records. Please check the excel file to ensure that the employee number fields are filled properly',
-            'deduction_id.required'    => 'The Deduction ID Field is Mandatory for all records. Please check the excel file to ensure that the deduction ID fields are filled properly',
-            'amount.required'          => 'The Amount is Mandatory for all records. Please check the excel file to ensure that the amount fields are filled properly',
-            'config_type.required'     => 'The Config Type is Mandatory for all records. Please check the excel file to ensure that the config type fields are filled properly',
-            'percentage.required'      => 'The Percentage is Mandatory for all records. Please check the excel file to ensure that the percentage fields are filled properly',
-            'tenure.required'          => 'The Tenure Field is Mandatory for all records. Please check the excel file to ensure that the tenure fields are filled properly.',
+            'file_number.required'  => 'The File Number Field is Mandatory for all records. Please check the excel file to ensure that the file number fields are filled properly',
+            'deduction_id.required' => 'The Deduction ID Field is Mandatory for all records. Please check the excel file to ensure that the deduction ID fields are filled properly',
+            'amount.required'       => 'The Amount is Mandatory for all records. Please check the excel file to ensure that the amount fields are filled properly',
+            'config_type.required'  => 'The Config Type is Mandatory for all records. Please check the excel file to ensure that the config type fields are filled properly',
+            'percentage.required'   => 'The Percentage is Mandatory for all records. Please check the excel file to ensure that the percentage fields are filled properly',
+            'tenure.required'       => 'The Tenure Field is Mandatory for all records. Please check the excel file to ensure that the tenure fields are filled properly.',
 
         ];
     }

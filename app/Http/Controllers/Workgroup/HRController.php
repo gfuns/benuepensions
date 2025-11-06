@@ -230,7 +230,7 @@ class HRController extends Controller
 
     public function downloadDeductionChart($workGroupId)
     {
-        $workgroup = WorkGroup::find($workGroupId)->work_group;
+        $workgroup = WorkGroup::find($workGroupId)->workgroup;
         $filename  = $workgroup . "_Deduction_Chart_" . strtotime(now()) . ".xlsx";
         return Excel::download(new DeductionChartExport($workGroupId), $filename);
     }
@@ -275,12 +275,12 @@ class HRController extends Controller
         $extraDeductions = ExtradeductionImport::where("tracking_code", $trackingCode)->where("imported", 0)->get();
 
         foreach ($extraDeductions as $ed) {
-            $employee = Employees::where("employee_number", $ed->employee_number)->first();
-            if (! isset($employee)) {
-                $ed->comment = "Employee with the provided Employee ID Does Not Exist";
+            $pensioner = PersonalInformation::where("file_number", $ed->file_number)->first();
+            if (! isset($pensioner)) {
+                $ed->comment = "Pensioner with the provided File Number Does Not Exist";
                 $ed->save();
             } else {
-                $ed->employee_id = $employee->id;
+                $ed->pensioner_id = $pensioner->id;
                 $ed->save();
             }
 
@@ -309,8 +309,8 @@ class HRController extends Controller
     public function extraDeductionUploadReport($workgroupId, $trackingCode)
     {
         $workgroupId         = ExtradeductionImport::where("tracking_code", $trackingCode)->first()->workgroup_id;
-        $uploadReport        = ExtradeductionImport::orderBy("employee_number", "asc")->where("tracking_code", $trackingCode)->get();
-        $workgroupDeductions = WorkgroupDeductions::where("workgroup_id", $workgroupId)->get();
+        $uploadReport        = ExtradeductionImport::orderBy("file_number", "asc")->where("tracking_code", $trackingCode)->get();
+        $workgroupDeductions = WorkgroupDeduction::where("workgroup_id", $workgroupId)->get();
         $uploadErrors        = ExtradeductionImport::where("tracking_code", $trackingCode)->where("imported", 0)->count();
         return view("workgroup.hr.deduction_upload_report", compact("uploadReport", "trackingCode", "workgroupDeductions", "uploadErrors", "workgroupId"));
     }
@@ -318,12 +318,12 @@ class HRController extends Controller
     public function resolveExtraDeductionImportIssue(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'upload_id'       => 'required',
-            'employee_number' => 'required',
-            'deduction'       => 'required',
-            'tenure'          => 'required',
-            'amount'          => 'required',
-            'workgroup'       => 'required',
+            'upload_id'   => 'required',
+            'file_number' => 'required',
+            'deduction'   => 'required',
+            'tenure'      => 'required',
+            'amount'      => 'required',
+            'workgroup'   => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -333,14 +333,14 @@ class HRController extends Controller
             return back();
         }
 
-        $employeeExist = Employees::where("workgroup_id", $request->workgroup)->where("employee_number", $request->employee_number)->first();
+        $employeeExist = PersonalInformation::where("workgroup_id", $request->workgroup)->where("file_number", $request->file_number)->first();
 
         if (isset($employeeExist)) {
-            $upload                  = ExtradeductionImport::find($request->upload_id);
-            $upload->employee_number = $request->employee_number;
-            $upload->deduction_id    = $request->deduction;
-            $upload->tenure          = $request->tenure;
-            $upload->amount          = $request->amount;
+            $upload               = ExtradeductionImport::find($request->upload_id);
+            $upload->file_number  = $request->file_number;
+            $upload->deduction_id = $request->deduction;
+            $upload->tenure       = $request->tenure;
+            $upload->amount       = $request->amount;
             if ($upload->save()) {
                 toast('Changes made successfully.', 'success');
                 return redirect()->route("wg.screenExtraDeductionUpload", [$request->workgroup, $upload->tracking_code]);
@@ -365,7 +365,7 @@ class HRController extends Controller
                 $tenure                  = ($ed->tenure - 1);
                 $deduction               = new ExtraDeductions;
                 $deduction->workgroup_id = $ed->workgroup_id;
-                $deduction->employee_id  = $ed->employee_id;
+                $deduction->pensioner_id = $ed->pensioner_id;
                 $deduction->deduction_id = $ed->deduction_id;
                 $deduction->amount       = $ed->amount;
                 $deduction->tenure       = $ed->tenure;
