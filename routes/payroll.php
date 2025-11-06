@@ -9,6 +9,8 @@ Route::group([
 
     Route::get('{wg}/payroll-summaries', [PayrollController::class, 'payrollSummaries'])->name('wg.payrollSummaries');
 
+    Route::get('{wg}/payroll/details/{id}', [PayrollController::class, 'showPayrollSummary'])->name('wg.showPayrollSummary');
+
     //Payroll Preparation Routes Starts Here
     Route::get('/{wg}/prepare-payroll', [PayrollController::class, 'preparePayroll'])->name('wg.preparePayroll');
 

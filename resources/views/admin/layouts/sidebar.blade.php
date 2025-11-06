@@ -44,26 +44,28 @@
                     </a>
                 </li>
 
-                <li id="groups" class="nav-item mb-3">
-                    <a href="{{ route('admin.workGroups') }}">
-                        <i class="fas fa-cubes"></i>
-                        <p>Work Groups</p>
-                    </a>
-                </li>
+                @if (app('Menu')->allowAccess(Auth::user()->role_id, 1) == true)
+                    <li id="groups" class="nav-item mb-3">
+                        <a href="{{ route('admin.workGroups') }}">
+                            <i class="fas fa-cubes"></i>
+                            <p>Work Groups</p>
+                        </a>
+                    </li>
 
-                <li id="paychart" class="nav-item mb-3">
-                    <a href="{{ route('admin.paychartConfig') }}">
-                        <i class="fas fa-network-wired"></i>
-                        <p>Paychart Configuration</p>
-                    </a>
-                </li>
+                    <li id="paychart" class="nav-item mb-3">
+                        <a href="{{ route('admin.paychartConfig') }}">
+                            <i class="fas fa-network-wired"></i>
+                            <p>Paychart Configuration</p>
+                        </a>
+                    </li>
 
-                <li id="roles" class="nav-item mb-3">
-                    <a href="{{ route('admin.manageRoles') }}">
-                        <i class="fas fa-key"></i>
-                        <p>Roles and Permissions</p>
-                    </a>
-                </li>
+                    <li id="roles" class="nav-item mb-3">
+                        <a href="{{ route('admin.manageRoles') }}">
+                            <i class="fas fa-key"></i>
+                            <p>Roles and Permissions</p>
+                        </a>
+                    </li>
+                @endif
 
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 2) == true)
                     <li id="admins" class="nav-item mb-3">
@@ -75,6 +77,15 @@
                 @endif
 
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 11) == true)
+                    <li id="fee" class="nav-item mb-3">
+                        <a href="{{ route('admin.trxFee') }}">
+                            <i class="fas fa-funnel-dollar"></i>
+                            <p>Payroll Transaction Fees</p>
+                        </a>
+                    </li>
+                @endif
+
+                @if (app('Menu')->allowAccess(Auth::user()->role_id, 12) == true)
                     <li id="pwdchange" class="nav-item mb-3">
                         <a href="{{ route('admin.databaseBackup') }}">
                             <i class="fas fa-database"></i>

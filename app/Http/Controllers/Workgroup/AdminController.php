@@ -919,17 +919,6 @@ class AdminController extends Controller
     }
 
     /**
-     * payroll
-     *
-     * @return void
-     */
-    public function payroll()
-    {
-        alert()->info("This Feature will be live soon.");
-        return back();
-    }
-
-    /**
      * incomingPensioners
      *
      * @return void

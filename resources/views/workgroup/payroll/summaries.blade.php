@@ -37,25 +37,24 @@
                                                 <td>&#8358;{{ number_format($payroll->net_pay, 2) }}</td>
                                                 <td>
                                                     @if ($payroll->status == 'completed')
-                                                        <span class="badge text-success bg-light-success">
-                                                            {{ ucwords($payroll->status) }}</span>
+                                                        <button class="btn btn-success btn-xs " type="button">
+                                                            {{ ucwords($payroll->status) }}</button>
                                                     @elseif($payroll->status == 'payments in progress')
-                                                        <span class="badge text-white bg-warning">
-                                                            {{ ucwords($payroll->status) }}</span>
+                                                        <button class="btn btn-warning btn-xs " type="button">
+                                                            {{ ucwords($payroll->status) }}</button>
                                                     @elseif($payroll->status == 'rejected')
-                                                        <span class="badge text-white bg-danger">
-                                                            {{ ucwords($payroll->status) }}</span>
+                                                       <button class="btn btn-danger btn-xs " type="button">
+                                                            {{ ucwords($payroll->status) }}</button>
                                                     @else
-                                                        <span class="badge text-white bg-default"
-                                                            style="background-color: #777">
-                                                            {{ ucwords($payroll->status) }}</span>
+                                                        <button class="btn btn-primary btn-xs " type="button">
+                                                            {{ ucwords($payroll->status) }}</button>
                                                     @endif
                                                 </td>
                                                 <td class="align-middle">
                                                     <a
-                                                        href="{{ route('wg.showPayrolSummary', ['wg' => $payrol->workgroup_id, 'id' => $payrol->id]) }}">
-                                                        <button class="btn btn-primary btn-sm " type="button">
-                                                            Action
+                                                        href="{{ route('wg.showPayrollSummary', ['wg' => $payroll->workgroup_id, 'id' => $payroll->id]) }}">
+                                                        <button class="btn btn-primary btn-xs " type="button">
+                                                            View Details
                                                         </button>
                                                     </a>
 

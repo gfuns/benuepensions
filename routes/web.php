@@ -74,6 +74,10 @@ Route::group([
 
     Route::get('/database-backup', [AdminController::class, 'databaseBackup'])->name('admin.databaseBackup');
 
+    Route::get('/transaction-fee', [AdminController::class, 'transactionFee'])->name('admin.trxFee');
+
+    Route::post('/updateTransactionFee', [AdminController::class, 'updateTransactionFee'])->name('admin.updateTrxFee');
+
     Route::get('/paychart-config', [PayrollController::class, 'paychartConfiguration'])->name('admin.paychartConfig');
 
     Route::get('/workgroup-allowances/{id}', [PayrollController::class, 'workgroupAllowances'])->name('admin.workgroupAllowances');

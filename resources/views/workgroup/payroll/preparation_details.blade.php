@@ -11,6 +11,16 @@
                             </div>
                         </div>
                         <div class="card-body">
+                            @if (Auth::user()->payroll_rights == 'authorization' && $payroll->approval_flow == 'awaiting authorization')
+                                <div class="mb-4">
+                                    <p style="color:black"><strong>ACCOUNT BALANCE:
+                                            &#8358;{{ number_format($accountBalance, 2) }}</strong></p>
+                                    @if ($payroll->net_pay > $accountBalance)
+                                        <span style="color:red"><u>Please Note:</u> The above account balance cannot satisfy
+                                            this payroll run.</span>
+                                    @endif
+                                </div>
+                            @endif
                             <div class="col-lg-8 mb-5">
                                 <div class="table-responsive">
                                     <table class="table mb-0 text-nowrap table-bordered"
@@ -189,7 +199,8 @@
 
                                             <div class="col-6 text-end">
                                                 <button class="btn btn-danger" type="button" data-bs-toggle="modal"
-                                                    data-bs-target="#approverRejectPayroll" data-backdrop="static" data-myid="{{ $payroll->id }}">
+                                                    data-bs-target="#approverRejectPayroll" data-backdrop="static"
+                                                    data-myid="{{ $payroll->id }}">
                                                     Reject Payroll</button>
                                             </div>
                                         </div>
@@ -201,6 +212,7 @@
                                                 <form action="{{ route('wg.authorizePayroll') }}" method="POST">
                                                     @csrf
                                                     <input type="hidden" name="payroll_id" value="{{ $payroll->id }}" />
+                                                    <input type="hidden" name="workgroup_id" value="{{ $payroll->workgroup_id }}" />
 
                                                     <button class="btn btn-primary" type="button"
                                                         onClick="this.disabled=true; this.innerHTML='Submiting request, please wait...';this.form.submit();">
@@ -210,7 +222,8 @@
 
                                             <div class="col-6 text-end">
                                                 <button class="btn btn-danger" type="button" data-bs-toggle="modal"
-                                                    data-bs-target="#authorizerRejectPayroll" data-backdrop="static" data-myid="{{ $payroll->id }}">
+                                                    data-bs-target="#authorizerRejectPayroll" data-backdrop="static"
+                                                    data-myid="{{ $payroll->id }}">
                                                     Reject Payroll</button>
                                             </div>
                                         </div>
@@ -299,8 +312,7 @@
                                 </div>
 
                                 <input id="myid" type="hidden" name="payroll_id" value="" />
-                                <input type="hidden" name="workgroup_id"
-                                    value="{{ $payroll->workgroup_id }}" />
+                                <input type="hidden" name="workgroup_id" value="{{ $payroll->workgroup_id }}" />
                             </div>
                             <div class="modal-footer">
                                 <button class="btn btn-md btn-primary" type="submit">Reject Payroll</button>
@@ -354,8 +366,7 @@
                                 </div>
 
                                 <input id="myid" type="hidden" name="payroll_id" value="" />
-                                <input type="hidden" name="workgroup_id"
-                                    value="{{ $payroll->workgroup_id }}" />
+                                <input type="hidden" name="workgroup_id" value="{{ $payroll->workgroup_id }}" />
                             </div>
                             <div class="modal-footer">
                                 <button class="btn btn-md btn-primary" type="submit">Reject Payroll</button>
@@ -409,8 +420,7 @@
                                 </div>
 
                                 <input id="myid" type="hidden" name="payroll_id" value="" />
-                                <input type="hidden" name="workgroup_id"
-                                    value="{{ $payroll->workgroup_id }}" />
+                                <input type="hidden" name="workgroup_id" value="{{ $payroll->workgroup_id }}" />
                             </div>
                             <div class="modal-footer">
                                 <button class="btn btn-md btn-primary" type="submit">Reject Payroll</button>

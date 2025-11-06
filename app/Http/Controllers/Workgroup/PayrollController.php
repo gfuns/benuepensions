@@ -10,7 +10,9 @@ use App\Mail\PayrollPreparationMail as PayrollPreparationMail;
 use App\Mail\PayrollReviewRejection as PayrollReviewRejection;
 use App\Mail\PayrollReviewRequest as PayrollReviewRequest;
 use App\Models\Banks;
+use App\Models\PaymentFiles;
 use App\Models\PaymentHistory;
+use App\Models\PaymentProcessors;
 use App\Models\PayrollSummaries;
 use App\Models\WorkGroup;
 use App\Models\WorkgroupAllowance;
@@ -72,8 +74,24 @@ class PayrollController extends Controller
     public function payrollSummaries($id)
     {
         $workGroup        = WorkGroup::find($id);
-        $payrollSummaries = PayrollSummaries::orderBy("id", "desc")->where("workgroup_id", $id)->get();
+        $payrollSummaries = PayrollSummaries::orderBy("id", "desc")->where("workgroup_id", $id)->whereNotIn("approval_flow", ["initiated"])->get();
         return view("workgroup.payroll.summaries", compact("workGroup", "payrollSummaries"));
+    }
+
+    /**
+     * showPayrollSummary
+     *
+     * @param mixed workgroupId
+     * @param mixed payrollId
+     *
+     * @return void
+     */
+    public function showPayrollSummary($workgroupId, $payrollId)
+    {
+        $payroll       = PayrollSummaries::find($payrollId);
+        $paymentFile   = PaymentFiles::where("payroll_id", $payrollId)->first();
+        $beneficiaries = PaymentHistory::where("file_id", $paymentFile->id)->get();
+        return view("workgroup.payroll.summary_details", compact("beneficiaries", "payroll"));
     }
 
     /**
@@ -187,9 +205,10 @@ class PayrollController extends Controller
      */
     public function payrollPrepDetails($workgroupId, $id)
     {
-        $payroll       = PayrollSummaries::find($id);
-        $beneficiaries = PaymentHistory::where("file_id", $payroll->id)->get();
-        return view("workgroup.payroll.preparation_details", compact("payroll", "beneficiaries"));
+        $payroll        = PayrollSummaries::find($id);
+        $beneficiaries  = PaymentHistory::where("file_id", $payroll->id)->get();
+        $accountBalance = $this->getAccountBalance();
+        return view("workgroup.payroll.preparation_details", compact("payroll", "beneficiaries", "accountBalance"));
     }
 
     // Payroll Preparation Functions Ends Here

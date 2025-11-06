@@ -2,6 +2,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Banks;
+use App\Models\FeeConfig;
 use App\Models\PlatformFeatures;
 use App\Models\User;
 use App\Models\UserPermissions;
@@ -583,6 +585,59 @@ class AdminController extends Controller
             toast('Something went wrong. Please try again', 'error');
             return back();
         }
+    }
+
+    /**
+     * transactionFee
+     *
+     * @return void
+     */
+    public function transactionFee()
+    {
+        $banks   = Banks::all();
+        $feeData = FeeConfig::first();
+        return view("admin.transaction_fee", compact("feeData", "banks"));
+    }
+
+    /**
+     * updateTransactionFee
+     *
+     * @param Request request
+     *
+     * @return void
+     */
+    public function updateTransactionFee(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'transaction_fee' => 'required|numeric',
+            'bank'            => 'required',
+            'account_name'    => 'required',
+            'account_number'  => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+            $errors = implode("<br>", $errors);
+            toast($errors, 'error');
+            return back();
+        }
+
+        $bank = Banks::find($request->bank);
+
+        $serviceFee                 = FeeConfig::first();
+        $serviceFee->service_fee    = $request->transaction_fee;
+        $serviceFee->bank_code      = $bank->bank_code;
+        $serviceFee->bank           = $bank->bank_name;
+        $serviceFee->account_name   = $request->account_name;
+        $serviceFee->account_number = $request->account_number;
+        if ($serviceFee->save()) {
+            toast('Transaction Fee Updated successfully.', 'success');
+            return back();
+        } else {
+            toast('Something Went Wrong. Please try again later.', 'error');
+            return back();
+        }
+
     }
 
     /**

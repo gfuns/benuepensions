@@ -326,7 +326,7 @@ class PayrollServices
 
                     //Handles Connection To Etranzact Gateway
                     // SoftPayInitiation::dispatchSync($pf->id);
-                    PaystackInitiation::dispatchSync($payroll->id);
+                    PaystackInitiation::dispatchSync($file->id);
 
                     DB::commit();
 
