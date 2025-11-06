@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Workgroup\AdminController;
+use App\Http\Controllers\Workgroup\HRController;
 use App\Http\Controllers\Workgroup\PayrollController;
 use Illuminate\Support\Facades\Route;
 
@@ -78,5 +79,37 @@ Route::group([
     Route::post('/pensioner/gratuity/update', [AdminController::class, 'updateGratuityDetails'])->name('wg.updateGratuityDetails');
 
     Route::get('/reports/{wg}', [AdminController::class, 'reports'])->name('wg.reports');
+
+    Route::get('/{wg}/list-extra-allowances', [HRController::class, 'listExtraAllowances'])->name('wg.listExtraAllowances');
+
+    Route::get('/{wg}/download-allowance-chart', [HRController::class, 'downloadAllowanceChart'])->name('wg.downloadAllowanceChart');
+
+    Route::post('/upload-extra-allowances', [HRController::class, 'UploadExtraAllowances'])->name('wg.UploadExtraAllowances');
+
+    Route::get('/screen-ea/{workgroup}/{trackingcode}', [HRController::class, 'screenExtraAllowanceUpload'])->name('wg.screenExtraAllowanceUpload');
+
+    Route::get('/ea-upload-report/{workgroup}/{trackingcode}', [HRController::class, 'extraAllowanceUploadReport'])->name('wg.extraAllowanceUploadReport');
+
+    Route::get('/finalize-ea-upload/{workgroup}/{trackingcode}', [HRController::class, 'finalizeExtraAllowanceUpload'])->name('wg.finalizeExtraAllowanceUpload');
+
+    Route::post('/resolveExtraAllowanceImportIssue', [HRController::class, 'resolveExtraAllowanceImportIssue'])->name('wg.resolveExtraAllowanceImportIssue');
+
+    Route::get('/terminate-extra-allowance/{wg}/{id}', [HRController::class, 'terminateExtraAllowance'])->name('wg.terminateExtraAllowance');
+
+    Route::get('/{wg}/list-extra-deductions', [HRController::class, 'listExtraDeductions'])->name('wg.listExtraDeductions');
+
+    Route::get('/{wg}/download-deduction-chart', [HRController::class, 'downloadDeductionChart'])->name('wg.downloadDeductionChart');
+
+    Route::get('/screen-ed/{workgroup}/{trackingcode}', [HRController::class, 'screenExtraDeductionUpload'])->name('wg.screenExtraDeductionUpload');
+
+    Route::get('/ed-upload-report/{workgroup}/{trackingcode}', [HRController::class, 'extraDeductionUploadReport'])->name('wg.extraDeductionUploadReport');
+
+    Route::get('/finalize-ed-upload/{workgroup}/{trackingcode}', [HRController::class, 'finalizeExtraDeductionUpload'])->name('wg.finalizeExtraDeductionUpload');
+
+    Route::post('/resolveExtraDeductionImportIssue', [HRController::class, 'resolveExtraDeductionImportIssue'])->name('wg.resolveExtraDeductionImportIssue');
+
+    Route::get('/terminate-extra-deduction/{wg}/{id}', [HRController::class, 'terminateExtraDeduction'])->name('wg.terminateExtraDeduction');
+
+    Route::post('/upload-extra-deductions', [HRController::class, 'UploadExtraDeductions'])->name('wg.UploadExtraDeductions');
 
 });

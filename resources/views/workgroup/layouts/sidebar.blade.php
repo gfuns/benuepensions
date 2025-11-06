@@ -128,6 +128,22 @@
                     </li>
                 @endif
 
+                @if (app('Menu')->allowAccess(Auth::user()->role_id, 13) == true)
+                    <li id="extrAll" class="nav-item mb-3">
+                        <a href="{{ route('wg.listExtraAllowances', [$navWG->id]) }}">
+                            <i class="fas fa-file-upload"></i>
+                            <p>Pensioner Allowances</p>
+                        </a>
+                    </li>
+
+                    <li id="extraDed" class="nav-item mb-3">
+                        <a href="{{ route('wg.listExtraDeductions', [$navWG->id]) }}">
+                            <i class="fas fa-file-upload"></i>
+                            <p>Pensioner Deductions</p>
+                        </a>
+                    </li>
+                @endif
+
                 @if (app('Menu')->allowAccess(Auth::user()->role_id, 7) == true)
                     <li id="payrollNav" class="nav-item mb-3">
                         <a data-bs-toggle="collapse" href="#payroll" class="collapsed" aria-expanded="false">
@@ -187,6 +203,15 @@
                         <a href="{{ route('wg.reports', [$navWG->id]) }}">
                             <i class="fas fa-file"></i>
                             <p>Administrative Reports</p>
+                        </a>
+                    </li>
+                @endif
+
+                @if (app('Menu')->allowAccess(Auth::user()->role_id, 12) == true)
+                    <li id="pwdchange" class="nav-item mb-3">
+                        <a href="{{ route('admin.databaseBackup') }}">
+                            <i class="fas fa-database"></i>
+                            <p>Database Backup</p>
                         </a>
                     </li>
                 @endif

@@ -1,0 +1,79 @@
+<?php
+namespace App\Imports;
+
+use App\Models\ExtrallowanceImport;
+use App\Models\WorkGroup;
+use Maatwebsite\Excel\Concerns\ToModel;
+use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Maatwebsite\Excel\Concerns\WithValidation;
+use Throwable;
+
+class ExtraAllowanceDataImport implements ToModel, WithHeadingRow, WithValidation
+{
+    protected $workgroup;
+    protected $error;
+
+    public function __construct($workgroup, $trackingcode)
+    {
+        $this->workgroup    = $workgroup;
+        $this->trackingcode = $trackingcode;
+        $this->error        = null;
+    }
+
+    public function model(array $row)
+    {
+        try {
+            return new ExtrallowanceImport([
+                'workgroup_id'  => $this->workgroup,
+                'file_number'   => $row['file_number'],
+                'allowance_id'  => $row['allowance_id'],
+                'config_type'   => $row['config_type'],
+                'amount'        => $row['amount'],
+                'percentage'    => $row['percentage'],
+                'tenure'        => $row['tenure'],
+                'tracking_code' => $this->trackingcode,
+            ]);
+        } catch (\QueryException $e) {
+            $this->error = "An error occured during upload with the following message: " . $e->getMessage();
+            throw new \Exception('There was an error inserting the row: ' . json_encode($row));
+            return null;
+        }
+    }
+
+    public function onError(Throwable $e)
+    {
+        // Handle the error, log it or notify the user
+        Log::error($e->getMessage());
+    }
+
+    public function getError()
+    {
+        return $this->error;
+    }
+
+    public function rules(): array
+    {
+        return [
+            '*.file_number'  => 'required',
+            '*.allowance_id' => 'required',
+            '*.config_type'  => 'required',
+            '*.amount'       => 'required',
+            '*.tenure'       => 'required',
+            '*.percentage'   => 'required',
+        ];
+    }
+
+    public function customValidationMessages()
+    {
+        return [
+            'file_number.required'  => 'The File Number Field is Mandatory for all records. Please check the excel file to ensure that the file number fields are filled properly',
+            'allowance_id.required' => 'The Allowance ID Field is Mandatory for all records. Please check the excel file to ensure that the allowance ID fields are filled properly',
+            'config_type.required'  => 'The Config Type is Mandatory for all records. Please check the excel file to ensure that the config type fields are filled properly',
+            'amount.required'       => 'The Amount is Mandatory for all records. Please check the excel file to ensure that the amount fields are filled properly',
+            'percentage.required'   => 'The Percentage is Mandatory for all records. Please check the excel file to ensure that the percentage fields are filled properly',
+            'tenure.required'       => 'The Tenure Field is Mandatory for all records. Please check the excel file to ensure that the tenure fields are filled properly.',
+
+        ];
+    }
+
+}
