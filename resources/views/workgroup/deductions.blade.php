@@ -8,7 +8,7 @@
                         <div class="card-header">
                             <div class="d-flex align-items-center">
                                 <h4 class="card-title">Deductions For {{ $workGroup->workgroup }}</h4>
-                                <button class="btn btn-primary btn-round ms-auto btn-sm" data-bs-toggle="offcanvas"
+                                <button class="btn btn-primary ms-auto btn-sm" data-bs-toggle="offcanvas"
                                     data-bs-target="#offcanvasRight">
                                     <i class="fa fa-plus"></i>
                                     New Deduction
@@ -73,7 +73,9 @@
                                                                     data-bank="{{ $ded->bank }}"
                                                                     data-accountname="{{ $ded->account_name }}"
                                                                     data-accountnumber="{{ $ded->account_number }}"
-                                                                    data-status="{{ $ded->status }}"><i
+                                                                    data-status="{{ $ded->status }}"data-configtype="{{ $ded->config_type }}"
+                                                                    data-percentage="{{ $ded->percentage_computation }}"
+                                                                    data-amount="{{ $ded->amount }}"><i
                                                                         class="fa fa-edit dropdown-item-icon"></i> Edit
                                                                     Deduction</a>
                                                             </li>
@@ -114,7 +116,7 @@
                             <div class="invalid-feedback">Please provide deduction name.</div>
                         </div>
 
-                        <div class="mb-3 col-12">
+                        <div class="mb-3 col-12 col-md-6">
                             <label class="form-label"><strong>Deduction Code</strong> <span
                                     class="text-danger">*</span></label>
                             <input id="" type="text" name="deduction_code" class="form-control"
@@ -122,7 +124,7 @@
                             <div class="invalid-feedback">Please provide work deduction code.</div>
                         </div>
 
-                        <div class="mb-3 col-12">
+                        <div class="mb-3 col-12 col-md-6">
                             <label class="form-label"><strong>Is Deduction Statutory?</strong> <span
                                     class="text-danger">*</span></label>
                             <select id="statutory" name="statutory" class="form-select" data-width="100%" required>
@@ -133,7 +135,7 @@
                             <div class="invalid-feedback">Please select a response.</div>
                         </div>
 
-                        <div class="mb-3 col-12">
+                        <div class="mb-3 col-12 col-md-6">
                             <label class="form-label"><strong>Is Deduction For Union?</strong> <span
                                     class="text-danger">*</span></label>
                             <select id="union" name="union" class="form-select" data-width="100%" required>
@@ -144,7 +146,7 @@
                             <div class="invalid-feedback">Please select a response.</div>
                         </div>
 
-                        <div class="mb-3 col-12">
+                        <div class="mb-3 col-12 col-md-6">
                             <label class="form-label"><strong>Does Deduction Contribute For NLC?</strong> <span
                                     class="text-danger">*</span></label>
                             <select id="nlc" name="contributes_to_nlc" class="form-select" data-width="100%"
@@ -156,11 +158,47 @@
                             <div class="invalid-feedback">Please select a response.</div>
                         </div>
 
+
+                        <div class="mb-3 col-12">
+                            <label class="form-label"><strong>Configuration Type</strong> <span
+                                    class="text-danger">*</span></label>
+                            <select id="configType" name="config_type" class="form-select" data-width="100%" required>
+                                <option value="">Select Configuration Type</option>
+                                <option value="Fixed">Fixed</option>
+                                <option value="Percentage">Pecentage of Monthly Pension</option>
+                            </select>
+                            <div class="invalid-feedback">Please select configuration type.</div>
+                        </div>
+
+                        <div id="camo" class="row" style="display: none">
+                            <div class="mb-3 col-12">
+                                <label class="form-label"><strong>Amount</strong> <span
+                                        class="text-danger">*</span></label>
+                                <input id="amount" type="text" name="amount" class="form-control"
+                                    placeholder="Enter Amount" oninput="validateInput(event)">
+                                <div class="invalid-feedback">Please enter amount.</div>
+                            </div>
+                        </div>
+
+                        <div id="cper" class="row" style="display: none">
+                            <div class="mb-3 col-12">
+                                <label class="form-label"><strong>Percentage</strong> <span
+                                        class="text-danger">*</span></label>
+                                <input id="percentage" type="text" name="percentage" class="form-control"
+                                    placeholder="Enter Percentage" oninput="validateInput(event)">
+                                <div class="invalid-feedback">Please enter percentage.</div>
+                            </div>
+                        </div>
+
                         <div class="mb-3 col-12">
                             <label class="form-label"><strong>Bank</strong></label>
-                            <input id="" type="text" name="bank" class="form-control"
-                                placeholder="Enter Bank">
-                            <div class="invalid-feedback">Please provide bank.</div>
+                            <select id="selBank" name="bank" class="form-select" data-width="100%">
+                                <option value="">Select Bank</option>
+                                @foreach ($banks as $bank)
+                                    <option value="{{ $bank->id }}">{{ $bank->bank_name }}</option>
+                                @endforeach
+                            </select>
+                            <div class="invalid-feedback">Please select bank.</div>
                         </div>
 
                         <div class="mb-3 col-12">
@@ -216,57 +254,94 @@
                             <div class="invalid-feedback">Please provide deduction name.</div>
                         </div>
 
-                        <div class="mb-3 col-12">
-                            <label class="form-label"><strong>Deduction Code</strong> <span
-                                    class="text-danger">*</span></label>
-                            <input id="code" type="text" name="deduction_code" class="form-control"
-                                placeholder="Enter Work Deduction Code" required>
-                            <div class="invalid-feedback">Please provide work deduction code.</div>
+                        <div class="row">
+                            <div class="mb-3 col-12 col-md-6">
+                                <label class="form-label"><strong>Deduction Code</strong> <span
+                                        class="text-danger">*</span></label>
+                                <input id="code" type="text" name="deduction_code" class="form-control"
+                                    placeholder="Enter Work Deduction Code" required>
+                                <div class="invalid-feedback">Please provide work deduction code.</div>
+                            </div>
+
+
+                            <div class="mb-3 col-12 col-md-6">
+                                <label class="form-label"><strong>Is Deduction Statutory?</strong> <span
+                                        class="text-danger">*</span></label>
+                                <select id="dstatutory" name="statutory" class="form-select" data-width="100%" required>
+                                    <option value="">Select An Option</option>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a response.</div>
+                            </div>
                         </div>
 
-                        <div class="mb-3 col-12">
-                            <label class="form-label"><strong>Is Deduction Statutory?</strong> <span
-                                    class="text-danger">*</span></label>
-                            <select id="dstatutory" name="statutory" class="form-select" data-width="100%" required>
-                                <option value="">Select An Option</option>
-                                <option value="0">No</option>
-                                <option value="1">Yes</option>
-                            </select>
-                            <div class="invalid-feedback">Please select a response.</div>
+                        <div class="row">
+                            <div class="mb-3 col-12 col-md-6">
+                                <label class="form-label"><strong>Is Deduction For Union?</strong> <span
+                                        class="text-danger">*</span></label>
+                                <select id="dunion" name="union" class="form-select" data-width="100%" required>
+                                    <option value="">Select An Option</option>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a response.</div>
+                            </div>
+
+                            <div class="mb-3 col-12 col-md-6">
+                                <label class="form-label"><strong>Does Deduction Contribute For NLC?</strong> <span
+                                        class="text-danger">*</span></label>
+                                <select id="dnlc" name="contributes_to_nlc" class="form-select" data-width="100%"
+                                    required>
+                                    <option value="">Select An Option</option>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a response.</div>
+                            </div>
                         </div>
 
-                        <div class="mb-3 col-12">
-                            <label class="form-label"><strong>Is Deduction For Union?</strong> <span
-                                    class="text-danger">*</span></label>
-                            <select id="dunion" name="union" class="form-select" data-width="100%" required>
-                                <option value="">Select An Option</option>
-                                <option value="0">No</option>
-                                <option value="1">Yes</option>
-                            </select>
-                            <div class="invalid-feedback">Please select a response.</div>
-                        </div>
 
                         <div class="mb-3 col-12">
-                            <label class="form-label"><strong>Does Deduction Contribute For NLC?</strong> <span
+                            <label class="form-label"><strong>Configuration Type</strong> <span
                                     class="text-danger">*</span></label>
-                            <select id="dnlc" name="contributes_to_nlc" class="form-select" data-width="100%"
-                                required>
-                                <option value="">Select An Option</option>
-                                <option value="0">No</option>
-                                <option value="1">Yes</option>
+                            <select id="uconfigType" name="config_type" class="form-select" data-width="100%" required>
+                                <option value="">Select Configuration Type</option>
+                                <option value="Fixed">Fixed</option>
+                                <option value="Percentage">Pecentage of Monthly Pension</option>
                             </select>
-                            <div class="invalid-feedback">Please select a response.</div>
+                            <div class="invalid-feedback">Please select configuration type.</div>
+                        </div>
+
+                        <div id="uamo" class="row" style="display: none">
+                            <div class="mb-3 col-12">
+                                <label class="form-label"><strong>Amount</strong> <span
+                                        class="text-danger">*</span></label>
+                                <input id="uamount" type="text" name="amount" class="form-control"
+                                    placeholder="Enter Amount" oninput="validateInput(event)">
+                                <div class="invalid-feedback">Please enter amount.</div>
+                            </div>
+                        </div>
+
+                        <div id="uper" class="row" style="display: none">
+                            <div class="mb-3 col-12">
+                                <label class="form-label"><strong>Percentage</strong> <span
+                                        class="text-danger">*</span></label>
+                                <input id="upercentage" type="text" name="percentage" class="form-control"
+                                    placeholder="Enter Percentage" oninput="validateInput(event)">
+                                <div class="invalid-feedback">Please enter percentage.</div>
+                            </div>
                         </div>
 
                         <div class="mb-3 col-12">
                             <label class="form-label"><strong>Bank</strong></label>
-                            <select id="bank" name="bank" class="form-select" data-width="100%" required>
+                            <select id="bank" name="bank" class="form-select" data-width="100%">
                                 <option value="">Select Bank</option>
                                 @foreach ($banks as $bank)
-                                    <option value="{{ $bank->bank_name }}">{{ $bank->bank_name }}</option>
+                                    <option value="{{ $bank->id }}">{{ $bank->bank_name }}</option>
                                 @endforeach
                             </select>
-                            <div class="invalid-feedback">Please select bank.</div>
+                            <div class="invalid-feedback">Please provide bank.</div>
                         </div>
 
                         <div class="mb-3 col-12">
