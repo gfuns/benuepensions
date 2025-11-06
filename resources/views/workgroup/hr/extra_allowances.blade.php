@@ -31,7 +31,9 @@
                                             <td class="th">Tenure</td>
                                             <td class="th">Start Date</td>
                                             <td class="th">End Date</td>
-                                            <td class="th">Action</td>
+                                            @if (app('Menu')->canEdit(Auth::user()->role_id, 13) == true)
+                                                <td class="th">Action</td>
+                                            @endif
                                         </tr>
                                     </thead>
 
@@ -57,16 +59,18 @@
                                                 <td>{{ $ea->tenure }} Months</td>
                                                 <td>{{ date_format(new DateTime($ea->start_date), 'F, Y') }}</td>
                                                 <td>{{ date_format(new DateTime($ea->end_date), 'F, Y') }}</td>
-                                                <td class="align-middle">
-                                                    @if ($ea->status == 'running')
-                                                        <a style="cursor: pointer;"
-                                                            href="{{ route('wg.terminateExtraAllowance', [$ea->workgroup_id, $ea->id]) }}">
-                                                            <button class="btn btn-danger btn-xs" type="button"
-                                                                style="font-weight:bold"
-                                                                onclick="return confirm('Are you sure you want to terminate this allowance?');">Terminate
-                                                            </button></a>
-                                                    @endif
-                                                </td>
+                                                @if (app('Menu')->canEdit(Auth::user()->role_id, 13) == true)
+                                                    <td class="align-middle">
+                                                        @if ($ea->status == 'running')
+                                                            <a style="cursor: pointer;"
+                                                                href="{{ route('wg.terminateExtraAllowance', [$ea->workgroup_id, $ea->id]) }}">
+                                                                <button class="btn btn-danger btn-xs" type="button"
+                                                                    style="font-weight:bold"
+                                                                    onclick="return confirm('Are you sure you want to terminate this allowance?');">Terminate
+                                                                </button></a>
+                                                        @endif
+                                                    </td>
+                                                @endif
                                             </tr>
                                         @endforeach
                                     </tbody>

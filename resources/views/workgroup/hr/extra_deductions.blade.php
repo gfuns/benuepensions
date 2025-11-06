@@ -31,7 +31,9 @@
                                             <td class="th">Tenure</td>
                                             <td class="th">Start Date</td>
                                             <td class="th">End Date</td>
-                                            <td class="th">Action</td>
+                                            @if (app('Menu')->canEdit(Auth::user()->role_id, 13) == true)
+                                                <td class="th">Action</td>
+                                            @endif
                                         </tr>
                                     </thead>
 
@@ -57,16 +59,18 @@
                                                 <td>{{ $ed->tenure }} Months</td>
                                                 <td>{{ date_format(new DateTime($ed->start_date), 'F, Y') }}</td>
                                                 <td>{{ date_format(new DateTime($ed->end_date), 'F, Y') }}</td>
-                                                <td class="align-middle">
-                                                    @if ($ed->status == 'running')
-                                                        <a style="cursor: pointer;"
-                                                            href="{{ route('wg.terminateExtraDeduction', [$ed->workgroup_id, $ed->id]) }}">
-                                                            <button class="btn btn-danger btn-xs" type="button"
-                                                                style="font-weight:bold"
-                                                                onclick="return confirm('Are you sure you want to terminate this deduction?');">Terminate
-                                                            </button></a>
-                                                    @endif
-                                                </td>
+                                                @if (app('Menu')->canEdit(Auth::user()->role_id, 13) == true)
+                                                    <td class="align-middle">
+                                                        @if ($ed->status == 'running')
+                                                            <a style="cursor: pointer;"
+                                                                href="{{ route('wg.terminateExtraDeduction', [$ed->workgroup_id, $ed->id]) }}">
+                                                                <button class="btn btn-danger btn-xs" type="button"
+                                                                    style="font-weight:bold"
+                                                                    onclick="return confirm('Are you sure you want to terminate this deduction?');">Terminate
+                                                                </button></a>
+                                                        @endif
+                                                    </td>
+                                                @endif
                                             </tr>
                                         @endforeach
                                     </tbody>
