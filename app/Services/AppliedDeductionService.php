@@ -36,7 +36,7 @@ class AppliedDeductionService
         // Priority 1: Default Deductions (Must be taken)
         $defaultDeduction = WorkgroupDeduction::where("workgroup_id", $pensioner->workgroup_id)->where("is_default", 1)->first();
 
-        if (isset($defaultDeductions)) {
+        if (isset($defaultDeduction)) {
 
             $totalDefaultDeductions = $defaultDeduction->config_type === 'Fixed'
                 ? $defaultDeduction->amount
